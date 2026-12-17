@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;connect-src https://generativelanguage.googleapis.com;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0ea5e9">
+<title>Daily Wisdom: World Atlas v4</title>
+<style>
+:root{
+  --sky1:#0ea5e9; --sky2:#bae6fd;
+  --cream:#fffdf7; --panel:#ffffff;
+  --ink:#1e293b; --muted:#64748b;
+  --gold:#f59e0b; --gold-d:#b45309;
+  --green:#10b981; --green-d:#047857;
+  --red:#ef4444; --red-d:#b91c1c;
+  --blue:#2563eb; --blue-d:#1d4ed8;
+  --purple:#8b5cf6; --purple-d:#6d28d9;
+  --pink:#ec4899; --pink-d:#be185d;
+  --shadow:0 6px 0 rgba(15,23,42,.12), 0 10px 24px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",-apple-system,sans-serif}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2));color:var(--ink)}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+
+.hud{
+  display:grid;grid-template-columns:repeat(4,1fr) 40px;gap:4px;
+  padding:6px 7px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  border-bottom:3px solid #cbd5e1;z-index:20;flex-shrink:0;
+}
+.hstat{
+  background:var(--cream);border:2px solid #cbd5e1;border-radius:10px;
+  padding:2px 2px;text-align:center;font-size:9px;font-weight:800;color:var(--muted);
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.05);
+}
+.hstat b{display:block;font-size:12px;color:var(--ink);letter-spacing:-.2px}
+.hstat.gold b{color:var(--gold-d)}
+.hstat.blue b{color:var(--blue-d)}
+.hstat.pink b{color:var(--pink-d)}
+.hstat.grn b{color:var(--green-d)}
+.gear{
+  border:2px solid #cbd5e1;border-radius:10px;background:#f1f5f9;
+  font-size:16px;padding:0;display:grid;place-items:center;box-shadow:0 3px 0 #94a3b8;
+}
+.gear:active{transform:translateY(2px);box-shadow:0 1px 0 #94a3b8}
+
+.pg{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.pg.on{display:block}
+.wrap{max-width:600px;margin:0 auto;padding:12px 12px 24px}
+
+.card{
+  background:var(--panel);border:2.5px solid #cbd5e1;border-radius:20px;
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--blue-d);display:flex;align-items:center;gap:6px}
+.badge{
+  display:inline-block;font-size:11px;font-weight:900;padding:3px 10px;border-radius:99px;
+  background:#fef3c7;color:#92400e;border:1.5px solid #fcd34d;margin-right:4px;margin-bottom:4px;
+}
+.badge.b{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.badge.g{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+
+button{font:inherit;cursor:pointer}
+.btn{
+  border:0;border-radius:14px;padding:12px 14px;font-weight:900;font-size:14px;
+  background:#f1f5f9;color:var(--ink);box-shadow:0 4px 0 #cbd5e1;
+  transition:transform .08s,box-shadow .08s;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #cbd5e1}
+.btn:disabled{opacity:.45;transform:none}
+.btn-pri{
+  width:100%;font-size:16px;padding:14px;color:#fff;
+  background:linear-gradient(180deg,#fbbf24,#f59e0b);
+  box-shadow:0 5px 0 var(--gold-d),0 8px 18px rgba(245,158,11,.35);
+}
+.btn-grn{background:linear-gradient(180deg,#34d399,#10b981);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+.btn-blu{background:linear-gradient(180deg,#60a5fa,#2563eb);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+.btn-red{background:linear-gradient(180deg,#f87171,#ef4444);color:#fff;box-shadow:0 4px 0 var(--red-d)}
+.btn-pur{background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fff;box-shadow:0 4px 0 var(--purple-d)}
+.btn-pnk{background:linear-gradient(180deg,#f472b6,#ec4899);color:#fff;box-shadow:0 4px 0 var(--pink-d)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+
+.hero{
+  background:linear-gradient(135deg,#0284c7 0%,#38bdf8 55%,#34d399 100%);
+  border:3px solid #fff;border-radius:24px;padding:18px 16px;color:#fff;
+  box-shadow:0 8px 0 rgba(3,105,161,.28),0 14px 28px rgba(2,132,199,.25);
+  margin-bottom:12px;
+}
+.hero h1{margin:0;font-size:21px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.hero p{margin:4px 0 12px;font-size:12.5px;font-weight:700;opacity:.95}
+.lvpill{display:flex;gap:6px;margin-bottom:10px}
+.lvpill button{
+  flex:1;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.22);
+  color:#fff;border-radius:12px;padding:7px 4px;font-weight:900;font-size:12.5px;
+}
+.lvpill button.on{background:#fff;color:#0369a1;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+
+.passage p{font-size:16.5px;line-height:1.95;margin:0 0 14px;color:#0f172a}
+.vw{
+  background:#fef3c7;border-bottom:2.5px solid #f59e0b;border-radius:6px;
+  padding:0 3px;color:#92400e;font-weight:800;cursor:pointer;
+}
+.vpop{
+  display:none;background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;
+  padding:10px 12px;margin:8px 0;font-size:14px;font-weight:800;color:#1e3a8a;
+}
+.opt{
+  display:block;width:100%;text-align:left;margin:7px 0;padding:12px 14px;
+  border-radius:14px;border:2px solid #cbd5e1;background:#f8fafc;
+  font-weight:800;font-size:14px;color:var(--ink);box-shadow:0 3px 0 #cbd5e1;
+}
+.opt.on{background:#fef3c7;border-color:#f59e0b;box-shadow:0 3px 0 #d97706}
+.rv{border-left:5px solid var(--green);background:#ecfdf5;border-radius:12px;padding:10px 12px;margin:8px 0}
+.rv.x{border-color:var(--red);background:#fef2f2}
+.ban{border-radius:20px;padding:16px;text-align:center;margin-bottom:12px;font-weight:900;border:3px solid #fff;box-shadow:var(--shadow)}
+.ban b{display:block;font-size:28px;margin-bottom:2px}
+.ban.g{background:linear-gradient(135deg,#6ee7b7,#10b981);color:#064e3b}
+.ban.m{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#78350f}
+.ban.b{background:linear-gradient(135deg,#fca5a5,#ef4444);color:#7f1d1d}
+
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kitem{background:var(--cream);border:2px solid #e2e8f0;border-radius:14px;padding:8px 10px}
+.kitem .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900}
+.bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#10b981);border-radius:99px;transition:width .35s}
+
+/* === ワールドマップ全画面 === */
+#p2.on{display:flex;flex-direction:column;overflow:hidden;position:relative}
+#mapw{
+  flex:1;min-height:0;width:100%;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#38bdf8 0%,#0284c7 65%,#0369a1 100%);
+}
+#mapw svg{width:100%;height:100%;display:block}
+.float-top{
+  position:absolute;top:7px;left:7px;right:7px;display:flex;justify-content:space-between;
+  align-items:flex-start;pointer-events:none;z-index:5;gap:5px;
+}
+.pill{
+  background:rgba(255,255,255,.95);border:2px solid #cbd5e1;border-radius:13px;
+  padding:4px 8px;font-size:10px;font-weight:900;color:var(--ink);
+  box-shadow:0 4px 0 rgba(15,23,42,.14);pointer-events:auto;line-height:1.3;
+}
+.co2bar{width:68px;height:5px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:2px}
+.co2bar i{display:block;height:100%;background:var(--green)}
+
+.float-bot{
+  position:absolute;left:7px;right:7px;bottom:7px;z-index:6;
+  display:flex;flex-direction:column;gap:5px;pointer-events:none;
+}
+.selcard{
+  background:rgba(255,255,255,.96);border:2.5px solid #cbd5e1;border-radius:17px;
+  padding:7px 9px;box-shadow:0 6px 0 rgba(15,23,42,.15);pointer-events:auto;
+}
+.selhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px}
+.selhead b{font-size:13.5px;color:var(--ink);white-space:nowrap}
+.selhead span{font-size:9.5px;font-weight:800;color:var(--muted);text-align:right;line-height:1.25}
+.ptabs{display:flex;gap:5px;margin-bottom:5px}
+.ptabs button{
+  flex:1;padding:4px 2px;font-size:10px;font-weight:900;border-radius:8px;
+  border:1.5px solid #cbd5e1;background:#f1f5f9;color:var(--muted);
+}
+.ptabs button.on{background:#0ea5e9;border-color:#0284c7;color:#fff}
+.selact{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.selact button{padding:7px 2px;font-size:10.5px;border-radius:10px;border:0;font-weight:900;color:#fff;line-height:1.15}
+.dock{display:grid;grid-template-columns:repeat(5,1fr) 1.35fr;gap:5px;pointer-events:auto}
+.dock button{
+  border:2px solid #cbd5e1;border-radius:12px;background:#fff;padding:5px 2px;
+  font-size:9px;font-weight:900;color:var(--ink);box-shadow:0 3px 0 #94a3b8;line-height:1.15;
+}
+.dock button.mio{
+  background:linear-gradient(180deg,#f9a8d4,#ec4899);border-color:#db2777;color:#fff;
+  box-shadow:0 3px 0 #9d174d;
+}
+.dock button.turn{
+  background:linear-gradient(180deg,#fbbf24,#f59e0b);border-color:#d97706;color:#fff;
+  box-shadow:0 3px 0 #b45309;font-size:11px;
+}
+
+nav{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:#fff;border-top:3px solid #cbd5e1;
+  padding:4px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;flex-shrink:0;z-index:20;
+}
+nav button{
+  border:0;border-radius:14px;background:transparent;padding:7px 4px;
+  font-size:11px;font-weight:900;color:var(--muted);line-height:1.2;
+}
+nav button.on{background:#e0f2fe;color:#0369a1;box-shadow:inset 0 -3px 0 #38bdf8}
+
+.mdl{
+  position:fixed;inset:0;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);
+  display:none;align-items:flex-end;z-index:50;
+}
+.mdl.on{display:flex}
+.sheet{
+  background:var(--cream);width:100%;max-width:600px;margin:0 auto;
+  border-radius:26px 26px 0 0;border-top:4px solid #cbd5e1;
+  padding:14px 14px calc(22px + env(safe-area-inset-bottom));
+  max-height:86vh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,.22);
+}
+.grab{width:46px;height:5px;background:#cbd5e1;border-radius:99px;margin:0 auto 10px}
+.mkrow{
+  display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;
+  background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:8px;
+}
+.invgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inv{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:10px}
+.inv b{display:block;font-size:13px;margin:4px 0 2px}
+.inv small{font-size:11px;color:var(--muted);display:block;line-height:1.4}
+.tl{border-left:4px solid var(--blue);background:#fff;border-radius:0 12px 12px 0;padding:8px 10px;margin-bottom:8px}
+.tl .d{font-size:11px;font-weight:900;color:var(--blue)}
+.tl h3{margin:2px 0;font-size:14px}
+.tl p{margin:0;font-size:12.5px;color:#334155;line-height:1.6}
+
+/* === 今田美桜 全身ステージ === */
+.mio-stage{
+  border-radius:20px;padding:10px;margin-bottom:10px;position:relative;overflow:hidden;
+  border:2.5px solid #f472b6;transition:background .3s;
+}
+.mio-stage.rich{background:radial-gradient(circle at 50% 15%,#fffbeb 0%,#fce7f3 55%,#bae6fd 100%)}
+.mio-stage.normal{background:linear-gradient(180deg,#e0f2fe 0%,#fdf2f8 100%)}
+.mio-stage.poor{background:linear-gradient(180deg,#334155 0%,#1e293b 65%,#0f172a 100%);border-color:#64748b}
+.mio-stage svg{width:100%;height:245px;display:block}
+.mio-msg{
+  background:#fff;border-radius:14px;padding:10px 12px;font-size:13px;
+  font-weight:800;color:#1e293b;line-height:1.6;border:1.5px solid #fbcfe8;margin-top:6px;
+}
+
+/* === ドラマチック終了オーバーレイ（戦争・反乱） === */
+#gameover{
+  position:fixed;inset:0;z-index:120;display:none;flex-direction:column;
+  justify-content:center;align-items:center;padding:24px;text-align:center;color:#fff;
+}
+#gameover.on{display:flex;animation:shake .55s ease-in-out}
+#gameover.war{background:radial-gradient(circle at 50% 30%,#dc2626 0%,#7f1d1d 55%,#09090b 100%)}
+#gameover.rebel{background:radial-gradient(circle at 50% 30%,#ea580c 0%,#9a3412 50%,#1c1917 100%)}
+.go-icon{font-size:68px;margin-bottom:8px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6));animation:pulse 1.3s infinite}
+.go-title{font-size:30px;font-weight:900;letter-spacing:1px;text-shadow:0 4px 12px rgba(0,0,0,.7);margin:0 0 6px}
+.go-sub{font-size:14px;font-weight:800;max-width:340px;line-height:1.6;margin:0 0 18px;background:rgba(0,0,0,.45);padding:10px 14px;border-radius:14px}
+.go-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:340px;margin-bottom:18px;
+}
+.go-stats div{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.3);border-radius:12px;padding:8px;font-size:11px;font-weight:800}
+.go-stats b{display:block;font-size:17px;margin-top:2px}
+
+input{width:100%;padding:11px;border-radius:12px;border:2px solid #cbd5e1;font-size:15px;background:#fff}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+#toast{
+  position:fixed;left:50%;top:56px;transform:translateX(-50%);
+  background:#0f172a;color:#fff;padding:9px 16px;border-radius:99px;
+  font-weight:900;font-size:12px;display:none;z-index:80;max-width:92%;
+  box-shadow:0 8px 20px rgba(0,0,0,.28);text-align:center;
+}
+
+@keyframes drift{0%{transform:translateX(-28px)}50%{transform:translateX(28px)}100%{transform:translateX(-28px)}}
+@keyframes smoke{0%{transform:translateY(0) scale(1);opacity:.75}100%{transform:translateY(-20px) scale(1.6);opacity:0}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-10px)}30%{transform:translateX(10px)}45%{transform:translateX(-7px)}60%{transform:translateX(7px)}75%{transform:translateX(-4px)}90%{transform:translateX(4px)}}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+.cloud{animation:drift 18s ease-in-out infinite}
+.smk{animation:smoke 3s ease-out infinite}
+.glow{animation:pulse 2.2s ease-in-out infinite}
+.body-anim{transform-origin:150px 260px;animation:breathe 3.6s ease-in-out infinite}
+.head-happy{transform-origin:150px 88px;animation:sway 3.2s ease-in-out infinite}
+.head-sad{transform-origin:150px 88px;transform:translateY(4px) rotate(-2.5deg)}
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="hstat gold">💰現金<b id="hc">$100</b></div>
+  <div class="hstat blue">🏛国庫<b id="ht">$60</b></div>
+  <div class="hstat pink">😊幸福<b id="hh">75%</b></div>
+  <div class="hstat grn">⚡行動<b id="ha">100</b></div>
+  <button class="gear" onclick="$('md').classList.add('on')" aria-label="設定">⚙️</button>
+</div>
+<div id="toast"></div>
+
+<!-- ===== ドラマチック終了画面（戦争・反乱） ===== -->
+<div id="gameover">
+  <div class="go-icon" id="go-ic">🔥</div>
+  <div class="go-title" id="go-tt">GAME OVER</div>
+  <div class="go-sub" id="go-sub"></div>
+  <div class="go-stats">
+    <div>到達ターン<b id="go-tn">T1</b></div>
+    <div>最終資金<b id="go-mn">$0</b></div>
+    <div>最終幸福度<b id="go-hp">0%</b></div>
+    <div>学習完了数<b id="go-dn">0回</b></div>
+  </div>
+  <button class="btn btn-pri" style="max-width:260px" onclick="resetW(true)">🔄 世界をリセットして再挑戦</button>
+</div>
+
+<!-- ===== タブ1：学習 ===== -->
+<main id="p1" class="pg on">
+  <div class="wrap">
+    <section id="home">
+      <div class="hero">
+        <h1>📖 Daily Wisdom</h1>
+        <p>英語で世界の教養を学び、資金・幸福度・平和を守り抜こう</p>
+        <div class="lvpill" id="lvs"></div>
+        <button class="btn btn-pri" onclick="startRead()">今日のコラムを読む ▶</button>
+      </div>
+
+      <div class="card">
+        <h2>🎒 装備・学習ステータス（連続 <span id="hs2">0</span>日）</h2>
+        <div class="small" id="sync" style="margin-bottom:8px"></div>
+        <div class="row">
+          <button class="btn" onclick="openPop('bag')">🧰 どうぐ・装備</button>
+          <button class="btn btn-pnk" onclick="openMio()">💡 今田美桜に相談</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📊 最近の学習記録</h2>
+        <div class="small" id="rec"></div>
+      </div>
+    </section>
+
+    <section id="rd" style="display:none">
+      <div class="card">
+        <span class="badge" id="rg"></span><span class="badge b" id="rl"></span><span class="badge g" id="rn"></span>
+        <h2 id="rt" style="font-size:19px;color:var(--ink);margin-top:8px"></h2>
+        <div class="passage" id="rb"></div>
+        <div class="vpop" id="vp"></div>
+        <h2 style="margin-top:12px">📝 重要単語（本文の色付き語をタップ）</h2>
+        <div id="vl" class="small" style="font-size:13.5px;color:var(--ink)"></div>
+        <button class="btn btn-pri" style="margin-top:12px" onclick="toQuiz()">読み終えた → 問題へ ▶</button>
+        <button class="btn" style="width:100%;margin-top:8px" onclick="show('home')">ホームに戻る</button>
+      </div>
+    </section>
+
+    <section id="qz" style="display:none">
+      <div class="card">
+        <h2>✏️ 内容理解クイズ ＋ 応用ミッション</h2>
+        <div class="small" id="qt" style="margin-bottom:6px"></div>
+        <div id="qb"></div>
+        <button class="btn btn-pri" id="qg" style="margin-top:12px" onclick="grade()">答え合わせをする</button>
+        <button class="btn" style="width:100%;margin-top:8px" onclick="show('rd')">本文を読み返す</button>
+      </div>
+    </section>
+
+    <section id="rs" style="display:none">
+      <div class="ban" id="bn"></div>
+      <div class="card"><h2>答え合わせ・解説</h2><div id="rv"></div></div>
+      <div class="card">
+        <h2>🧭 日本語での背景・教養まとめ</h2>
+        <div class="small" id="rj" style="font-size:13.5px;color:var(--ink)"></div>
+        <h2 style="margin-top:12px">🌍 現実社会・世界ゲームとの関係</h2>
+        <div class="small" id="rw" style="font-size:13.5px;color:var(--ink)"></div>
+        <div class="small" id="rsrc" style="margin-top:8px"></div>
+      </div>
+      <button class="btn btn-pri" onclick="claim()">報酬を受け取ってホームへ</button>
+    </section>
+  </div>
+</main>
+
+<!-- ===== タブ2：世界シミュレーション（全画面マップ） ===== -->
+<main id="p2" class="pg">
+  <div id="mapw">
+    <svg id="map" viewBox="0 0 390 540" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="float-top">
+      <div class="pill">
+        <span id="dt"></span> <b>T<span id="tn">1</span></b><br>
+        <span id="fxtag">1$=¥150</span>
+      </div>
+      <div class="pill" style="text-align:right">
+        🌍CO₂ <span id="wc">30</span>/100
+        <div class="co2bar"><i id="wb"></i></div>
+      </div>
+    </div>
+    <div class="float-bot">
+      <div class="selcard">
+        <div class="selhead"><b id="st">日本（自国）</b><span id="sd"></span></div>
+        <div class="ptabs" id="ptabs" style="display:none">
+          <button id="pt1" class="on" onclick="polTab=1;render()">🏗 施設・開発</button>
+          <button id="pt2" onclick="polTab=2;render()">💹 金利・幸福・補助金</button>
+        </div>
+        <div class="selact" id="ac"></div>
+      </div>
+      <div class="dock">
+        <button onclick="openPop('mk')">📈<br>市場</button>
+        <button onclick="openPop('news')">📰<br>ニュース</button>
+        <button onclick="openPop('bag')">🧰<br>どうぐ</button>
+        <button onclick="openPop('lg')">📜<br>ログ</button>
+        <button class="mio" onclick="openMio()">💡<br>美桜</button>
+        <button class="turn" id="nt" onclick="endTurn()">次ターン ▶</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== タブ3：ずかん ===== -->
+<main id="p3" class="pg">
+  <div class="wrap">
+    <div class="card">
+      <h2>📘 12ジャンル教養ずかん</h2>
+      <div class="small" style="margin-bottom:8px">知識レベルに応じて分析情報が解放されます（成功を保証しません）。</div>
+      <div class="kgrid" id="kn"></div>
+    </div>
+    <div class="card">
+      <h2>🏅 実績バッジ</h2>
+      <div id="ach"></div>
+    </div>
+  </div>
+</main>
+
+<nav>
+  <button id="n1" class="on" onclick="tab(1)">📖<br>学習</button>
+  <button id="n2" onclick="tab(2)">🌍<br>世界</button>
+  <button id="n3" onclick="tab(3)">📘<br>ずかん</button>
+</nav>
+
+<div id="md" class="mdl" onclick="if(event.target.id==='md')this.classList.remove('on')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 style="margin:0 0 10px;color:var(--blue-d)">⚙️ 設定</h2>
+    <input id="ki" type="password" autocomplete="off" placeholder="Gemini APIキー（新コラム自動生成用）">
+    <div class="row" style="margin-top:8px">
+      <button class="btn btn-blu" onclick="saveKey()">保存</button>
+      <button class="btn" onclick="delKey()">削除</button>
+      <button class="btn btn-red" onclick="resetW(false)">世界リセット</button>
+    </div>
+    <p class="small" id="kst" style="margin-top:8px"></p>
+    <button class="btn" style="width:100%" onclick="$('md').classList.remove('on')">閉じる</button>
+  </div>
+</div>
+
+<div id="pm" class="mdl" onclick="if(event.target.id==='pm')this.classList.remove('on')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 id="pt" style="margin:0 0 10px;color:var(--blue-d)"></h2>
+    <div id="pb"></div>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="$('pm').classList.remove('on')">閉じる</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x,p)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+
+const G={
+  sci:'科学・技術',his:'歴史',eco:'経済・金融',env:'環境・地球',
+  pol:'政治・国際',psy:'心理学',cul:'文化・芸術',geo:'地理',
+  med:'医学・人体',spc:'宇宙',soc:'社会・生活',bio:'自然・生物'
+};
+const LV={a:'初級',b:'中級',c:'上級'};
+const REG=[
+  {n:'日本',k:'自国'},{n:'中国',k:'工業大国'},{n:'欧州',k:'環境先進国'},
+  {n:'中東',k:'資源国'},{n:'インド',k:'新興国'}
+];
+
+const SEED=[
+{id:'s1',g:'eco',l:'b',t:'Why Do Prices Keep Rising?',
+b:'Inflation is the slow rise of prices across an economy. If a loaf of bread costs one dollar this year and one dollar and ten cents next year, each dollar buys a little less than before. A small amount of inflation is normal and even healthy, because it encourages people to spend and invest instead of hiding money under a mattress.\n\nHowever, when prices rise too quickly, families struggle to pay for food and housing. To fight this, central banks raise interest rates. Higher rates make loans more expensive, so companies and households borrow less and spend less. Demand cools, and prices stop climbing so fast. The cost is that growth can slow down, and some people may lose their jobs. Central banks must therefore balance two goals: stable prices and a strong job market.',
+v:{inflation:'物価が持続的に上がること',borrow:'お金を借りる',demand:'需要',balance:'均衡をとる'},
+qs:[
+  {q:'中央銀行が利上げをすると、まず何が起きやすい？',o:['借入が減り、消費が落ち着く','物価が必ず2倍になる','お金を借りるのが無料になる'],a:0,e:'利上げでローンが高くなり、需要が冷えて物価上昇が落ち着きます。'},
+  {q:'【応用】物価急騰で国民の生活が苦しいとき、本文の視点に近い対応は？',o:['利上げで需要を冷やし、物価安定を図る','金利をゼロにして物価をさらに上げる','借金を一切禁止する'],a:0,e:'本文は物価安定のために中央銀行が利上げを行うと説明しています。'}
+],
+j:'インフレとは物価がじわじわ上がること。急上昇すると生活費が上がり国民の幸福度にも響きます。金利調整や補助金などでバランスをとることが重要です。',
+w:'ゲームでは物価が高いと幸福度が下がり、低すぎると反乱（ゲームオーバー）のリスクが高まります。'},
+{id:'s2',g:'env',l:'b',t:'From Sunlight to Electricity',
+b:'Solar panels turn sunlight directly into electricity. They have no moving parts, burn no fuel, and release no smoke while they work. A coal power plant is very different. It burns coal to boil water, and the steam spins a turbine. The burning also releases carbon dioxide, a gas that traps heat in the atmosphere like a blanket.\n\nAs more carbon dioxide gathers, the planet slowly warms. That can cause heat waves, droughts, and rising seas. Many countries are therefore building wind farms and solar farms to cut their emissions. There is a challenge, though. The sun does not always shine and the wind does not always blow, so engineers are developing large batteries to store clean power for later.',
+v:{emissions:'排出（量）',atmosphere:'大気',turbine:'タービン',renewable:'再生可能な'},
+qs:[
+  {q:'本文で二酸化炭素は何にたとえられている？',o:['熱を閉じ込める毛布','空気を冷やす氷','電気を貯める電池'],a:0,e:'大気中で熱を閉じ込める毛布のようなガスと表現されています。'},
+  {q:'【応用】再エネの弱点を補うために開発が進んでいるものは？',o:['電気を貯める大型蓄電池','石炭を燃やすタービン','煙を増やす煙突'],a:0,e:'天候に左右されるため、発電した電気を貯める大型電池が鍵になります。'}
+],
+j:'太陽光や風力はクリーンですが天候に左右されます。ゲーム内では風車と太陽光を再エネ施設としてセットで管理します。',
+w:'ゲームでは各島の「🌬風車（再エネ）」と「🏭工場」の数が大きく表示されます。'},
+{id:'s3',g:'his',l:'b',t:'The Age of Factories',
+b:'In the eighteenth century, a new kind of power changed the world. The steam engine could turn wheels and move machines without the help of horses or running water. Factories sprang up in Britain, and goods that once took weeks to make by hand could be produced in a single day.\n\nCities grew quickly as farmers moved to find work. Wages rose for some, but conditions were often harsh. Children worked long hours, and coal smoke turned the sky grey. Over time, laws limited child labor and improved safety. This period, called the Industrial Revolution, shows a pattern that appears again and again in history: new technology creates wealth, but societies must also manage its side effects.',
+v:{factories:'工場',goods:'商品',harsh:'過酷な',wealth:'富'},
+qs:[
+  {q:'産業革命の副作用として挙げられているものは？',o:['過酷な労働と石炭の煙','食料の過剰','電気の不足'],a:0,e:'長時間労働や大気汚染が問題となり、のちに法律で規制されました。'},
+  {q:'【応用】新技術が登場したときに社会に必要な姿勢は？',o:['富を生みつつ副作用も管理する','すべてを禁止する','副作用を完全に無視する'],a:0,e:'本文は「新技術は富を生むが社会は副作用も管理しなければならない」と述べています。'}
+],
+j:'工場生産は富を生む一方、環境や労働の負担も生みます。国家運営では資金力・幸福度・他国との関係のバランスが欠かせません。',
+w:'資金が枯渇すると他国から侵攻（戦争）され、幸福度が落ちすぎると反乱で国が滅びます。'},
+{id:'s4',g:'psy',l:'a',t:'Why Do We Forget Names?',
+b:'Have you ever met someone new and forgotten their name five seconds later? This happens because our brain handles short-term memory like a small desk. When you hear a new name, your brain is often busy thinking about what to say next.\n\nBecause the desk is full, the name falls off before it can be stored in long-term memory. Psychologists suggest a simple trick: repeat the name right away and connect it to something familiar. Saying "Nice to meet you, Ken" helps your brain keep it.',
+v:{memory:'記憶',busy:'忙しい',repeat:'繰り返す',familiar:'よく知っている'},
+qs:[
+  {q:'人の名前をすぐ忘れてしまう理由は？',o:['短期記憶の机がいっぱいになるから','脳が名前を嫌いだから','耳が聞こえないから'],a:0,e:'次に何を言うか考えるうちに、名前が長期記憶に入る前に落ちてしまいます。'},
+  {q:'【応用】覚えやすくするためのコツは？',o:['すぐに声に出して繰り返す','何も考えず黙る','別の名前で呼ぶ'],a:0,e:'すぐに復唱して既知の情報と結びつけると記憶に残りやすくなります。'}
+],
+j:'短期記憶は容量が限られています。大事な判断や英語学習も、整理して落ち着いて取り組むことが大切です。',
+w:'困ったときは「今田美桜に相談」で今の状況を整理してアドバイスをもらいましょう。'}
+];
+
+const DEF=()=>({
+  cash:100,k:{sci:0,his:0,eco:0,env:0,pol:0,psy:0,cul:0,geo:0,med:0,spc:0,soc:0,bio:0},
+  done:0,streak:0,last:'',turn:1,tre:60,gdp:100,co2:20,happy:75,
+  wind:2,fac:1,wc:30,ap:100,over:'',overType:'',lv:'b',
+  resLv:1, fx:150, inf:2.0, rate:1.5,
+  seen:[],arts:[],fail:0,hist:[],
+  st:{AUT:{n:'自動車',p:50,q:0},SOL:{n:'再エネ',p:40,q:0},BNK:{n:'銀行',p:60,q:0},TEC:{n:'テック',p:80,q:0}},
+  ai:[
+    {money:140,gdp:95,co2:32,rel:0,res:1,wind:1,fac:4}, // 中国
+    {money:125,gdp:75,co2:14,rel:1,res:3,wind:4,fac:1}, // 欧州
+    {money:160,gdp:80,co2:20,rel:0,res:1,wind:1,fac:3}, // 中東
+    {money:95,gdp:60,co2:16,rel:0,res:2,wind:2,fac:2}   // インド
+  ],
+  log:[],news:[],sel:0
+});
+
+let S,cur=null,pick=[],shufQs=[],popK='news',polTab=1;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const num=(v,d,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;
+const gdate=t=>{const d=new Date(2027,t-1,1);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'};
+const season=t=>{const m=((t-1)%12)+1;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'};
+const mnt=n=>'$'+Math.floor(n).toLocaleString('en-US');
+const lvl=g=>1+Math.floor((S.k[g]||0)/3);
+const key=()=>{try{return(localStorage.getItem('dw_key')||'').trim()}catch(e){return''}};
+
+function load(){
+  let r;try{r=JSON.parse(localStorage.getItem('dw8'))}catch(e){}
+  const d=DEF();if(!r||typeof r!=='object')return d;
+  for(const k of ['cash','done','streak','turn','tre','gdp','co2','happy','wind','fac','wc','ap','fail','resLv','fx','inf','rate'])d[k]=num(r[k],d[k],-1e6,1e9);
+  for(const g in G)d.k[g]=num(r.k&&r.k[g],0,0,1e5);
+  for(const s in d.st){const x=r.st&&r.st[s];if(x){d.st[s].p=num(x.p,d.st[s].p,5,1e6);d.st[s].q=num(x.q,0,0,1e6)}}
+  d.ai.forEach((a,i)=>{const x=r.ai&&r.ai[i];if(x){a.money=num(x.money,a.money,-1e5,1e7);a.gdp=num(x.gdp,a.gdp,0,1e6);a.co2=num(x.co2,a.co2,0,1e6);a.rel=num(x.rel,0,-9,9);a.res=num(x.res,a.res,0,10);a.wind=num(x.wind,a.wind,0,20);a.fac=num(x.fac,a.fac,0,20)}});
+  d.last=/^\d{4}-\d\d-\d\d$/.test(r.last)?r.last:'';
+  d.over=typeof r.over==='string'?r.over.slice(0,120):'';
+  d.overType=typeof r.overType==='string'?r.overType:'';
+  d.lv=LV[r.lv]?r.lv:'b';d.sel=num(r.sel,0,0,4);
+  d.seen=Array.isArray(r.seen)?r.seen.filter(x=>typeof x==='string').slice(-200):[];
+  d.arts=(Array.isArray(r.arts)?r.arts:[]).map(valid).filter(Boolean).slice(-30);
+  d.log=Array.isArray(r.log)?r.log.filter(x=>typeof x==='string').slice(0,25):[];
+  d.news=Array.isArray(r.news)?r.news.filter(x=>x&&typeof x.t==='string'&&typeof x.b==='string').slice(0,40):[];
+  d.hist=Array.isArray(r.hist)?r.hist.slice(0,20):[];
+  return d;
+}
+function save(){try{localStorage.setItem('dw8',JSON.stringify(S))}catch(e){}render()}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)}
+const log=m=>{S.log.unshift('T'+S.turn+' '+m);S.log=S.log.slice(0,25)};
+const news=(t,b)=>{S.news.unshift({n:S.turn,t,b});S.news=S.news.slice(0,40)};
+function tab(n){[1,2,3].forEach(i=>{$('p'+i).classList.toggle('on',i===n);$('n'+i).classList.toggle('on',i===n)});if(n===2)drawMap()}
+
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+
+/* ===== 学習ロジック ===== */
+function valid(a){
+  if(!a||typeof a!=='object')return null;
+  const s=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'';
+  const g=G[a.g]?a.g:'sci',l=LV[a.l]?a.l:'b',t=s(a.t,150),b=s(a.b,4500),j=s(a.j,1000);
+  if(!t||!b||!j)return null;
+  const v={};if(a.v&&typeof a.v==='object')Object.entries(a.v).slice(0,12).forEach(([k,x])=>{if(/^[A-Za-z'-]+$/.test(k))v[k]=s(String(x),120)});
+  const qs=(Array.isArray(a.qs)?a.qs:[]).slice(0,4).map(x=>{
+    if(!x||typeof x!=='object')return null;
+    const o=(Array.isArray(x.o)?x.o:[]).map(y=>s(y,140)).filter(Boolean).slice(0,4),q=s(x.q,200);
+    if(!q||o.length<2)return null;
+    return{q,o,a:Number.isInteger(x.a)&&x.a>=0&&x.a<o.length?x.a:0,e:s(x.e,400)};
+  }).filter(Boolean);
+  if(!qs.length)return null;
+  return{id:s(a.id,60)||'x'+Date.now(),g,l,t,b,v,qs,j,w:s(a.w,500),src:(Array.isArray(a.src)?a.src:[]).slice(0,3)};
+}
+function choose(){
+  let pool=SEED.concat(S.arts).filter(a=>!S.seen.includes(a.id));
+  if(!pool.length){S.seen=[];pool=SEED.concat(S.arts)}
+  const low=Object.keys(G).sort((a,b)=>(S.k[a]||0)-(S.k[b]||0));
+  pool.sort((a,b)=>low.indexOf(a.g)-low.indexOf(b.g));
+  return pool[0];
+}
+function show(id){['home','rd','qz','rs'].forEach(x=>$(x).style.display=x===id?'block':'none');$('p1').scrollTop=0}
+function addText(p,text){
+  const ks=Object.keys(cur.v);if(!ks.length){p.append(text);return}
+  const re=new RegExp('\\b('+ks.join('|')+')\\b','gi');let i=0,m;
+  while((m=re.exec(text))){
+    if(m.index>i)p.append(text.slice(i,m.index));
+    const k=ks.find(x=>x.toLowerCase()===m[0].toLowerCase());
+    const sp=el('span','vw',m[0],p);
+    sp.onclick=()=>{const q=$('vp');q.textContent='📖 '+k+'：'+cur.v[k];q.style.display='block'};
+    i=re.lastIndex;
+  }
+  p.append(text.slice(i));
+}
+function startRead(){
+  cur=choose();pick=[];
+  shufQs=cur.qs.map(q=>{
+    const items=shuffle(q.o.map((txt,idx)=>({txt,ok:idx===q.a})));
+    return{q:q.q,o:items.map(x=>x.txt),a:items.findIndex(x=>x.ok),e:q.e};
+  });
+  $('rg').textContent=G[cur.g];$('rl').textContent=LV[cur.l];$('rn').textContent=cur.b.split(/\s+/).length+'語';
+  $('rt').textContent=cur.t;const b=$('rb');b.replaceChildren();
+  cur.b.split(/\n+/).forEach(t=>addText(el('p','',null,b),t));
+  $('vp').style.display='none';const vl=$('vl');vl.replaceChildren();
+  Object.entries(cur.v).forEach(([k,x])=>el('div','',k+'：'+x,vl));
+  show('rd');
+}
+function toQuiz(){
+  $('qt').textContent='全'+shufQs.length+'問（選択肢は毎回ランダムです）';
+  const b=$('qb');b.replaceChildren();
+  shufQs.forEach((q,i)=>{
+    el('div','',(i+1)+'. '+q.q,b).style.cssText='font-weight:900;margin:12px 0 4px;font-size:14.5px';
+    const bs=[];q.o.forEach((t,j)=>{
+      const x=el('button','opt',t,b);bs.push(x);
+      x.onclick=()=>{pick[i]=j;bs.forEach((y,k)=>y.classList.toggle('on',k===j));$('qg').disabled=shufQs.some((_,n)=>pick[n]==null)};
+    });
+  });
+  $('qg').disabled=true;show('qz');
+}
+function grade(){
+  const n=shufQs.length;let c=0;const rv=$('rv');rv.replaceChildren();
+  shufQs.forEach((q,i)=>{
+    const ok=pick[i]===q.a;if(ok)c++;
+    const d=el('div','rv'+(ok?'':' x'),'',rv);
+    el('div','',(ok?'⭕ 正解':'❌ 不正解')+'　'+(i+1)+'. '+q.q,d).style.fontWeight='900';
+    if(!ok)el('div','small','あなたの答え：'+q.o[pick[i]],d);
+    el('div','small','正解：'+q.o[q.a]+'　💡 '+q.e,d).style.color='#0f172a';
+  });
+  cur.c=c;const bn=$('bn');bn.className='ban '+(c===n?'g':c>0?'m':'b');bn.replaceChildren();
+  el('b','',c===n?'🎉 全問正解！':c>0?'👍 '+c+' / '+n+' 正解':'💪 0 / '+n+' 正解',bn);
+  el('span','',c===n?'知識ボーナスを獲得しました！':'解説を読んで次のチャレンジへ',bn);
+  $('rj').textContent=cur.j;$('rw').textContent=cur.w||'';
+  $('rsrc').textContent=cur.src&&cur.src.length?'出典: '+cur.src.join(' / '):'出典：内蔵コンテンツ';
+  show('rs');
+}
+function claim(){
+  const n=shufQs.length,c=cur.c,pay=15+Math.round(15*c/n);
+  S.cash+=pay;S.tre+=2+Math.round(2*c/n);S.ap+=1;
+  S.happy=Math.min(100,S.happy+2);
+  S.k[cur.g]=(S.k[cur.g]||0)+0.6+(c/n)*0.6;
+  S.seen.push(cur.id);S.done++;
+  S.hist.unshift({d:ymd(new Date()),t:cur.t,g:G[cur.g],s:c+'/'+n});S.hist=S.hist.slice(0,20);
+  const t=ymd(new Date()),y=ymd(new Date(Date.now()-864e5));
+  if(S.last!==t){S.streak=S.last===y?S.streak+1:1;S.last=t}
+  log('学習完了：給与'+mnt(pay)+'・幸福+2%・'+G[cur.g]+'UP');
+  toast('給与 '+mnt(pay)+' / 行動力+1 / 幸福+2%');
+  cur=null;show('home');save();refill();
+}
+
+let busy=false;
+async function refill(){
+  const k=key();if(!k){$('sync').textContent='⚙️設定でAPIキーを登録すると、AIが毎日新しいコラムを生成します。';return}
+  if(busy||Date.now()-S.fail<6e5)return;
+  if(S.arts.filter(a=>a.l===S.lv&&!S.seen.includes(a.id)).length>=2){$('sync').textContent='AIコラム在庫：十分です。';return}
+  busy=true;$('sync').textContent='Web検索で新しい英語コラムを生成中…';
+  const g=Object.keys(G).sort((a,b)=>(S.k[a]||0)-(S.k[b]||0))[0];
+  const spec={a:'elementary level, 130-180 words',b:'intermediate level, 190-250 words',c:'advanced level, 250-320 words'}[S.lv];
+  const p='You are an educational English columnist. Use Google Search to find an accurate, fascinating fact about '+G[g]+'. Write a reading passage ('+spec+'), paragraphs separated by blank line. Return ONLY JSON: {"t":"title","b":"passage","v":{"word":"日本語意味"},"qs":[{"q":"日本語の理解または応用クイズ","o":["a","b","c"],"a":0,"e":"日本語解説"}],"j":"日本語背景解説(150字)","w":"現実社会やゲームとの関係を1〜2文"} with 2-3 questions and 4-6 vocab words.';
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:p}]}],tools:[{google_search:{}}]})});
+    if(!r.ok)throw 0;
+    const d=await r.json(),c=d?.candidates?.[0];
+    const tx=(c?.content?.parts||[]).map(x=>x.text||'').join('').replace(/```json|```/gi,'').trim();
+    const src=(c?.groundingMetadata?.groundingChunks||[]).map(x=>x?.web?.title).filter(Boolean);
+    const a=valid({...JSON.parse(tx),id:'g'+Date.now(),g,l:S.lv,src});
+    if(!a)throw 0;S.arts.push(a);save();$('sync').textContent='新しいAIコラムを補充しました！';
+  }catch(e){S.fail=Date.now();save();$('sync').textContent='自動補充を一時停止中（通信・キーを確認）'}finally{busy=false}
+}
+function saveKey(){const v=$('ki').value.trim();if(!v)return;localStorage.setItem('dw_key',v);$('ki').value='';render();refill();toast('APIキーを保存しました')}
+function delKey(){localStorage.removeItem('dw_key');render();refill();toast('APIキーを削除しました')}
+function resetW(skipConfirm){
+  if(skipConfirm||confirm('世界シミュレーションをリセットしますか？（学習記録・知識・APIキーは残ります）')){
+    const d=DEF();for(const k of ['cash','turn','tre','gdp','co2','happy','wind','fac','wc','ap','over','overType','st','ai','log','news','sel','resLv','fx','inf','rate'])S[k]=d[k];
+    $('md').classList.remove('on');$('gameover').classList.remove('on');save();toast('世界をリセットしました（行動力100）');
+  }
+}
+
+/* ===== 世界シミュレーション ===== */
+const EV=[
+  {x:'インフレ加速、生活コストが上昇',f(){S.inf=Math.min(12,+(S.inf+1.1).toFixed(1));S.happy=Math.max(0,S.happy-5);for(const s in S.st)S.st[s].p=Math.max(5,Math.round(S.st[s].p*.95))},w:'物価上昇が家計を圧迫し、幸福度が5%低下しました。'},
+  {x:'円安が進行、輸出企業に追い風',f(){S.fx=Math.min(190,S.fx+7);S.inf=Math.min(14,+(S.inf+0.5).toFixed(1))},w:'円安で輸出は伸びやすい一方、輸入コスト増で物価に上昇圧力がかかります。'},
+  {x:'他国が工場増設と資金積み増しを強化',f(){S.ai.forEach(a=>{a.money+=18;a.fac+=1});S.wc+=2},w:'他国が資金力を高めています。資金不足になると侵攻リスクが高まります。'},
+  {x:'円高に振れる',f(){S.fx=Math.max(110,S.fx-7);S.inf=Math.max(0,+(S.inf-0.6).toFixed(1));S.happy=Math.min(100,S.happy+3)},w:'円高により輸入品が安くなり、幸福度が3%回復しました。'}
+];
+
+function act(type,i){
+  if(S.over)return;if(S.ap<1){toast('行動力不足：学習して⚡を獲得しよう');return}
+  const cost={wnd:25,fac:30,res:25,ru:0,rd:0,sb:15,trd:0,clm:10,trf:0}[type];
+  if(S.tre<cost){toast('国庫が不足しています');return}
+  S.tre-=cost;S.ap--;const a=i?S.ai[i-1]:null,nm=REG[i].n;
+  if(type==='wnd'){S.wind++;S.co2=Math.max(1,S.co2-4);S.wc=Math.max(0,S.wc-1);S.happy=Math.min(100,S.happy+2);log('🌬再エネ（風車・太陽光セット）建設');toast('再エネ施設を建設！CO₂-4')}
+  if(type==='fac'){S.fac++;S.gdp+=12;S.co2+=6;S.wc+=2;log('🏭工場を建設：GDP+12・CO₂+6');toast('工場を建設！GDPが大きく成長')}
+  if(type==='res'){S.resLv=Math.min(5,S.resLv+1);S.gdp+=5;log('🔬科学技術研究：ラボLv'+S.resLv);toast('研究が進展！ラボLv'+S.resLv)}
+  if(type==='ru'){S.rate=Math.min(10,+(S.rate+0.5).toFixed(1));S.inf=Math.max(-1,+(S.inf-0.8).toFixed(1));S.fx=Math.max(110,S.fx-4);S.happy=Math.max(0,S.happy-3);log('🏦利上げ：金利'+S.rate+'%・幸福-3%');toast('利上げ！物価抑制・幸福-3%')}
+  if(type==='rd'){S.rate=Math.max(0,+(S.rate-0.5).toFixed(1));S.inf=Math.min(15,+(S.inf+0.7).toFixed(1));S.fx=Math.min(190,S.fx+5);S.gdp+=4;log('🏦利下げ：金利'+S.rate+'%・GDP+4');toast('利下げ！景気刺激・やや円安')}
+  if(type==='sb'){S.happy=Math.min(100,S.happy+10);S.inf=Math.max(0,+(S.inf-0.7).toFixed(1));log('💸補助金支給：幸福+10%・国庫-15');toast('補助金で国民の幸福度+10%！')}
+  if(type==='trd'){a.rel=Math.min(9,a.rel+1);a.money-=6;S.tre+=8;S.gdp+=3;log(nm+'と貿易協定：国庫+8');toast(nm+'と貿易協定！国庫+$8')}
+  if(type==='clm'){a.rel=Math.min(9,a.rel+1);a.money-=5;S.wc=Math.max(0,S.wc-1);log(nm+'と気候協定（小幅効果）');toast(nm+'と気候協定を締結')}
+  if(type==='trf'){a.rel=Math.max(-9,a.rel-2);a.money-=8;S.tre+=6;log(nm+'に関税：国庫+6・関係悪化');toast(nm+'に関税を発動')}
+  save();
+}
+
+function trade(s,side){
+  if(S.over)return;const x=S.st[s];
+  if(side>0){if(S.cash<x.p){toast('現金不足：学習で給与を稼ごう');return}S.cash-=x.p;x.q++}
+  else{if(x.q<1)return;x.q--;S.cash+=x.p}
+  save();
+}
+
+function endTurn(){
+  if(S.over)return;S.turn++;
+  const fxDelta=Math.round((Math.random()*10-5)+(S.rate<1.5?2:S.rate>3?-2:0));
+  S.fx=Math.max(110,Math.min(190,S.fx+fxDelta));
+  const inc=Math.max(3,Math.floor(S.gdp/26)+S.fac*3+(S.fx>=158?2:0));
+  S.tre+=inc;S.gdp+=Math.max(1,S.fac*2+(S.fx>=158?1:0));S.ap+=1;
+
+  if(S.inf>=5.0)S.happy=Math.max(0,S.happy-8);
+  else if(S.inf>=3.5)S.happy=Math.max(0,S.happy-4);
+  else if(S.inf<=2.5)S.happy=Math.min(100,S.happy+2);
+
+  const netClean=S.wind*3 - S.fac*3;
+  S.wc=Math.max(0,Math.min(100,S.wc + Math.max(1,Math.floor(S.co2/12) - Math.floor(netClean/10))));
+
+  let invadedBy=null;
+  S.ai.forEach((a,i)=>{
+    a.money+=12+Math.floor(a.gdp/15)+a.fac*2;
+    a.gdp+=2+a.fac;
+    if(Math.random()<.3)a.fac++;
+    if(Math.random()<.3)a.wind++;
+    const totalOwn=S.cash+S.tre;
+    if(a.rel<=-2 && a.money > totalOwn + 90 && Math.random()<.45)invadedBy=REG[i+1].n;
+  });
+
+  const bias={AUT:S.fac+(S.fx>=158?2:0),SOL:S.wind*2,BNK:S.rate>=2?2:0,TEC:S.resLv};
+  for(const s in S.st){const x=S.st[s],mv=Math.round(Math.random()*12-6+bias[s]);x.p=Math.max(5,Math.round(x.p*(1+mv/100)))}
+
+  if(Math.random()<.72){const e=EV[Math.floor(Math.random()*EV.length)];e.f();news(e.x,e.w)}
+  else news('月次情勢報告','国庫+'+mnt(inc)+' / 幸福度'+S.happy+'% / 為替1$=¥'+S.fx+'。');
+
+  const totalFunds=S.cash+S.tre;
+  if(invadedBy){
+    S.overType='war';
+    S.over='資金力不足の隙を突かれ、'+invadedBy+'の大規模侵攻を受けて国家が崩壊しました。';
+    news('🚨 戦争・国家崩壊',S.over);
+  }else if(totalFunds<=10 || S.tre<-10){
+    S.overType='war';
+    S.over='国の資金が尽き防衛力を失ったため、他国の侵攻を受けて滅びました。';
+    news('🚨 資金枯渇・侵攻崩壊',S.over);
+  }else if(S.happy<=15){
+    S.overType='rebel';
+    S.over='国民の幸福度が'+S.happy+'%まで低下。各地で大規模な反乱が発生し、国が滅びました。';
+    news('🚨 国民反乱・国家滅亡',S.over);
+  }
+  save();
+  if(!S.over)toast('T'+S.turn+'開始！幸福'+S.happy+'% / 国庫'+mnt(S.tre));
+}
+
+/* ===== ドラマチック終了画面の更新 ===== */
+function showGameOver(){
+  const ov=$('gameover');
+  if(!S.over){ov.classList.remove('on');return}
+  ov.className='on '+(S.overType==='rebel'?'rebel':'war');
+  $('go-ic').textContent=S.overType==='rebel'?'✊🔥':'💥⚔️';
+  $('go-tt').textContent=S.overType==='rebel'?'REVOLUTION / 国家滅亡':'WAR / 国家崩壊';
+  $('go-sub').textContent=S.over;
+  $('go-tn').textContent='TURN '+S.turn;
+  $('go-mn').textContent=mnt(S.cash+S.tre);
+  $('go-hp').textContent=S.happy+'%';
+  $('go-dn').textContent=S.done+'回';
+}
+
+/* ===== 今田美桜（全身・表情＆季節服装・動作連動SVGポートレート） ===== */
+function thinkAdvice(){
+  const tips=[];const totalFunds=S.cash+S.tre;
+  if(totalFunds<=35)tips.push('資金がかなり減ってきちゃった…。このままお金が減ると他国に攻められちゃうかも。まずは学習で給与を稼いで、貿易協定で国庫を守ろう！');
+  if(S.happy<=35)tips.push('国民のみんなの幸福度が'+S.happy+'%まで下がってるよ。反乱が起きないように「💸補助金」で安心させてあげよう！');
+  if(S.inf>=4.0)tips.push('物価が'+S.inf+'%と高めだよ。金利を上げて物価を抑えるか、補助金とセットで調整してみてね。');
+  if(S.ap===0)tips.push('行動力が0だよ！英語コラムを1本読むと行動力と給与がもらえるから、一緒に頑張ろう♪');
+  if(!tips.length)tips.push('すごく順調だよ！資金も幸福度も安定してるから、自分のペースで英語の教養を広げながら世界を発展させていこうね✨');
+  return tips;
+}
+
+function buildMioSVG(mood,sea){
+  const NS='http://www.w3.org/2000/svg';
+  const s=document.createElementNS(NS,'svg');
+  s.setAttribute('viewBox','0 0 300 265');
+  const add=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||s).append(e);return e};
+
+  // 背景の光（豊かな時は柔らかい自然光、貧しい時は暗く冷たい光）
+  if(mood==='rich'){
+    add('circle',{cx:150,cy:75,r:110,fill:'#fef08a',opacity:.38,class:'glow'});
+    add('circle',{cx:60,cy:45,r:18,fill:'#fff',opacity:.6});
+    add('circle',{cx:245,cy:60,r:24,fill:'#fff',opacity:.5});
+  }else if(mood==='poor'){
+    add('rect',{x:0,y:0,width:300,height:265,fill:'#0f172a',opacity:.35});
+  }
+
+  // 季節別の服装カラー
+  const outfit={
+    spring:{top:'#fbcfe8',skirt:'#f472b6',trim:'#fff'},
+    summer:{top:'#ffffff',skirt:'#38bdf8',trim:'#fef08a'},
+    autumn:{top:'#fde68a',skirt:'#b45309',trim:'#fef3c7'},
+    winter:{top:'#f1f5f9',skirt:'#475569',trim:'#cbd5e1'}
+  }[sea];
+  const topCol=mood==='poor'?'#475569':outfit.top;
+  const skirtCol=mood==='poor'?'#334155':outfit.skirt;
+  const skin='#fff1eb';
+
+  const body=add('g',{class:'body-anim'});
+
+  // ロングのストレート黒髪（背面）
+  add('path',{d:'M112 52 Q102 125 106 190 L194 190 Q198 125 188 52 Z',fill:'#18181b'},body);
+
+  // スリムな脚（全身）
+  add('path',{d:'M135 186 L133 248 L143 248 L147 186 Z',fill:skin},body);
+  add('path',{d:'M153 186 L157 248 L167 248 L165 186 Z',fill:skin},body);
+  // 靴
+  add('ellipse',{cx:138,cy:250,rx:7,ry:4,fill:mood==='poor'?'#334155':'#f472b6'},body);
+  add('ellipse',{cx:162,cy:250,rx:7,ry:4,fill:mood==='poor'?'#334155':'#f472b6'},body);
+
+  // スカート（ウエスト細め）
+  add('path',{d:'M133 138 L167 138 L180 188 L120 188 Z',fill:skirtCol,stroke:mood==='poor'?'#1e293b':'rgba(255,255,255,.5)','stroke-width':1.5},body);
+  if(mood==='poor'){
+    // ボロボロ感のパッチ・裂け表現
+    add('path',{d:'M138 168 L152 178 L146 184',stroke:'#94a3b8','stroke-width':1.5,fill:'none'},body);
+  }
+
+  // 上半身・デコルテ・細ウエスト
+  add('path',{d:'M126 108 Q150 118 174 108 L167 140 L133 140 Z',fill:topCol},body);
+  // デコルテ（首〜鎖骨）
+  add('path',{d:'M138 88 L162 88 L168 112 Q150 124 132 112 Z',fill:skin},body);
+  add('path',{d:'M136 108 Q144 111 149 109',stroke:'#f4c2b5','stroke-width':1.2,fill:'none'},body);
+  add('path',{d:'M151 109 Q156 111 164 108',stroke:'#f4c2b5','stroke-width':1.2,fill:'none'},body);
+
+  // 細腕
+  add('path',{d:'M126 110 Q114 138 122 162',stroke:skin,'stroke-width':8,'stroke-linecap':'round',fill:'none'},body);
+  add('path',{d:'M174 110 Q186 138 178 162',stroke:skin,'stroke-width':8,'stroke-linecap':'round',fill:'none'},body);
+
+  // 顔・小顔・表情動作グループ
+  const head=add('g',{class:mood==='poor'?'head-sad':'head-happy'},body);
+  add('ellipse',{cx:150,cy:66,rx:26,ry:30,fill:skin},head);
+  // ロング黒髪（前髪・サイド）
+  add('path',{d:'M122 66 Q122 30 150 30 Q178 30 178 66 Q173 48 164 44 Q150 48 136 44 Q127 48 122 66 Z',fill:'#18181b'},head);
+  add('path',{d:'M124 58 L120 112 L130 98 Z',fill:'#18181b'},head);
+  add('path',{d:'M176 58 L180 112 L170 98 Z',fill:'#18181b'},head);
+
+  // 眉・目・涙袋・チーク・ピンクリップ
+  if(mood==='poor'){
+    add('path',{d:'M135 58 Q140 55 145 59',stroke:'#3f3f46','stroke-width':1.6,fill:'none'},head);
+    add('path',{d:'M155 59 Q160 55 165 58',stroke:'#3f3f46','stroke-width':1.6,fill:'none'},head);
+    add('ellipse',{cx:140,cy:66,rx:3.8,ry:4,fill:'#1e293b'},head);
+    add('ellipse',{cx:160,cy:66,rx:3.8,ry:4,fill:'#1e293b'},head);
+    // 涙袋
+    add('path',{d:'M136 72 Q140 74 144 72',stroke:'#f5c2b8','stroke-width':1.5,fill:'none'},head);
+    add('path',{d:'M156 72 Q160 74 164 72',stroke:'#f5c2b8','stroke-width':1.5,fill:'none'},head);
+    // 困り口
+    add('path',{d:'M144 82 Q150 78 156 82',stroke:'#be185d','stroke-width':1.8,fill:'none'},head);
+  }else{
+    add('path',{d:'M135 57 Q140 54 145 57',stroke:'#27272a','stroke-width':1.5,fill:'none'},head);
+    add('path',{d:'M155 57 Q160 54 165 57',stroke:'#27272a','stroke-width':1.5,fill:'none'},head);
+    // パッチリ目＋ハイライト
+    add('ellipse',{cx:140,cy:65,rx:4.2,ry:4.6,fill:'#18181b'},head);
+    add('ellipse',{cx:160,cy:65,rx:4.2,ry:4.6,fill:'#18181b'},head);
+    add('circle',{cx:141.5,cy:63.5,r:1.5,fill:'#fff'},head);
+    add('circle',{cx:161.5,cy:63.5,r:1.5,fill:'#fff'},head);
+    // ぷっくり涙袋
+    add('path',{d:'M135.5 71.5 Q140 73.8 144.5 71.5',stroke:'#fda4af','stroke-width':1.6,fill:'none'},head);
+    add('path',{d:'M155.5 71.5 Q160 73.8 164.5 71.5',stroke:'#fda4af','stroke-width':1.6,fill:'none'},head);
+    // チーク
+    add('ellipse',{cx:133,cy:75,rx:5.5,ry:3,fill:'#fb7185',opacity:.32},head);
+    add('ellipse',{cx:167,cy:75,rx:5.5,ry:3,fill:'#fb7185',opacity:.32},head);
+    // ツヤのあるピンクリップ（笑顔）
+    add('path',{d:'M143 80 Q150 86 157 80',stroke:'#ec4899','stroke-width':2.4,'stroke-linecap':'round',fill:'none'},head);
+    add('ellipse',{cx:150,cy:83,rx:2.2,ry:1,fill:'#fff',opacity:.8},head);
+  }
+  return s;
+}
+
+function openMio(){
+  $('pt').textContent='💡 今田美桜の作戦アドバイス';
+  const b=$('pb');b.replaceChildren();
+  const total=S.cash+S.tre;
+  const mood=(total<=45||S.happy<=40)?'poor':(total>=160&&S.happy>=70)?'rich':'normal';
+  const sea=season(S.turn);
+  const seaJP={spring:'春',summer:'夏',autumn:'秋',winter:'冬'}[sea];
+  const st=el('div','mio-stage '+mood,'',b);
+  el('div','small',(mood==='rich'?'☀️ 豊か・笑顔（'+seaJP+'コーデ）':mood==='poor'?'🌧 危機・心配（'+seaJP+'）':'✨ 安定（'+seaJP+'コーデ）'),st).style.cssText='text-align:center;font-weight:900;color:'+(mood==='poor'?'#e2e8f0':'#9d174d');
+  st.append(buildMioSVG(mood,sea));
+  thinkAdvice().forEach(t=>el('div','mio-msg',t,b));
+  $('pm').classList.add('on');
+}
+
+/* ===== ポップアップ ===== */
+function openPop(k){popK=k;fillPop();$('pm').classList.add('on')}
+function fcText(){
+  const f=[];
+  if(lvl('eco')>=2)f.push('📊 市場予測：'+(S.fx>=158?'円安でAUT(輸出)に追い風':S.wind>=3?'再エネ拡大中':'TEC株に注目'));
+  if(lvl('env')>=2)f.push('🌡 社会目安：幸福'+S.happy+'% / 物価'+S.inf+'%');
+  return f.length?f.join(' / '):'💡 経済・環境の知識Lv2で分析情報が解放されます。';
+}
+function fillPop(){
+  const b=$('pb');b.replaceChildren();
+  if(popK==='mk'){
+    const fxLabel=S.fx>=158?'円安':S.fx<=138?'円高':'中立';
+    $('pt').textContent='📈 株式市場（1$=¥'+S.fx+' '+fxLabel+'）';
+    el('div','small',fcText(),b).style.marginBottom='8px';
+    for(const s in S.st){
+      const x=S.st[s],r=el('div','mkrow','',b);
+      el('div','',s+' '+x.n+'（保有'+x.q+'）',r).style.fontWeight='900';
+      const pr=el('div','',null,r);pr.style.textAlign='right';
+      el('b','',mnt(x.p),pr);el('div','small','¥'+(x.p*S.fx).toLocaleString(),pr).style.fontSize='10px';
+      const buy=el('button','btn btn-grn','買',r),sell=el('button','btn btn-red','売',r);
+      buy.style.padding='7px 11px';sell.style.padding='7px 11px';
+      buy.onclick=()=>trade(s,1);sell.onclick=()=>trade(s,-1);
+    }
+  }else if(popK==='news'){
+    $('pt').textContent='📰 世界ニュース';
+    el('div','small',fcText(),b).style.marginBottom='8px';
+    if(!S.news.length)el('div','small','ターンを進めるとニュースが届きます。',b);
+    S.news.forEach(n=>{const d=el('div','tl','',b);el('div','d',gdate(n.n)+'（T'+n.n+'）',d);el('h3','',n.t,d);el('p','',n.b,d)});
+  }else if(popK==='bag'){
+    $('pt').textContent='🧰 どうぐ・装備＆施設保有数';
+    el('div','small','自国施設：🌬風車(再エネ)×'+S.wind+' / 🏭工場×'+S.fac,b).style.cssText='font-weight:900;color:#0f172a;margin-bottom:8px';
+    const g=el('div','invgrid','',b);
+    [
+      ['🔍','単語レンズ',S.done>=1,'本文の重要語をタップで即確認'],
+      ['🌸','今田美桜の相談権',true,'全身登場＆状態連動でアドバイス'],
+      ['📊','経済アナリスト帳',lvl('eco')>=2,'市場予測コメントを解放'],
+      ['🌡','社会モニター',lvl('env')>=2,'幸福度・物価分析を表示'],
+      ['🧪','研究ライセンス',S.resLv>=2,'自国島がラボ風デザインに進化'],
+      ['🔥','継続の証',S.streak>=3,'3日連続学習を達成']
+    ].forEach(([ic,nm,has,desc])=>{
+      const c=el('div','inv','',g);c.style.opacity=has?'1':'.45';
+      el('div','',ic+' '+(has?'✅ 装備中':'🔒 未解放'),c).style.fontSize='11px';
+      el('b','',nm,c);el('small','',desc,c);
+    });
+  }else{
+    $('pt').textContent='📜 行動ログ';
+    if(!S.log.length)el('div','small','まだ行動がありません。',b);
+    S.log.forEach(x=>el('div','small','• '+x,b).style.cssText='font-size:13px;color:#0f172a;margin:5px 0');
+  }
+}
+
+function render(){
+  $('hc').textContent=mnt(S.cash);$('ht').textContent=mnt(S.tre);
+  $('hh').textContent=S.happy+'%';$('ha').textContent=S.ap;$('hs2').textContent=S.streak;
+  $('tn').textContent=S.turn;$('dt').textContent=gdate(S.turn);
+  const fxS=S.fx>=158?'(円安)':S.fx<=138?'(円高)':'(中立)';
+  $('fxtag').textContent='1$=¥'+S.fx+' '+fxS;
+  $('wc').textContent=S.wc;$('wb').style.width=Math.min(100,S.wc)+'%';
+  $('wb').style.background=S.wc>70?'var(--red)':'var(--green)';
+  $('kst').textContent=key()?'✅ APIキー登録済み':'未登録（内蔵コラムのみ動作）';
+
+  const lvs=$('lvs');lvs.replaceChildren();
+  for(const k in LV){const b=el('button',S.lv===k?'on':'',LV[k],lvs);b.onclick=()=>{S.lv=k;save();refill()}}
+  const rec=$('rec');rec.replaceChildren();
+  if(!S.hist.length)rec.textContent='まだ学習記録がありません。今日のコラムから始めよう！';
+  else S.hist.slice(0,5).forEach(h=>el('div','','・'+h.d+' ['+h.g+'] '+h.t+'（'+h.s+'）',rec));
+
+  const kn=$('kn');kn.replaceChildren();
+  for(const g in G){
+    const d=el('div','kitem','',kn);const t=el('div','top','',d);el('span','',G[g],t);el('span','','Lv.'+lvl(g),t);
+    const br=el('div','bar','',d);el('i','','',br).style.width=(((S.k[g]||0)%3)/3*100)+'%';
+  }
+  const ach=$('ach');ach.replaceChildren();
+  [['🔰 最初の一歩',S.done>=1],['🔥 3日連続',S.streak>=3],['🧪 ラボ国家',S.resLv>=2],['💰 投資家デビュー',Object.values(S.st).some(x=>x.q>0)],['😊 幸福の街',S.happy>=85]].forEach(([t,ok])=>{
+    const b=el('span','badge '+(ok?'g':''),ok?'✅ '+t:'🔒 '+t,ach);b.style.opacity=ok?'1':'.5';
+  });
+
+  const i=S.sel,r=REG[i],a=i?S.ai[i-1]:null;
+  $('st').textContent=r.n+'（'+r.k+'）';
+  $('ptabs').style.display=i===0?'flex':'none';
+  $('pt1').classList.toggle('on',polTab===1);$('pt2').classList.toggle('on',polTab===2);
+  $('sd').textContent=i
+    ?'資金 '+mnt(a.money)+' / 🌬'+a.wind+' 🏭'+a.fac
+    :'幸福 '+S.happy+'% / 物価 '+S.inf+'% / 🌬'+S.wind+' 🏭'+S.fac;
+  const ac=$('ac');ac.replaceChildren();
+  const mk=(t,cls,ty)=>{const b=el('button',cls,t,ac);b.disabled=!!S.over;b.onclick=()=>act(ty,i)};
+  if(!i){
+    if(polTab===1){mk('🌬 再エネ\n-25','btn-grn','wnd');mk('🏭 工場\n-30','btn-red','fac');mk('🔬 研究\n-25','btn-blu','res')}
+    else{mk('🏦 利上げ\n物価↓','btn-blu','ru');mk('🏦 利下げ\n景気↑','btn-pur','rd');mk('💸 補助金\n幸福+10','btn-pnk','sb')}
+  }else{
+    mk('📦 貿易\n+8','btn-blu','trd');mk('🌱 気候\n-10','btn-grn','clm');mk('💢 関税\n+6','btn-red','trf');
+  }
+  $('nt').textContent=S.over?'終了':'次ターン ▶';$('nt').disabled=!!S.over;
+  showGameOver();
+  if($('p2').classList.contains('on'))drawMap();
+  if($('pm').classList.contains('on')&&popK!=='mio')fillPop();
+}
+
+/* ===== 状態連動型・リアル2.5DアイランドSVG描画（風車＆工場を大きく表示） ===== */
+const NS='http://www.w3.org/2000/svg';
+const sv=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e};
+const tx=(p,x,y,t,z,f,w,an)=>{const e=sv('text',{x,y,'font-size':z,fill:f,'font-weight':w,'text-anchor':an||'middle'},p);e.textContent=t;return e};
+
+function islandPath(cx,cy,rx,ry,seed){
+  const pts=[];const n=14;
+  for(let k=0;k<n;k++){
+    const a=k/n*Math.PI*2;
+    const wob=0.86+0.22*Math.sin(a*3+seed)+0.09*Math.cos(a*5-seed*1.7);
+    pts.push([cx+Math.cos(a)*rx*wob,cy+Math.sin(a)*ry*wob]);
+  }
+  let d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(let k=0;k<n;k++){
+    const p1=pts[k],p2=pts[(k+1)%n];
+    const mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
+    d+=' Q'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' '+mx.toFixed(1)+' '+my.toFixed(1);
+  }
+  return d+' Z';
+}
+
+function drawBigWind(g,x,y,cnt,sc){
+  const ig=sv('g',{transform:`translate(${x} ${y}) scale(${sc})`},g);
+  sv('rect',{x:-3,y:-14,width:6,height:28,rx:2,fill:'#f8fafc',stroke:'#0f172a','stroke-width':1.8},ig);
+  const r=sv('g',{},ig);
+  [0,120,240].forEach(a=>{const b=sv('g',{transform:`translate(0 -14) rotate(${a})`},r);sv('polygon',{points:'0,0 -4.5,-22 4.5,-22',fill:'#fff',stroke:'#0f172a','stroke-width':1.5},b)});
+  r.append(sv('animateTransform',{attributeName:'transform',type:'rotate',from:'0 0 -14',to:'360 0 -14',dur:'5.5s',repeatCount:'indefinite'}));
+  sv('circle',{cx:0,cy:-14,r:4.5,fill:'#10b981',stroke:'#fff','stroke-width':1.8},ig);
+  // 数バッジ
+  sv('circle',{cx:18,cy:12,r:11.5,fill:'#047857',stroke:'#fff','stroke-width':2},ig);
+  tx(ig,18,16.5,cnt,13,'#fff',900);
+}
+
+function drawBigFactory(g,x,y,cnt,sc){
+  const ig=sv('g',{transform:`translate(${x} ${y}) scale(${sc})`},g);
+  sv('rect',{x:7,y:-24,width:8,height:24,fill:'#ef4444',stroke:'#0f172a','stroke-width':1.8},ig);
+  sv('circle',{cx:11,cy:-29,r:5,fill:'#e2e8f0',opacity:.9,class:'smk'},ig);
+  sv('rect',{x:-20,y:-6,width:40,height:20,rx:3,fill:'#64748b',stroke:'#0f172a','stroke-width':1.8},ig);
+  sv('rect',{x:-13,y:1,width:7,height:7,fill:'#fde047'},ig);
+  sv('rect',{x:-1,y:1,width:7,height:7,fill:'#fde047'},ig);
+  sv('circle',{cx:20,cy:12,r:11.5,fill:'#b91c1c',stroke:'#fff','stroke-width':2},ig);
+  tx(ig,20,16.5,cnt,13,'#fff',900);
+}
+
+const SLOTS=[
+  {cx:195,cy:306,rx:118,ry:56,seed:1.2}, // 日本（バランス良く少しコンパクトに）
+  {cx:290,cy:118,rx:86,ry:46,seed:2.5},  // 中国
+  {cx:98,cy:118,rx:86,ry:46,seed:4.1},   // 欧州
+  {cx:96,cy:208,rx:82,ry:42,seed:5.4},   // 中東
+  {cx:294,cy:208,rx:82,ry:42,seed:0.7}   // インド
+];
+
+function drawMap(){
+  const m=$('map');m.replaceChildren();
+  for(let j=0;j<13;j++)for(let i=0;i<7;i++){
+    sv('path',{d:'M'+(i*62+(j%2)*28)+' '+(j*44+18)+'q10 -6 20 0t20 0',stroke:'#fff',fill:'none','stroke-width':2.2,opacity:.24},m);
+  }
+  const c1=sv('g',{class:'cloud',opacity:.45},m);sv('ellipse',{cx:80,cy:56,rx:36,ry:13,fill:'#fff'},c1);
+  const c2=sv('g',{class:'cloud',opacity:.36,style:'animation-delay:-8s'},m);sv('ellipse',{cx:310,cy:264,rx:40,ry:13,fill:'#fff'},c2);
+
+  REG.forEach((r,i)=>{
+    const sl=SLOTS[i],sel=S.sel===i,a=i?S.ai[i-1]:null;
+    const co2=i?a.co2:S.co2, res=i?a.res:S.resLv;
+    const mode=co2>=25?'hell':res>=3?'lab':co2<=14?'trop':'norm';
+    const pal={
+      hell:{sand:'#44403c',top:'#57534e',cliff:'#1c1917',badge:'#dc2626'},
+      lab:{sand:'#38bdf8',top:'#e0f2fe',cliff:'#0369a1',badge:'#0284c7'},
+      trop:{sand:'#fef08a',top:'#4ade80',cliff:'#0f766e',badge:'#059669'},
+      norm:{sand:'#fde68a',top:'#86efac',cliff:'#15803d',badge:'#16a34a'}
+    }[mode];
+
+    const g=sv('g',{style:'cursor:pointer'},m);g.onclick=()=>{S.sel=i;save()};
+    sv('path',{d:islandPath(sl.cx,sl.cy+3,sl.rx+9,sl.ry+7,sl.seed),fill:sel?'#fde047':'rgba(255,255,255,.45)',opacity:sel?.9:.6},g);
+    sv('path',{d:islandPath(sl.cx,sl.cy+11,sl.rx,sl.ry,sl.seed),fill:pal.cliff},g);
+    sv('path',{d:islandPath(sl.cx,sl.cy,sl.rx,sl.ry,sl.seed),fill:pal.sand},g);
+    sv('path',{d:islandPath(sl.cx,sl.cy-2,sl.rx*.84,sl.ry*.78,sl.seed+.2),fill:pal.top},g);
+
+    // 大きな施設マーク（風車＝再エネセット／工場）
+    const wnd=i?a.wind:S.wind, fac=i?a.fac:S.fac;
+    const sp=i?36:48, sc=i?.82:1.0;
+    drawBigWind(g,sl.cx-sp,sl.cy+2,wnd,sc);
+    drawBigFactory(g,sl.cx+sp,sl.cy+4,fac,sc);
+
+    // 島ラベル（相手国は資金も表示）
+    const moneyTxt=i?' '+mnt(a.money):'';
+    const boxW=i?122:100;
+    sv('rect',{x:sl.cx-boxW/2,y:sl.cy+sl.ry-10,width:boxW,height:22,rx:11,fill:'#fff',stroke:pal.badge,'stroke-width':2},g);
+    tx(g,sl.cx,sl.cy+sl.ry+5,r.n+moneyTxt,11,'#0f172a',900);
+  });
+}
+
+S=load();render();refill();show('home');
+</script>
+</body>
+</html>
