@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;connect-src https://generativelanguage.googleapis.com;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#38bdf8">
+<title>Daily Wisdom: World Atlas</title>
+<style>
+:root{
+  --sky1:#38bdf8; --sky2:#bae6fd;
+  --cream:#fffdf7; --panel:#ffffff;
+  --ink:#1e293b; --muted:#64748b; --line:#e2e8f0;
+  --gold:#f59e0b; --gold-d:#b45309;
+  --green:#10b981; --green-d:#047857;
+  --red:#ef4444; --red-d:#b91c1c;
+  --blue:#2563eb; --blue-d:#1d4ed8;
+  --purple:#8b5cf6; --purple-d:#6d28d9;
+  --shadow:0 6px 0 rgba(15,23,42,.12), 0 10px 24px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",-apple-system,sans-serif}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2));color:var(--ink)}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+
+/* === 上部ステータスHUD（ポケモン/ドラクエ風） === */
+.hud{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr 44px;gap:6px;
+  padding:8px 10px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+  border-bottom:3px solid #cbd5e1;z-index:20;flex-shrink:0;
+}
+.hstat{
+  background:var(--cream);border:2px solid #cbd5e1;border-radius:12px;
+  padding:3px 4px;text-align:center;font-size:10px;font-weight:800;color:var(--muted);
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.06);
+}
+.hstat b{display:block;font-size:13.5px;color:var(--ink);letter-spacing:-.2px}
+.hstat.gold b{color:var(--gold-d)}
+.hstat.blue b{color:var(--blue-d)}
+.hstat.red b{color:var(--red-d)}
+.hstat.grn b{color:var(--green-d)}
+.gear{
+  border:2px solid #cbd5e1;border-radius:12px;background:#f1f5f9;
+  font-size:18px;padding:0;display:grid;place-items:center;
+  box-shadow:0 3px 0 #94a3b8;
+}
+.gear:active{transform:translateY(2px);box-shadow:0 1px 0 #94a3b8}
+
+/* === ページコンテナ === */
+.pg{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.pg.on{display:block}
+.wrap{max-width:600px;margin:0 auto;padding:12px 12px 24px}
+
+/* === ぷっくりカード === */
+.card{
+  background:var(--panel);border:2.5px solid #cbd5e1;border-radius:20px;
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--blue-d);display:flex;align-items:center;gap:6px}
+.badge{
+  display:inline-block;font-size:11px;font-weight:900;padding:3px 10px;border-radius:99px;
+  background:#fef3c7;color:#92400e;border:1.5px solid #fcd34d;margin-right:4px;margin-bottom:4px;
+}
+.badge.b{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.badge.g{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+.badge.p{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
+
+/* === 3Dボタン === */
+button{font:inherit;cursor:pointer}
+.btn{
+  border:0;border-radius:14px;padding:12px 14px;font-weight:900;font-size:14px;
+  background:#f1f5f9;color:var(--ink);box-shadow:0 4px 0 #cbd5e1;
+  transition:transform .08s,box-shadow .08s;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #cbd5e1}
+.btn:disabled{opacity:.45;transform:none}
+.btn-pri{
+  width:100%;font-size:16px;padding:14px;color:#fff;
+  background:linear-gradient(180deg,#fbbf24,#f59e0b);
+  box-shadow:0 5px 0 var(--gold-d),0 8px 18px rgba(245,158,11,.35);
+}
+.btn-pri:active{transform:translateY(4px);box-shadow:0 1px 0 var(--gold-d)}
+.btn-grn{background:linear-gradient(180deg,#34d399,#10b981);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+.btn-blu{background:linear-gradient(180deg,#60a5fa,#2563eb);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+.btn-red{background:linear-gradient(180deg,#f87171,#ef4444);color:#fff;box-shadow:0 4px 0 var(--red-d)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+
+/* === 学習ホームのヒーローバナー === */
+.hero{
+  background:linear-gradient(135deg,#0284c7 0%,#38bdf8 55%,#34d399 100%);
+  border:3px solid #fff;border-radius:24px;padding:18px 16px;color:#fff;
+  box-shadow:0 8px 0 rgba(3,105,161,.28),0 14px 28px rgba(2,132,199,.25);
+  margin-bottom:12px;position:relative;overflow:hidden;
+}
+.hero h1{margin:0;font-size:21px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.hero p{margin:4px 0 12px;font-size:12.5px;font-weight:700;opacity:.95}
+.lvpill{display:flex;gap:6px;margin-bottom:10px}
+.lvpill button{
+  flex:1;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.22);
+  color:#fff;border-radius:12px;padding:7px 4px;font-weight:900;font-size:12.5px;
+}
+.lvpill button.on{background:#fff;color:#0369a1;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+
+/* === 英文読解 === */
+.passage p{font-size:16.5px;line-height:1.95;margin:0 0 14px;color:#0f172a}
+.vw{
+  background:#fef3c7;border-bottom:2.5px solid #f59e0b;border-radius:6px;
+  padding:0 3px;color:#92400e;font-weight:800;cursor:pointer;
+}
+.vpop{
+  display:none;background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;
+  padding:10px 12px;margin:8px 0;font-size:14px;font-weight:800;color:#1e3a8a;
+}
+.opt{
+  display:block;width:100%;text-align:left;margin:7px 0;padding:12px 14px;
+  border-radius:14px;border:2px solid #cbd5e1;background:#f8fafc;
+  font-weight:800;font-size:14px;color:var(--ink);box-shadow:0 3px 0 #cbd5e1;
+}
+.opt.on{background:#fef3c7;border-color:#f59e0b;box-shadow:0 3px 0 #d97706}
+.rv{border-left:5px solid var(--green);background:#ecfdf5;border-radius:12px;padding:10px 12px;margin:8px 0}
+.rv.x{border-color:var(--red);background:#fef2f2}
+.ban{border-radius:20px;padding:16px;text-align:center;margin-bottom:12px;font-weight:900;border:3px solid #fff;box-shadow:var(--shadow)}
+.ban b{display:block;font-size:28px;margin-bottom:2px}
+.ban.g{background:linear-gradient(135deg,#6ee7b7,#10b981);color:#064e3b}
+.ban.m{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#78350f}
+.ban.b{background:linear-gradient(135deg,#fca5a5,#ef4444);color:#7f1d1d}
+
+/* === 知識グリッド（図鑑風） === */
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kitem{
+  background:var(--cream);border:2px solid #e2e8f0;border-radius:14px;padding:8px 10px;
+}
+.kitem .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900}
+.bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#10b981);border-radius:99px;transition:width .35s}
+
+/* === ワールドマップ全画面 === */
+#p2.on{display:flex;flex-direction:column;overflow:hidden;position:relative}
+#mapw{
+  flex:1;min-height:0;width:100%;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 35%,#7dd3fc 0%,#0ea5e9 65%,#0284c7 100%);
+}
+#mapw svg{width:100%;height:100%;display:block}
+.float-top{
+  position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;
+  align-items:flex-start;pointer-events:none;z-index:5;
+}
+.pill{
+  background:rgba(255,255,255,.94);border:2px solid #cbd5e1;border-radius:14px;
+  padding:5px 10px;font-size:11.5px;font-weight:900;color:var(--ink);
+  box-shadow:0 4px 0 rgba(15,23,42,.12);pointer-events:auto;
+}
+.co2bar{width:84px;height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:3px}
+.co2bar i{display:block;height:100%;background:var(--green)}
+
+/* === マップ上のクイックコマンド（画面を圧迫しないドッキング） === */
+.float-bot{
+  position:absolute;left:8px;right:8px;bottom:8px;z-index:6;
+  display:flex;flex-direction:column;gap:6px;pointer-events:none;
+}
+.selcard{
+  background:rgba(255,255,255,.96);border:2.5px solid #cbd5e1;border-radius:18px;
+  padding:8px 10px;box-shadow:0 6px 0 rgba(15,23,42,.14);pointer-events:auto;
+}
+.selhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.selhead b{font-size:14.5px;color:var(--ink)}
+.selhead span{font-size:11px;font-weight:800;color:var(--muted)}
+.selact{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.selact button{padding:8px 4px;font-size:11.5px;border-radius:11px;border:0;font-weight:900;color:#fff}
+.dock{
+  display:grid;grid-template-columns:repeat(4,1fr) 1.5fr;gap:6px;pointer-events:auto;
+}
+.dock button{
+  border:2px solid #cbd5e1;border-radius:13px;background:#fff;padding:7px 2px;
+  font-size:10px;font-weight:900;color:var(--ink);box-shadow:0 4px 0 #94a3b8;
+  line-height:1.15;
+}
+.dock button:active{transform:translateY(2px);box-shadow:0 1px 0 #94a3b8}
+.dock button.turn{
+  background:linear-gradient(180deg,#fbbf24,#f59e0b);border-color:#d97706;color:#fff;
+  box-shadow:0 4px 0 #b45309;font-size:12px;
+}
+
+/* === 下部ナビ === */
+nav{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:#fff;border-top:3px solid #cbd5e1;
+  padding:4px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;flex-shrink:0;z-index:20;
+}
+nav button{
+  border:0;border-radius:14px;background:transparent;padding:7px 4px;
+  font-size:11px;font-weight:900;color:var(--muted);line-height:1.2;
+}
+nav button.on{background:#e0f2fe;color:#0369a1;box-shadow:inset 0 -3px 0 #38bdf8}
+
+/* === ポップアップ（ボトムシート） === */
+.mdl{
+  position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);
+  display:none;align-items:flex-end;z-index:50;
+}
+.mdl.on{display:flex}
+.sheet{
+  background:var(--cream);width:100%;max-width:600px;margin:0 auto;
+  border-radius:26px 26px 0 0;border-top:4px solid #cbd5e1;
+  padding:14px 14px calc(22px + env(safe-area-inset-bottom));
+  max-height:80vh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,.22);
+}
+.grab{width:46px;height:5px;background:#cbd5e1;border-radius:99px;margin:0 auto 10px}
+.mkrow{
+  display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;
+  background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:8px;
+}
+.invgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inv{
+  background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:10px;
+}
+.inv b{display:block;font-size:13px;margin:4px 0 2px}
+.inv small{font-size:11px;color:var(--muted);display:block;line-height:1.4}
+.tl{border-left:4px solid var(--blue);background:#fff;border-radius:0 12px 12px 0;padding:8px 10px;margin-bottom:8px}
+.tl .d{font-size:11px;font-weight:900;color:var(--blue)}
+.tl h3{margin:2px 0;font-size:14px}
+.tl p{margin:0;font-size:12.5px;color:#334155;line-height:1.6}
+
+input{width:100%;padding:11px;border-radius:12px;border:2px solid #cbd5e1;font-size:15px;background:#fff}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+#toast{
+  position:fixed;left:50%;top:62px;transform:translateX(-50%);
+  background:#0f172a;color:#fff;padding:10px 18px;border-radius:99px;
+  font-weight:900;font-size:13px;display:none;z-index:80;max-width:92%;
+  box-shadow:0 8px 20px rgba(0,0,0,.28);text-align:center;
+}
+
+@keyframes drift{0%{transform:translateX(-30px)}50%{transform:translateX(30px)}100%{transform:translateX(-30px)}}
+.cloud{animation:drift 18s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="hstat gold">💰現金<b id="hc">$100</b></div>
+  <div class="hstat blue">🏛国庫<b id="ht">$60</b></div>
+  <div class="hstat red">🔥連続<b id="hs">0日</b></div>
+  <div class="hstat grn">⚡行動<b id="ha">1</b></div>
+  <button class="gear" onclick="$('md').classList.add('on')" aria-label="設定">⚙️</button>
+</div>
+<div id="toast"></div>
+
+<!-- ===== タブ1：学習（第一階層・第二階層） ===== -->
+<main id="p1" class="pg on">
+  <div class="wrap">
+    <section id="home">
+      <div class="hero">
+        <h1>📖 Daily Wisdom</h1>
+        <p>英語で世界の教養を学び、知識で世界を動かそう</p>
+        <div class="lvpill" id="lvs"></div>
+        <button class="btn btn-pri" onclick="startRead()">今日のコラムを読む ▶</button>
+      </div>
+
+      <div class="card">
+        <h2>🎒 装備・学習ステータス</h2>
+        <div class="small" id="sync" style="margin-bottom:8px"></div>
+        <div class="row">
+          <button class="btn" onclick="openPop('bag')">🧰 どうぐ・装備</button>
+          <button class="btn" onclick="openPop('dex')">📘 教養ずかん</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📊 最近の学習記録</h2>
+        <div class="small" id="rec"></div>
+      </div>
+    </section>
+
+    <section id="rd" style="display:none">
+      <div class="card">
+        <span class="badge" id="rg"></span><span class="badge b" id="rl"></span><span class="badge g" id="rn"></span>
+        <h2 id="rt" style="font-size:19px;color:var(--ink);margin-top:8px"></h2>
+        <div class="passage" id="rb"></div>
+        <div class="vpop" id="vp"></div>
+        <h2 style="margin-top:12px">📝 重要単語（本文の色付き語をタップ）</h2>
+        <div id="vl" class="small" style="font-size:13.5px;color:var(--ink)"></div>
+        <button class="btn btn-pri" style="margin-top:12px" onclick="toQuiz()">読み終えた → 問題へ ▶</button>
+        <button class="btn" style="width:100%;margin-top:8px" onclick="show('home')">ホームに戻る</button>
+      </div>
+    </section>
+
+    <section id="qz" style="display:none">
+      <div class="card">
+        <h2>✏️ 内容理解クイズ ＋ 応用ミッション</h2>
+        <div class="small" id="qt" style="margin-bottom:6px"></div>
+        <div id="qb"></div>
+        <button class="btn btn-pri" id="qg" style="margin-top:12px" onclick="grade()">答え合わせをする</button>
+        <button class="btn" style="width:100%;margin-top:8px" onclick="show('rd')">本文を読み返す</button>
+      </div>
+    </section>
+
+    <section id="rs" style="display:none">
+      <div class="ban" id="bn"></div>
+      <div class="card"><h2>答え合わせ・解説</h2><div id="rv"></div></div>
+      <div class="card">
+        <h2>🧭 日本語での背景・教養まとめ</h2>
+        <div class="small" id="rj" style="font-size:13.5px;color:var(--ink)"></div>
+        <h2 style="margin-top:12px">🌍 現実社会・世界ゲームとの関係</h2>
+        <div class="small" id="rw" style="font-size:13.5px;color:var(--ink)"></div>
+        <div class="small" id="rsrc" style="margin-top:8px"></div>
+      </div>
+      <button class="btn btn-pri" onclick="claim()">報酬を受け取ってホームへ</button>
+    </section>
+  </div>
+</main>
+
+<!-- ===== タブ2：世界シミュレーション（第三階層・全画面マップ） ===== -->
+<main id="p2" class="pg">
+  <div id="mapw">
+    <svg id="map" viewBox="0 0 390 520" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="float-top">
+      <div class="pill"><span id="dt"></span>　<b>TURN <span id="tn">1</span></b></div>
+      <div class="pill" style="text-align:right">🌍CO₂ <span id="wc">30</span>/100<div class="co2bar"><i id="wb"></i></div></div>
+    </div>
+    <div class="float-bot">
+      <div class="selcard">
+        <div class="selhead"><b id="st">日本（自国）</b><span id="sd"></span></div>
+        <div class="selact" id="ac"></div>
+      </div>
+      <div class="dock">
+        <button onclick="openPop('mk')">📈<br>市場</button>
+        <button onclick="openPop('news')">📰<br>ニュース</button>
+        <button onclick="openPop('bag')">🧰<br>どうぐ</button>
+        <button onclick="openPop('lg')">📜<br>ログ</button>
+        <button class="turn" id="nt" onclick="endTurn()">次ターン ▶</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== タブ3：ずかん・実績 ===== -->
+<main id="p3" class="pg">
+  <div class="wrap">
+    <div class="card">
+      <h2>📘 12ジャンル教養ずかん</h2>
+      <div class="small" style="margin-bottom:8px">知識が増えると世界市場やCO₂の分析情報が解放されます（成功を保証するものではありません）。</div>
+      <div class="kgrid" id="kn"></div>
+    </div>
+    <div class="card">
+      <h2>🏅 実績バッジ</h2>
+      <div id="ach"></div>
+    </div>
+  </div>
+</main>
+
+<nav>
+  <button id="n1" class="on" onclick="tab(1)">📖<br>学習</button>
+  <button id="n2" onclick="tab(2)">🌍<br>世界</button>
+  <button id="n3" onclick="tab(3)">📘<br>ずかん</button>
+</nav>
+
+<!-- ===== 設定モーダル ===== -->
+<div id="md" class="mdl" onclick="if(event.target.id==='md')this.classList.remove('on')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 style="margin:0 0 10px;color:var(--blue-d)">⚙️ 設定</h2>
+    <input id="ki" type="password" autocomplete="off" placeholder="Gemini APIキー（新コラム自動生成用）">
+    <div class="row" style="margin-top:8px">
+      <button class="btn btn-blu" onclick="saveKey()">保存</button>
+      <button class="btn" onclick="delKey()">削除</button>
+      <button class="btn btn-red" onclick="resetW()">世界リセット</button>
+    </div>
+    <p class="small" id="kst" style="margin-top:8px"></p>
+    <p class="small">キーはこの端末のlocalStorageのみに保存され、新コラム生成時だけGoogleへ送信されます。</p>
+    <button class="btn" style="width:100%" onclick="$('md').classList.remove('on')">閉じる</button>
+  </div>
+</div>
+
+<!-- ===== 汎用ボトムシート（市場・どうぐ・ニュース・ログ・ずかん） ===== -->
+<div id="pm" class="mdl" onclick="if(event.target.id==='pm')this.classList.remove('on')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 id="pt" style="margin:0 0 10px;color:var(--blue-d)"></h2>
+    <div id="pb"></div>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="$('pm').classList.remove('on')">閉じる</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x,p)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+
+const G={
+  sci:'科学・技術',his:'歴史',eco:'経済・金融',env:'環境・地球',
+  pol:'政治・国際',psy:'心理学',cul:'文化・芸術',geo:'地理',
+  med:'医学・人体',spc:'宇宙',soc:'社会・生活',bio:'自然・生物'
+};
+const LV={a:'初級',b:'中級',c:'上級'};
+const REG=[
+  {n:'日本',k:'自国',c:'#86efac',d:'#22c55e',edge:'#15803d'},
+  {n:'中国',k:'工業大国',c:'#fde68a',d:'#f59e0b',edge:'#b45309'},
+  {n:'欧州',k:'環境先進国',c:'#d9f99d',d:'#84cc16',edge:'#4d7c0f'},
+  {n:'中東',k:'資源国',c:'#fed7aa',d:'#fb923c',edge:'#c2410c'},
+  {n:'インド',k:'新興国',c:'#fecaca',d:'#f87171',edge:'#b91c1c'}
+];
+
+const SEED=[
+{id:'s1',g:'eco',l:'b',t:'Why Do Prices Keep Rising?',
+b:'Inflation is the slow rise of prices across an economy. If a loaf of bread costs one dollar this year and one dollar and ten cents next year, each dollar buys a little less than before. A small amount of inflation is normal and even healthy, because it encourages people to spend and invest instead of hiding money under a mattress.\n\nHowever, when prices rise too quickly, families struggle to pay for food and housing. To fight this, central banks raise interest rates. Higher rates make loans more expensive, so companies and households borrow less and spend less. Demand cools, and prices stop climbing so fast. The cost is that growth can slow down, and some people may lose their jobs. Central banks must therefore balance two goals: stable prices and a strong job market.',
+v:{inflation:'物価が持続的に上がること',borrow:'お金を借りる',demand:'需要',balance:'均衡をとる'},
+qs:[
+  {q:'中央銀行が利上げをすると、まず何が起きやすい？',o:['借入が減り、消費が落ち着く','物価が必ず2倍になる','お金を借りるのが無料になる'],a:0,e:'利上げでローンが高くなり、企業も家計も借りたり使ったりしにくくなるため需要が落ち着きます。'},
+  {q:'【応用】インフレが急加速したとき、国が取る対応として本文に合うものは？',o:['金利を引き上げて需要を冷やす','国民全員に無制限にお金を配る','税金と金利を両方ゼロにする'],a:0,e:'本文は中央銀行が金利を上げて需要を冷やすと説明しています。'}
+],
+j:'インフレとは経済全体で物価がじわじわ上がること。少しなら健全ですが、急上昇すると生活を圧迫します。中央銀行は利上げで需要を冷やしますが、景気減速の副作用もあるためバランスが重要です。',
+w:'ゲームでは「インフレ」イベントで金利が上がり株価が調整されます。実際の金融政策はより複雑で、ゲームは簡略化しています。'},
+{id:'s2',g:'env',l:'b',t:'From Sunlight to Electricity',
+b:'Solar panels turn sunlight directly into electricity. They have no moving parts, burn no fuel, and release no smoke while they work. A coal power plant is very different. It burns coal to boil water, and the steam spins a turbine. The burning also releases carbon dioxide, a gas that traps heat in the atmosphere like a blanket.\n\nAs more carbon dioxide gathers, the planet slowly warms. That can cause heat waves, droughts, and rising seas. Many countries are therefore building wind farms and solar farms to cut their emissions. There is a challenge, though. The sun does not always shine and the wind does not always blow, so engineers are developing large batteries to store clean power for later.',
+v:{emissions:'排出（量）',atmosphere:'大気',turbine:'タービン',renewable:'再生可能な'},
+qs:[
+  {q:'本文で二酸化炭素は何にたとえられている？',o:['熱を閉じ込める毛布','空気を冷やす氷','電気を貯める電池'],a:0,e:'大気中で熱を閉じ込める毛布のようなガスと表現されています。'},
+  {q:'【応用】再エネの弱点を補うために開発が進んでいるものは？',o:['電気を貯める大型蓄電池','石炭を燃やすタービン','煙を増やす煙突'],a:0,e:'天候に左右されるため、発電した電気を貯める大型電池が鍵になります。'}
+],
+j:'太陽光パネルは燃料を燃やさず発電します。石炭火力は二酸化炭素を排出し温暖化の原因になります。天候依存という弱点を補うため蓄電池技術の開発が急がれています。',
+w:'ゲームでは再エネ投資でCO₂排出が減り、SOL株に追い風になります。'},
+{id:'s3',g:'his',l:'b',t:'The Age of Factories',
+b:'In the eighteenth century, a new kind of power changed the world. The steam engine could turn wheels and move machines without the help of horses or running water. Factories sprang up in Britain, and goods that once took weeks to make by hand could be produced in a single day.\n\nCities grew quickly as farmers moved to find work. Wages rose for some, but conditions were often harsh. Children worked long hours, and coal smoke turned the sky grey. Over time, laws limited child labor and improved safety. This period, called the Industrial Revolution, shows a pattern that appears again and again in history: new technology creates wealth, but societies must also manage its side effects.',
+v:{factories:'工場',goods:'商品',harsh:'過酷な',wealth:'富'},
+qs:[
+  {q:'産業革命の副作用として挙げられているものは？',o:['過酷な労働と石炭の煙','食料の過剰','電気の不足'],a:0,e:'長時間労働や大気汚染が問題となり、のちに法律で規制されました。'},
+  {q:'【応用】新技術が登場したときに社会に必要な姿勢は？',o:['富を生みつつ副作用も管理する','すべてを禁止する','副作用を完全に無視する'],a:0,e:'本文は「新技術は富を生むが社会は副作用も管理しなければならない」と述べています。'}
+],
+j:'18世紀に蒸気機関が登場し工場生産が始まりました。都市が急成長する一方、労働問題や大気汚染も生じ、法整備によって改善されました。',
+w:'ゲームの工場建設はGDPを大きく伸ばしますが、同時にCO₂排出も増えます。'},
+{id:'s4',g:'psy',l:'a',t:'Why Do We Forget Names?',
+b:'Have you ever met someone new and forgotten their name five seconds later? This happens because our brain handles short-term memory like a small desk. When you hear a new name, your brain is often busy thinking about what to say next.\n\nBecause the desk is full, the name falls off before it can be stored in long-term memory. Psychologists suggest a simple trick: repeat the name right away and connect it to something familiar. Saying "Nice to meet you, Ken" helps your brain keep it.',
+v:{memory:'記憶',busy:'忙しい',repeat:'繰り返す',familiar:'よく知っている'},
+qs:[
+  {q:'人の名前をすぐ忘れてしまう理由は？',o:['短期記憶の机がいっぱいになるから','脳が名前を嫌いだから','耳が聞こえないから'],a:0,e:'次に何を言うか考えるうちに、名前が長期記憶に入る前に落ちてしまいます。'},
+  {q:'【応用】覚えやすくするためのコツは？',o:['すぐに声に出して繰り返す','何も考えず黙る','別の名前で呼ぶ'],a:0,e:'すぐに復唱して既知の情報と結びつけると記憶に残りやすくなります。'}
+],
+j:'短期記憶は容量の小さい作業机のようなもの。会話に集中していると新しい情報が押し出されてしまいます。すぐ復唱することで定着率が上がります。',
+w:'英語の英単語学習も同じで、声に出して繰り返すことで長期記憶に定着します。'}
+];
+
+const DEF=()=>({
+  cash:100,k:{sci:0,his:0,eco:0,env:0,pol:0,psy:0,cul:0,geo:0,med:0,spc:0,soc:0,bio:0},
+  done:0,streak:0,last:'',turn:1,tre:60,gdp:100,co2:20,gr:0,ind:1,wc:30,ap:1,over:'',lv:'b',
+  seen:[],arts:[],fail:0,hist:[],
+  st:{AUT:{n:'自動車',p:50,q:0},SOL:{n:'太陽光',p:40,q:0},BNK:{n:'銀行',p:60,q:0},TEC:{n:'テック',p:80,q:0}},
+  ai:[{gdp:90,co2:14,rel:0},{gdp:70,co2:5,rel:0},{gdp:60,co2:8,rel:0},{gdp:40,co2:6,rel:0}],
+  log:[],news:[],sel:0
+});
+
+let S,cur=null,pick=[],popK='news';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const num=(v,d,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;
+const gdate=t=>{const d=new Date(2027,t-1,1);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'};
+const mnt=n=>'$'+Math.floor(n).toLocaleString('en-US');
+const lvl=g=>1+Math.floor((S.k[g]||0)/3);
+const key=()=>{try{return(localStorage.getItem('dw_key')||'').trim()}catch(e){return''}};
+
+function load(){
+  let r;try{r=JSON.parse(localStorage.getItem('dw5'))}catch(e){}
+  const d=DEF();if(!r||typeof r!=='object')return d;
+  for(const k of ['cash','done','streak','turn','tre','gdp','co2','gr','ind','wc','ap','fail'])d[k]=num(r[k],d[k],-1e6,1e9);
+  for(const g in G)d.k[g]=num(r.k&&r.k[g],0,0,1e5);
+  for(const s in d.st){const x=r.st&&r.st[s];if(x){d.st[s].p=num(x.p,d.st[s].p,5,1e6);d.st[s].q=num(x.q,0,0,1e6)}}
+  d.ai.forEach((a,i)=>{const x=r.ai&&r.ai[i];if(x){a.gdp=num(x.gdp,a.gdp,0,1e6);a.co2=num(x.co2,a.co2,0,1e6);a.rel=num(x.rel,0,-9,9)}});
+  d.last=/^\d{4}-\d\d-\d\d$/.test(r.last)?r.last:'';d.over=typeof r.over==='string'?r.over.slice(0,60):'';
+  d.lv=LV[r.lv]?r.lv:'b';d.sel=num(r.sel,0,0,4);
+  d.seen=Array.isArray(r.seen)?r.seen.filter(x=>typeof x==='string').slice(-200):[];
+  d.arts=(Array.isArray(r.arts)?r.arts:[]).map(valid).filter(Boolean).slice(-30);
+  d.log=Array.isArray(r.log)?r.log.filter(x=>typeof x==='string').slice(0,25):[];
+  d.news=Array.isArray(r.news)?r.news.filter(x=>x&&typeof x.t==='string'&&typeof x.b==='string').slice(0,40):[];
+  d.hist=Array.isArray(r.hist)?r.hist.slice(0,20):[];
+  return d;
+}
+function save(){try{localStorage.setItem('dw5',JSON.stringify(S))}catch(e){}render()}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+const log=m=>{S.log.unshift('T'+S.turn+' '+m);S.log=S.log.slice(0,25)};
+const news=(t,b)=>{S.news.unshift({n:S.turn,t,b});S.news=S.news.slice(0,40)};
+
+function tab(n){
+  [1,2,3].forEach(i=>{$('p'+i).classList.toggle('on',i===n);$('n'+i).classList.toggle('on',i===n)});
+  if(n===2)drawMap();
+}
+
+/* ===== 学習ロジック ===== */
+function valid(a){
+  if(!a||typeof a!=='object')return null;
+  const s=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'';
+  const g=G[a.g]?a.g:'sci',l=LV[a.l]?a.l:'b',t=s(a.t,150),b=s(a.b,4500),j=s(a.j,1000);
+  if(!t||!b||!j)return null;
+  const v={};if(a.v&&typeof a.v==='object')Object.entries(a.v).slice(0,12).forEach(([k,x])=>{if(/^[A-Za-z'-]+$/.test(k))v[k]=s(String(x),120)});
+  const qs=(Array.isArray(a.qs)?a.qs:[]).slice(0,4).map(x=>{
+    if(!x||typeof x!=='object')return null;
+    const o=(Array.isArray(x.o)?x.o:[]).map(y=>s(y,140)).filter(Boolean).slice(0,4),q=s(x.q,200);
+    if(!q||o.length<2)return null;
+    return{q,o,a:Number.isInteger(x.a)&&x.a>=0&&x.a<o.length?x.a:0,e:s(x.e,400)};
+  }).filter(Boolean);
+  if(!qs.length)return null;
+  return{id:s(a.id,60)||'x'+Date.now(),g,l,t,b,v,qs,j,w:s(a.w,500),src:(Array.isArray(a.src)?a.src:[]).slice(0,3)};
+}
+function choose(){
+  let pool=SEED.concat(S.arts).filter(a=>!S.seen.includes(a.id));
+  if(!pool.length){S.seen=[];pool=SEED.concat(S.arts)}
+  const low=Object.keys(G).sort((a,b)=>(S.k[a]||0)-(S.k[b]||0));
+  pool.sort((a,b)=>low.indexOf(a.g)-low.indexOf(b.g));
+  return pool[0];
+}
+function show(id){['home','rd','qz','rs'].forEach(x=>$(x).style.display=x===id?'block':'none');$('p1').scrollTop=0}
+function addText(p,text){
+  const ks=Object.keys(cur.v);if(!ks.length){p.append(text);return}
+  const re=new RegExp('\\b('+ks.join('|')+')\\b','gi');let i=0,m;
+  while((m=re.exec(text))){
+    if(m.index>i)p.append(text.slice(i,m.index));
+    const k=ks.find(x=>x.toLowerCase()===m[0].toLowerCase());
+    const sp=el('span','vw',m[0],p);
+    sp.onclick=()=>{const q=$('vp');q.textContent='📖 '+k+'：'+cur.v[k];q.style.display='block'};
+    i=re.lastIndex;
+  }
+  p.append(text.slice(i));
+}
+function startRead(){
+  cur=choose();pick=[];
+  $('rg').textContent=G[cur.g];$('rl').textContent=LV[cur.l];$('rn').textContent=cur.b.split(/\s+/).length+'語';
+  $('rt').textContent=cur.t;const b=$('rb');b.replaceChildren();
+  cur.b.split(/\n+/).forEach(t=>addText(el('p','',null,b),t));
+  $('vp').style.display='none';const vl=$('vl');vl.replaceChildren();
+  Object.entries(cur.v).forEach(([k,x])=>el('div','',k+'：'+x,vl));
+  show('rd');
+}
+function toQuiz(){
+  $('qt').textContent='全'+cur.qs.length+'問（いつでも本文を見返せます）';
+  const b=$('qb');b.replaceChildren();
+  cur.qs.forEach((q,i)=>{
+    el('div','',(i+1)+'. '+q.q,b).style.cssText='font-weight:900;margin:12px 0 4px;font-size:14.5px';
+    const bs=[];q.o.forEach((t,j)=>{
+      const x=el('button','opt',t,b);bs.push(x);
+      x.onclick=()=>{pick[i]=j;bs.forEach((y,k)=>y.classList.toggle('on',k===j));$('qg').disabled=cur.qs.some((_,n)=>pick[n]==null)};
+    });
+  });
+  $('qg').disabled=true;show('qz');
+}
+function grade(){
+  const n=cur.qs.length;let c=0;const rv=$('rv');rv.replaceChildren();
+  cur.qs.forEach((q,i)=>{
+    const ok=pick[i]===q.a;if(ok)c++;
+    const d=el('div','rv'+(ok?'':' x'),'',rv);
+    el('div','', (ok?'⭕ 正解':'❌ 不正解')+'　'+(i+1)+'. '+q.q,d).style.fontWeight='900';
+    if(!ok)el('div','small','あなたの答え：'+q.o[pick[i]],d);
+    el('div','small','正解：'+q.o[q.a]+'　💡 '+q.e,d).style.color='#0f172a';
+  });
+  cur.c=c;const bn=$('bn');bn.className='ban '+(c===n?'g':c>0?'m':'b');bn.replaceChildren();
+  el('b','',c===n?'🎉 全問正解！':c>0?'👍 '+c+' / '+n+' 正解':'💪 0 / '+n+' 正解',bn);
+  el('span','',c===n?'知識ボーナスを獲得しました！':'解説を読んで次のチャレンジへ',bn);
+  $('rj').textContent=cur.j;$('rw').textContent=cur.w||'';
+  $('rsrc').textContent=cur.src&&cur.src.length?'出典: '+cur.src.join(' / '):'出典：内蔵コンテンツ';
+  show('rs');
+}
+function claim(){
+  const n=cur.qs.length,c=cur.c,pay=15+Math.round(15*c/n);
+  S.cash+=pay;S.tre+=2+Math.round(2*c/n);S.ap+=1;
+  const b=lvl(cur.g);S.k[cur.g]=(S.k[cur.g]||0)+0.6+(c/n)*0.6;
+  S.seen.push(cur.id);S.done++;
+  S.hist.unshift({d:ymd(new Date()),t:cur.t,g:G[cur.g],s:c+'/'+n});S.hist=S.hist.slice(0,20);
+  const t=ymd(new Date()),y=ymd(new Date(Date.now()-864e5));
+  if(S.last!==t){S.streak=S.last===y?S.streak+1:1;S.last=t}
+  log('学習完了：給与'+mnt(pay)+'・'+G[cur.g]+'UP');
+  toast('給与 '+mnt(pay)+' / 行動力+1'+(lvl(cur.g)>b?' / '+G[cur.g]+'Lv'+lvl(cur.g)+'!':''));
+  cur=null;show('home');save();refill();
+}
+
+let busy=false;
+async function refill(){
+  const k=key();if(!k){$('sync').textContent='⚙️設定でAPIキーを登録すると、AIが毎日新しいコラムを自動生成します。';return}
+  if(busy||Date.now()-S.fail<6e5)return;
+  if(S.arts.filter(a=>a.l===S.lv&&!S.seen.includes(a.id)).length>=2){$('sync').textContent='AIコラム在庫：十分です。';return}
+  busy=true;$('sync').textContent='Web検索で新しい英語コラムを生成中…';
+  const g=Object.keys(G).sort((a,b)=>(S.k[a]||0)-(S.k[b]||0))[0];
+  const spec={a:'elementary level, 130-180 words',b:'intermediate level, 190-250 words',c:'advanced level, 250-320 words'}[S.lv];
+  const p='You are an educational English columnist. Use Google Search to find an accurate, fascinating fact about '+G[g]+'. Write a reading passage ('+spec+'), paragraphs separated by blank line. Return ONLY JSON: {"t":"title","b":"passage","v":{"word":"日本語意味"},"qs":[{"q":"日本語の理解または応用クイズ","o":["a","b","c"],"a":0,"e":"日本語解説"}],"j":"日本語背景解説(150字)","w":"現実社会やゲームとの関係を1〜2文"} with 2-3 questions and 4-6 vocab words.';
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:p}]}],tools:[{google_search:{}}]})});
+    if(!r.ok)throw 0;
+    const d=await r.json(),c=d?.candidates?.[0];
+    const tx=(c?.content?.parts||[]).map(x=>x.text||'').join('').replace(/```json|```/gi,'').trim();
+    const src=(c?.groundingMetadata?.groundingChunks||[]).map(x=>x?.web?.title).filter(Boolean);
+    const a=valid({...JSON.parse(tx),id:'g'+Date.now(),g,l:S.lv,src});
+    if(!a)throw 0;S.arts.push(a);save();$('sync').textContent='新しいAIコラムを補充しました！';
+  }catch(e){S.fail=Date.now();save();$('sync').textContent='自動補充を一時停止中（通信・キーを確認）'}finally{busy=false}
+}
+function saveKey(){const v=$('ki').value.trim();if(!v)return;localStorage.setItem('dw_key',v);$('ki').value='';render();refill();toast('APIキーを保存しました')}
+function delKey(){localStorage.removeItem('dw_key');render();refill();toast('APIキーを削除しました')}
+function resetW(){
+  if(confirm('世界シミュレーションをリセットしますか？（学習記録・知識・APIキーは残ります）')){
+    const d=DEF();for(const k of ['cash','turn','tre','gdp','co2','gr','ind','wc','ap','over','st','ai','log','news','sel'])S[k]=d[k];
+    $('md').classList.remove('on');save();toast('世界をリセットしました');
+  }
+}
+
+/* ===== 世界シミュレーション ===== */
+const EV=[
+  {x:'インフレ加速、中銀が利上げ',f(){for(const s in S.st)S.st[s].p=Math.max(5,Math.round(S.st[s].p*.94));S.tre+=4},w:'利上げで企業の借入コストが上がり株価が一時下落。国庫には利息収入が入ります。'},
+  {x:'世界的な熱波で再エネ需要が急増',f(){S.st.SOL.p=Math.round(S.st.SOL.p*1.1);if(S.gr<20)S.gdp-=3},w:'気候リスク意識の高まりで再エネ株が上昇しました。'},
+  {x:'隣国が関税を引き上げ',f(){S.tre-=4;const a=S.ai[Math.floor(Math.random()*4)];a.rel=Math.max(-9,a.rel-1)},w:'関税の応酬は貿易を縮小させ、税収に影響します。'},
+  {x:'新型蓄電池の量産が開始',f(){S.st.SOL.p=Math.round(S.st.SOL.p*1.07);S.wc=Math.max(0,S.wc-2)},w:'電気を貯める技術が進み、CO₂削減に追い風となりました。'}
+];
+function act(type,i){
+  if(S.over)return;if(S.ap<1){toast('行動力不足：学習して⚡を獲得しよう');return}
+  const cost={fac:35,sol:30,res:25,trd:0,clm:5,trf:0}[type];
+  if(S.tre<cost){toast('国庫が不足しています');return}
+  S.tre-=cost;S.ap--;const a=i?S.ai[i-1]:null,nm=REG[i].n;
+  if(type==='fac'){S.ind++;S.gdp+=12;S.co2+=5;S.wc+=5;log('工場建設：GDP+12・CO₂+5');toast('工場を建設！GDPが成長')}
+  if(type==='sol'){S.gr=Math.min(100,S.gr+12);S.co2=Math.max(1,S.co2-3);S.wc=Math.max(0,S.wc-3);log('再エネ投資：排出減少');toast('再エネ施設を建設！CO₂減少')}
+  if(type==='res'){S.gdp+=4;S.co2=Math.max(1,S.co2-1);S.wc=Math.max(0,S.wc-1);log('省エネ研究を実施');toast('研究完了！効率が向上')}
+  if(type==='trd'){a.rel=Math.min(9,a.rel+1);S.tre+=8;S.gdp+=3;log(nm+'と貿易協定：国庫+8');toast(nm+'と貿易協定！国庫+$8')}
+  if(type==='clm'){a.rel=Math.min(9,a.rel+1);S.wc=Math.max(0,S.wc-4);a.co2=Math.max(1,a.co2-2);log(nm+'と気候協定：世界CO₂-4');toast(nm+'と気候協定！CO₂-4')}
+  if(type==='trf'){a.rel=Math.max(-9,a.rel-1);S.tre+=5;S.gdp=Math.max(50,S.gdp-2);log(nm+'に関税：国庫+5・関係悪化');toast(nm+'に関税を発動')}
+  save();
+}
+function trade(s,side){
+  if(S.over)return;const x=S.st[s];
+  if(side>0){if(S.cash<x.p){toast('現金不足：学習で給与を稼ごう');return}S.cash-=x.p;x.q++}
+  else{if(x.q<1)return;x.q--;S.cash+=x.p}
+  save();
+}
+function endTurn(){
+  if(S.over)return;S.turn++;const inc=Math.max(4,Math.floor(S.gdp/25));
+  S.tre+=inc;S.gdp+=Math.max(1,S.ind);S.ap+=1;
+  S.wc+=Math.max(0,Math.floor(S.co2/8)-Math.floor(S.gr/30));
+  S.ai.forEach((a,i)=>{const e=i===1;a.gdp+=e?1:2;a.co2=Math.max(1,a.co2+(e?-1:i===0?2:1));S.wc+=e?-1:i===0?2:1});
+  S.wc=Math.max(0,S.wc);
+  const bias={AUT:S.ind,SOL:S.gr/15,BNK:S.tre>80?2:0,TEC:S.gdp/80};
+  for(const s in S.st){const x=S.st[s],mv=Math.round(Math.random()*12-6+bias[s]);x.p=Math.max(5,Math.round(x.p*(1+mv/100)))}
+  if(Math.random()<.72){const e=EV[Math.floor(Math.random()*EV.length)];e.f();news(e.x,e.w)}
+  else news('月次経済報告','税収で国庫 +'+mnt(inc)+'。GDP '+S.gdp+'、世界CO₂ '+S.wc+'/100。');
+  if(S.wc>=100)S.over='世界のCO₂が上限到達';else if(S.tre<0)S.over='国家財政が破綻';
+  save();toast('TURN '+S.turn+' 開始！（税収 +'+mnt(inc)+'）');
+}
+
+/* ===== ポップアップ（市場・どうぐ・ニュース・ログ・ずかん） ===== */
+function openPop(k){popK=k;fillPop();$('pm').classList.add('on')}
+function fcText(){
+  const f=[];
+  if(lvl('eco')>=2)f.push('📊 市場予測：'+(S.gr>=24?'SOL株に追い風':'AUT株に追い風'));
+  if(lvl('env')>=2)f.push('🌡 次ターンCO₂増加目安 +' + Math.max(0,Math.floor(S.co2/8)-Math.floor(S.gr/30)+3));
+  return f.length?f.join(' / '):'💡 経済・環境の知識Lv2で予測分析が解放されます。';
+}
+function fillPop(){
+  const b=$('pb');b.replaceChildren();
+  if(popK==='mk'){
+    $('pt').textContent='📈 株式市場（現金 '+mnt(S.cash)+'）';
+    el('div','small',fcText(),b).style.marginBottom='8px';
+    for(const s in S.st){
+      const x=S.st[s],r=el('div','mkrow','',b);
+      el('div','',s+' '+x.n+'（保有'+x.q+'）',r).style.fontWeight='900';
+      el('b','',mnt(x.p),r);
+      const buy=el('button','btn btn-grn','買',r),sell=el('button','btn btn-red','売',r);
+      buy.style.padding='7px 12px';sell.style.padding='7px 12px';
+      buy.onclick=()=>trade(s,1);sell.onclick=()=>trade(s,-1);
+    }
+  }else if(popK==='news'){
+    $('pt').textContent='📰 世界ニュース';
+    el('div','small',fcText(),b).style.marginBottom='8px';
+    if(!S.news.length)el('div','small','ターンを進めるとニュースが届きます。',b);
+    S.news.forEach(n=>{const d=el('div','tl','',b);el('div','d',gdate(n.n)+'（T'+n.n+'）',d);el('h3','',n.t,d);el('p','',n.b,d)});
+  }else if(popK==='bag'){
+    $('pt').textContent='🧰 どうぐ・装備（学習で解放）';
+    const g=el('div','invgrid','',b);
+    const items=[
+      ['🔍','単語レンズ',S.done>=1,'本文の重要語をタップで即確認'],
+      ['📊','経済アナリスト帳',lvl('eco')>=2,'市場予測コメントを解放'],
+      ['🌡','気候モニター',lvl('env')>=2,'CO₂増加予測を表示'],
+      ['🤝','外交バッジ',S.ai.some(a=>a.rel>=2),'友好国と信頼関係を獲得'],
+      ['🏭','産業プランナー',S.ind>=3,'工業レベル3到達で解放'],
+      ['🔥','継続の証',S.streak>=3,'3日連続学習を達成']
+    ];
+    items.forEach(([ic,nm,has,desc])=>{
+      const c=el('div','inv','',g);c.style.opacity=has?'1':'.45';
+      el('div','',ic+' '+(has?'✅ 装備中':'🔒 未解放'),c).style.fontSize='11px';
+      el('b','',nm,c);el('small','',desc,c);
+    });
+  }else if(popK==='dex'){
+    $('pt').textContent='📘 教養ずかん（サマリー）';
+    const g=el('div','kgrid','',b);
+    for(const k in G){
+      const d=el('div','kitem','',g);
+      const t=el('div','top','',d);el('span','',G[k],t);el('span','','Lv.'+lvl(k),t);
+      const br=el('div','bar','',d);el('i','','',br).style.width=(((S.k[k]||0)%3)/3*100)+'%';
+    }
+  }else{
+    $('pt').textContent='📜 行動ログ';
+    if(!S.log.length)el('div','small','まだ行動がありません。',b);
+    S.log.forEach(x=>el('div','small','• '+x,b).style.cssText='font-size:13px;color:#0f172a;margin:5px 0');
+  }
+}
+
+/* ===== 描画・レンダリング ===== */
+function render(){
+  $('hc').textContent=mnt(S.cash);$('ht').textContent=mnt(S.tre);
+  $('hs').textContent=S.streak+'日';$('ha').textContent=S.ap;
+  $('tn').textContent=S.turn;$('dt').textContent=gdate(S.turn);
+  $('wc').textContent=S.wc;$('wb').style.width=Math.min(100,S.wc)+'%';
+  $('wb').style.background=S.wc>70?'var(--red)':'var(--green)';
+  $('kst').textContent=key()?'✅ APIキー登録済み':'未登録（内蔵コラムのみ動作）';
+
+  const lvs=$('lvs');lvs.replaceChildren();
+  for(const k in LV){
+    const b=el('button',S.lv===k?'on':'',LV[k],lvs);
+    b.onclick=()=>{S.lv=k;save();refill()};
+  }
+
+  const rec=$('rec');rec.replaceChildren();
+  if(!S.hist.length)rec.textContent='まだ学習記録がありません。今日のコラムから始めよう！';
+  else S.hist.slice(0,5).forEach(h=>el('div','','・'+h.d+' ['+h.g+'] '+h.t+'（'+h.s+'）',rec));
+
+  const kn=$('kn');kn.replaceChildren();
+  for(const g in G){
+    const d=el('div','kitem','',kn);
+    const t=el('div','top','',d);el('span','',G[g],t);el('span','','Lv.'+lvl(g),t);
+    const br=el('div','bar','',d);el('i','','',br).style.width=(((S.k[g]||0)%3)/3*100)+'%';
+  }
+  const ach=$('ach');ach.replaceChildren();
+  [
+    ['🔰 最初の一歩',S.done>=1],['🔥 3日連続',S.streak>=3],
+    ['📚 教養マスター',Object.keys(G).filter(g=>lvl(g)>=2).length>=3],
+    ['💰 投資家デビュー',Object.values(S.st).some(x=>x.q>0)],
+    ['🌱 グリーン革命',S.gr>=36]
+  ].forEach(([t,ok])=>{const b=el('span','badge '+(ok?'g':''),ok?'✅ '+t:'🔒 '+t,ach);b.style.opacity=ok?'1':'.5'});
+
+  const i=S.sel,r=REG[i],a=i?S.ai[i-1]:null;
+  $('st').textContent=r.n+'（'+r.k+'）';
+  $('sd').textContent=i?'GDP '+a.gdp+' / CO₂ '+a.co2+' / 関係 '+(a.rel>0?'+':'')+a.rel:'GDP '+S.gdp+' / 産業 '+S.ind+' / 再エネ '+S.gr+'%';
+  const ac=$('ac');ac.replaceChildren();
+  const mk=(t,cls,ty)=>{const b=el('button',cls,t,ac);b.disabled=!!S.over;b.onclick=()=>act(ty,i)};
+  if(!i){mk('🏭 工場 -35','btn-red','fac');mk('🌬 再エネ -30','btn-grn','sol');mk('🔬 研究 -25','btn-blu','res')}
+  else{mk('📦 貿易協定','btn-blu','trd');mk('🌱 気候 -5','btn-grn','clm');mk('💢 関税','btn-red','trf')}
+  const nt=$('nt');nt.textContent=S.over?'終了':'次ターン ▶';nt.disabled=!!S.over;
+
+  if($('p2').classList.contains('on'))drawMap();
+  if($('pm').classList.contains('on'))fillPop();
+}
+
+/* ===== 任天堂風・明るい2.5Dワールドマップ ===== */
+const NS='http://www.w3.org/2000/svg';
+const sv=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e};
+const tx=(p,x,y,t,z,f,w,an)=>{const e=sv('text',{x,y,'font-size':z,fill:f,'font-weight':w,'text-anchor':an||'middle'},p);e.textContent=t;return e};
+
+function icWind(g){
+  sv('rect',{x:-2.5,y:-12,width:5,height:26,rx:2,fill:'#f8fafc',stroke:'#334155','stroke-width':1.5},g);
+  const r=sv('g',{},g);
+  [0,120,240].forEach(a=>{const b=sv('g',{transform:'translate(0 -12) rotate('+a+')'},r);sv('polygon',{points:'0,0 -4,-19 4,-19',fill:'#fff',stroke:'#334155','stroke-width':1.2},b)});
+  r.append(sv('animateTransform',{attributeName:'transform',type:'rotate',from:'0 0 -12',to:'360 0 -12',dur:'6s',repeatCount:'indefinite'}));
+  sv('circle',{cx:0,cy:-12,r:4,fill:'#ef4444',stroke:'#fff','stroke-width':1.5},g);
+}
+function icFactory(g){
+  sv('rect',{x:6,y:-20,width:7,height:20,fill:'#ef4444',stroke:'#1e293b','stroke-width':1.5},g);
+  sv('circle',{cx:10,cy:-25,r:4.5,fill:'#fff',opacity:.9},g);
+  sv('rect',{x:-18,y:-4,width:36,height:17,rx:3,fill:'#64748b',stroke:'#1e293b','stroke-width':1.5},g);
+  sv('rect',{x:-12,y:2,width:6,height:6,fill:'#fde047'},g);
+  sv('rect',{x:-2,y:2,width:6,height:6,fill:'#fde047'},g);
+}
+function icSolar(g){
+  sv('polygon',{points:'-18,8 18,8 12,-12 -12,-12',fill:'#2563eb',stroke:'#1e293b','stroke-width':1.5},g);
+  sv('line',{x1:-15,y1:-2,x2:15,y2:-2,stroke:'#93c5fd','stroke-width':1.5},g);
+  sv('line',{x1:0,y1:8,x2:0,y2:-12,stroke:'#93c5fd','stroke-width':1.5},g);
+  sv('circle',{cx:16,cy:-16,r:5.5,fill:'#facc15',stroke:'#fff','stroke-width':1.5},g);
+}
+
+const RB=[
+  [16,282,358,128], // 日本（手前・大きく表示）
+  [200,72,174,98],  // 中国
+  [16,72,174,98],   // 欧州
+  [16,178,174,96],  // 中東
+  [200,178,174,96]  // インド
+];
+
+function drawMap(){
+  const m=$('map');m.replaceChildren();
+  // 海の波模様
+  for(let j=0;j<12;j++)for(let i=0;i<7;i++){
+    sv('path',{d:'M'+(i*62+(j%2)*30)+' '+(j*46+20)+'q10 -7 20 0t20 0',stroke:'#fff',fill:'none','stroke-width':2.5,opacity:.28},m);
+  }
+  // 流れる雲
+  const c1=sv('g',{class:'cloud',opacity:.45},m);sv('ellipse',{cx:70,cy:48,rx:38,ry:14,fill:'#fff'},c1);
+  const c2=sv('g',{class:'cloud',opacity:.38,style:'animation-delay:-7s'},m);sv('ellipse',{cx:310,cy:260,rx:42,ry:14,fill:'#fff'},c2);
+
+  REG.forEach((r,i)=>{
+    const [x,y,w,h]=RB[i],g=sv('g',{style:'cursor:pointer'},m),sel=S.sel===i,a=i?S.ai[i-1]:null;
+    g.onclick=()=>{S.sel=i;save()};
+    // 島の立体影（2.5D感）
+    sv('rect',{x:x,y:y+10,width:w,height:h,rx:28,fill:r.edge,opacity:.65},g);
+    if(sel)sv('rect',{x:x-5,y:y-5,width:w+10,height:h+10,rx:32,fill:'#facc15',opacity:.85},g);
+    // 島本体
+    sv('rect',{x,y,width:w,height:h,rx:26,fill:r.c,stroke:sel?'#fff':'rgba(255,255,255,.8)','stroke-width':sel?5:3},g);
+    // 地名プレート
+    sv('rect',{x:x+10,y:y+8,width:104,height:24,rx:12,fill:'#fff'},g);
+    tx(g,x+20,y+25,r.n,13.5,'#1e293b',900,'start');
+    tx(g,x+106,y+24,r.k,9.5,'#64748b',800,'end');
+    // 関係バッジ
+    const rel=i?a.rel:0;
+    const pc=!i?'#2563eb':rel>0?'#10b981':rel<0?'#ef4444':'#64748b';
+    const pt=!i?'自国':rel>0?'友好+'+rel:rel<0?'敵対'+rel:'中立';
+    sv('rect',{x:x+w-66,y:y+8,width:56,height:24,rx:12,fill:pc},g);
+    tx(g,x+w-38,y+24.5,pt,11,'#fff',900);
+    // 施設アイコン
+    const nf=i?Math.ceil(a.gdp/60):S.ind,nt=i?(i===2?3:1):Math.floor(S.gr/20),ns=i?(i===2?1:0):Math.floor(S.gr/35);
+    const items=[[icFactory,nf,'工場'],[icWind,nt,'風力'],[icSolar,ns,'太陽']];
+    const sp=i?52:98,cy=y+(i?64:74);
+    items.forEach(([fn,cnt,lb],j)=>{
+      const cx=x+w/2+(j-1)*sp,ig=sv('g',{transform:'translate('+cx+' '+cy+') scale('+(i?.85:1.15)+')',opacity:cnt>0?1:.3},g);
+      fn(ig);
+      sv('circle',{cx:17,cy:12,r:9.5,fill:'#0f172a',stroke:'#fff','stroke-width':1.5},ig);
+      tx(ig,17,16,cnt,11,'#fff',900);
+      tx(g,cx,y+h-(i?10:14),lb,10.5,'#1e293b',900);
+    });
+  });
+}
+
+S=load();render();refill();show('home');
+</script>
+</body>
+</html>
