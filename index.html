@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;connect-src https://generativelanguage.googleapis.com;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0ea5e9">
+<title>Daily Wisdom: World Atlas v4</title>
+<style>
+:root{
+  --sky1:#0ea5e9; --sky2:#bae6fd;
+  --cream:#fffdf7; --panel:#ffffff;
+  --ink:#1e293b; --muted:#64748b;
+  --gold:#f59e0b; --gold-d:#b45309;
+  --green:#10b981; --green-d:#047857;
+  --red:#ef4444; --red-d:#b91c1c;
+  --blue:#2563eb; --blue-d:#1d4ed8;
+  --purple:#8b5cf6; --purple-d:#6d28d9;
+  --pink:#ec4899; --pink-d:#be185d;
+  --shadow:0 6px 0 rgba(15,23,42,.12), 0 10px 24px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",-apple-system,sans-serif}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2));color:var(--ink)}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+
+.hud{
+  display:grid;grid-template-columns:repeat(4,1fr) 40px;gap:4px;
+  padding:6px 7px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  border-bottom:3px solid #cbd5e1;z-index:20;flex-shrink:0;
+}
+.hstat{
+  background:var(--cream);border:2px solid #cbd5e1;border-radius:10px;
+  padding:2px 2px;text-align:center;font-size:9px;font-weight:800;color:var(--muted);
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.05);
+}
+.hstat b{display:block;font-size:12px;color:var(--ink);letter-spacing:-.2px}
+.hstat.gold b{color:var(--gold-d)}
+.hstat.blue b{color:var(--blue-d)}
+.hstat.pink b{color:var(--pink-d)}
+.hstat.grn b{color:var(--green-d)}
+.gear{
+  border:2px solid #cbd5e1;border-radius:10px;background:#f1f5f9;
+  font-size:16px;padding:0;display:grid;place-items:center;box-shadow:0 3px 0 #94a3b8;
+}
+.gear:active{transform:translateY(2px);box-shadow:0 1px 0 #94a3b8}
+
+.pg{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.pg.on{display:block}
+.wrap{max-width:600px;margin:0 auto;padding:12px 12px 24px}
+
+.card{
+  background:var(--panel);border:2.5px solid #cbd5e1;border-radius:20px;
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--blue-d);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{
+  display:inline-block;font-size:10.5px;font-weight:900;padding:2px 9px;border-radius:99px;
+  background:#fef3c7;color:#92400e;border:1.5px solid #fcd34d;margin-right:4px;margin-bottom:4px;
+}
+.badge.b{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.badge.g{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+.badge.r{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.badge.p{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
+
+button{font:inherit;cursor:pointer}
+.btn{
+  border:0;border-radius:14px;padding:11px 13px;font-weight:900;font-size:13.5px;
+  background:#f1f5f9;color:var(--ink);box-shadow:0 4px 0 #cbd5e1;
+  transition:transform .08s,box-shadow .08s;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #cbd5e1}
+.btn:disabled{opacity:.45;transform:none}
+.btn-pri{
+  width:100%;font-size:15px;padding:13px;color:#fff;
+  background:linear-gradient(180deg,#fbbf24,#f59e0b);
+  box-shadow:0 5px 0 var(--gold-d),0 8px 18px rgba(245,158,11,.35);
+}
+.btn-grn{background:linear-gradient(180deg,#34d399,#10b981);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+.btn-blu{background:linear-gradient(180deg,#60a5fa,#2563eb);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+.btn-red{background:linear-gradient(180deg,#f87171,#ef4444);color:#fff;box-shadow:0 4px 0 var(--red-d)}
+.btn-pur{background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fff;box-shadow:0 4px 0 var(--purple-d)}
+.btn-pnk{background:linear-gradient(180deg,#f472b6,#ec4899);color:#fff;box-shadow:0 4px 0 var(--pink-d)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+
+.hero{
+  background:linear-gradient(135deg,#0284c7 0%,#38bdf8 55%,#34d399 100%);
+  border:3px solid #fff;border-radius:24px;padding:18px 16px;color:#fff;
+  box-shadow:0 8px 0 rgba(3,105,161,.28),0 14px 28px rgba(2,132,199,.25);
+  margin-bottom:12px;
+}
+.hero h1{margin:0;font-size:20px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.hero p{margin:4px 0 12px;font-size:12.5px;font-weight:700;opacity:.95}
+.lvpill{display:flex;gap:6px;margin-bottom:10px}
+.lvpill button{
+  flex:1;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.22);
+  color:#fff;border-radius:12px;padding:7px 4px;font-weight:900;font-size:12px;
+}
+.lvpill button.on{background:#fff;color:#0369a1;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+
+.passage p{font-size:15px;line-height:1.85;margin:0 0 12px;color:#0f172a}
+.vw{
+  background:#fef3c7;border-bottom:2.5px solid #f59e0b;border-radius:6px;
+  padding:0 3px;color:#92400e;font-weight:800;cursor:pointer;
+}
+.vpop{
+  display:none;background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;
+  padding:10px 12px;margin:8px 0;font-size:13px;font-weight:800;color:#1e3a8a;line-height:1.5;
+}
+.opt{
+  display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;
+  border-radius:14px;border:2px solid #cbd5e1;background:#f8fafc;
+  font-weight:800;font-size:13px;color:var(--ink);box-shadow:0 3px 0 #cbd5e1;line-height:1.4;
+}
+.opt.on{background:#fef3c7;border-color:#f59e0b;box-shadow:0 3px 0 #d97706}
+.rv{border-left:5px solid var(--green);background:#ecfdf5;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:12.5px;line-height:1.55}
+.rv.x{border-color:var(--red);background:#fef2f2}
+.rv.w{border-color:var(--gold);background:#fffbeb}
+.ban{border-radius:20px;padding:14px;text-align:center;margin-bottom:12px;font-weight:900;border:3px solid #fff;box-shadow:var(--shadow)}
+.ban b{display:block;font-size:24px;margin-bottom:2px}
+.ban.g{background:linear-gradient(135deg,#6ee7b7,#10b981);color:#064e3b}
+.ban.m{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#78350f}
+.ban.b{background:linear-gradient(135deg,#fca5a5,#ef4444);color:#7f1d1d}
+
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kitem{background:var(--cream);border:2px solid #e2e8f0;border-radius:14px;padding:8px 10px;cursor:pointer}
+.kitem:active{transform:scale(.98)}
+.kitem .top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900}
+.kitem .val{font-size:16px;font-weight:900;color:var(--ink);margin:2px 0}
+.kitem .sub{font-size:10px;color:var(--muted);font-weight:800}
+.bar{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#10b981);border-radius:99px;transition:width .35s}
+.spark{width:100%;height:32px;display:block;margin-top:4px}
+
+/* === ワールドマップ全画面 === */
+#p2.on{display:flex;flex-direction:column;overflow:hidden;position:relative}
+#mapw{
+  flex:1;min-height:0;width:100%;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#38bdf8 0%,#0284c7 65%,#0369a1 100%);
+}
+#mapw svg{width:100%;height:100%;display:block}
+.float-top{
+  position:absolute;top:7px;left:7px;right:7px;display:flex;justify-content:space-between;
+  align-items:flex-start;pointer-events:none;z-index:5;gap:5px;
+}
+.pill{
+  background:rgba(255,255,255,.95);border:2px solid #cbd5e1;border-radius:13px;
+  padding:4px 8px;font-size:10px;font-weight:900;color:var(--ink);
+  box-shadow:0 4px 0 rgba(15,23,42,.14);pointer-events:auto;line-height:1.3;
+}
+.co2bar{width:68px;height:5px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:2px}
+.co2bar i{display:block;height:100%;background:var(--green)}
+
+.float-bot{
+  position:absolute;left:7px;right:7px;bottom:7px;z-index:6;
+  display:flex;flex-direction:column;gap:5px;pointer-events:none;
+}
+.selcard{
+  background:rgba(255,255,255,.96);border:2.5px solid #cbd5e1;border-radius:17px;
+  padding:7px 9px;box-shadow:0 6px 0 rgba(15,23,42,.15);pointer-events:auto;
+}
+.selhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px}
+.selhead b{font-size:13.5px;color:var(--ink);white-space:nowrap}
+.selhead span{font-size:9.5px;font-weight:800;color:var(--muted);text-align:right;line-height:1.25}
+.ptabs{display:flex;gap:5px;margin-bottom:5px}
+.ptabs button{
+  flex:1;padding:4px 2px;font-size:10px;font-weight:900;border-radius:8px;
+  border:1.5px solid #cbd5e1;background:#f1f5f9;color:var(--muted);
+}
+.ptabs button.on{background:#0ea5e9;border-color:#0284c7;color:#fff}
+.selact{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.selact button{padding:7px 2px;font-size:10.5px;border-radius:10px;border:0;font-weight:900;color:#fff;line-height:1.15}
+.dock{display:grid;grid-template-columns:repeat(5,1fr) 1.35fr;gap:5px;pointer-events:auto}
+.dock button{
+  border:2px solid #cbd5e1;border-radius:12px;background:#fff;padding:5px 2px;
+  font-size:9px;font-weight:900;color:var(--ink);box-shadow:0 3px 0 #94a3b8;line-height:1.15;
+}
+.dock button.mio{
+  background:linear-gradient(180deg,#f9a8d4,#ec4899);border-color:#db2777;color:#fff;
+  box-shadow:0 3px 0 #9d174d;
+}
+.dock button.turn{
+  background:linear-gradient(180deg,#fbbf24,#f59e0b);border-color:#d97706;color:#fff;
+  box-shadow:0 3px 0 #b45309;font-size:11px;
+}
+
+nav{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:#fff;border-top:3px solid #cbd5e1;
+  padding:4px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;flex-shrink:0;z-index:20;
+}
+nav button{
+  border:0;border-radius:14px;background:transparent;padding:7px 4px;
+  font-size:11px;font-weight:900;color:var(--muted);line-height:1.2;
+}
+nav button.on{background:#e0f2fe;color:#0369a1;box-shadow:inset 0 -3px 0 #38bdf8}
+
+.mdl{
+  position:fixed;inset:0;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);
+  display:none;align-items:flex-end;z-index:50;
+}
+.mdl.on{display:flex}
+.sheet{
+  background:var(--cream);width:100%;max-width:600px;margin:0 auto;
+  border-radius:26px 26px 0 0;border-top:4px solid #cbd5e1;
+  padding:14px 14px calc(22px + env(safe-area-inset-bottom));
+  max-height:88vh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,.22);
+}
+.grab{width:46px;height:5px;background:#cbd5e1;border-radius:99px;margin:0 auto 10px}
+.mkrow{
+  display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;
+  background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:9px 10px;margin-bottom:7px;
+  font-size:12px;
+}
+.tl{border-left:4px solid var(--blue);background:#fff;border-radius:0 12px 12px 0;padding:8px 10px;margin-bottom:8px}
+.tl .d{font-size:10.5px;font-weight:900;color:var(--blue)}
+.tl h3{margin:2px 0;font-size:13.5px}
+.tl p{margin:0;font-size:12px;color:#334155;line-height:1.55}
+
+/* === 今田美桜：全画面お助け画面・滑らかクロスフェード＆吹き出し === */
+#pm.mio-full{
+  align-items:stretch;
+  background:rgba(15,23,42,.38);
+  backdrop-filter:blur(6px);
+}
+#pm.mio-full .sheet{
+  width:100%;max-width:none;height:100dvh;max-height:100dvh;
+  margin:0;border-radius:0;border-top:0;
+  padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--cream);
+  box-shadow:none;
+}
+#pm.mio-full .grab{display:none}
+#pm.mio-full .mio-head{
+  flex-shrink:0;margin-bottom:8px;align-items:center;display:flex;justify-content:space-between;gap:8px;
+}
+#pm.mio-full #pb{
+  flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+}
+
+.mio-stage{
+  flex:1;min-height:0;position:relative;overflow:hidden;
+  border-radius:22px;padding:12px 14px;margin-bottom:0;
+  border:2.5px solid #f472b6;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  transition:background .45s ease,border-color .45s ease;
+}
+.mio-stage.rich{
+  background:radial-gradient(circle at 50% 18%,#fffbeb 0%,#fce7f3 48%,#bae6fd 100%);
+  border-color:#f472b6;
+}
+.mio-stage.normal{
+  background:linear-gradient(180deg,#e0f2fe 0%,#fdf2f8 62%,#fffdf7 100%);
+  border-color:#93c5fd;
+}
+.mio-stage.poor{
+  background:linear-gradient(180deg,#334155 0%,#1e293b 62%,#0f172a 100%);
+  border-color:#64748b;
+}
+.mio-ambient{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.mio-stage.rich .mio-ambient::before{
+  content:"";position:absolute;inset:-20%;
+  background:radial-gradient(circle at 50% 12%,rgba(255,255,240,.65) 0%,rgba(253,224,71,.14) 32%,transparent 65%);
+  animation:mioSunGlow 5.5s ease-in-out infinite;
+}
+.mio-stage.poor .mio-ambient::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(15,23,42,.38) 0%,rgba(15,23,42,.1) 50%,rgba(2,6,23,.52) 100%);
+  animation:mioPoorFlicker 6s ease-in-out infinite;
+}
+@keyframes mioSunGlow{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes mioPoorFlicker{0%,100%{opacity:.82}50%{opacity:1}}
+
+.mio-status{
+  position:relative;z-index:4;width:100%;
+  display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;
+  font-size:11px;font-weight:900;padding:4px 12px;border-radius:99px;
+  background:rgba(255,255,255,.78);backdrop-filter:blur(6px);
+  color:#9d174d;box-shadow:0 2px 8px rgba(15,23,42,.08);
+  flex-shrink:0;
+}
+.mio-stage.poor .mio-status{
+  background:rgba(15,23,42,.62);color:#e2e8f0;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.mio-bubbles{
+  position:relative;z-index:5;width:min(100%,540px);
+  max-height:46%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;gap:7px;
+  padding:2px 2px 10px;margin-top:6px;flex-shrink:0;
+}
+.mio-bubble{
+  position:relative;background:rgba(255,255,255,.96);
+  border:2px solid #f9a8d4;border-radius:18px;
+  padding:9px 13px;font-size:12px;font-weight:700;line-height:1.55;
+  color:#1e293b;
+  box-shadow:0 4px 14px rgba(15,23,42,.10);
+  animation:mioBubbleIn .32s cubic-bezier(.22,1,.36,1) both;
+}
+.mio-stage.poor .mio-bubble{
+  background:rgba(30,41,59,.92);border-color:#64748b;color:#f1f5f9;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.mio-bubble:last-child::after{
+  content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
+  width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;
+  border-top:9px solid rgba(255,255,255,.96);
+  filter:drop-shadow(0 2px 0 #f9a8d4);
+}
+.mio-stage.poor .mio-bubble:last-child::after{
+  border-top-color:rgba(30,41,59,.92);
+  filter:drop-shadow(0 2px 0 #64748b);
+}
+@keyframes mioBubbleIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.mio-viewport{
+  position:relative;z-index:2;flex:1;min-height:140px;width:100%;
+  display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
+}
+.mio-rig{
+  position:relative;height:100%;max-height:min(48dvh,420px);aspect-ratio:2/3;
+  transform-origin:50% 92%;will-change:transform;
+  animation:mioNaturalMotion 7.2s ease-in-out infinite;
+}
+.mio-stage.poor .mio-rig{animation:mioPoorMotion 8.5s ease-in-out infinite}
+.mio-layer{
+  position:absolute;inset:0;width:100%;height:100%;
+  /* 元の index5.html にある data:image/webp;base64,... に貼り替えてください */
+  background-image:url("__BASE64_IMAGE__");
+  background-size:contain;background-position:center bottom;background-repeat:no-repeat;
+  transition:opacity .5s ease,filter .5s ease;
+}
+.mio-stage.poor .mio-layer{filter:grayscale(.45) brightness(.8)}
+@keyframes mioNaturalMotion{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(.6deg)}}
+@keyframes mioPoorMotion{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+
+.cite-note{font-size:10.5px;color:var(--muted);background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:10px;padding:8px;margin-top:8px;line-height:1.45}
+.inp{width:100%;padding:10px;border:2px solid #cbd5e1;border-radius:12px;font-size:13px;background:#fff;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="hstat gold"><span>TURN</span><b id="hTurn">1</b></div>
+  <div class="hstat blue"><span>GDP成長</span><b id="hGdp">+1.2%</b></div>
+  <div class="hstat pink"><span>インフレ</span><b id="hInf">2.1%</b></div>
+  <div class="hstat grn"><span>CO2/人</span><b id="hCo2">4.8t</b></div>
+  <button class="gear" id="btnSet" title="設定・Gemini API">⚙️</button>
+</div>
+
+<!-- Page 1: 教養コラム（知識＝レンズ） -->
+<div class="pg on" id="p1">
+  <div class="wrap">
+    <div class="hero">
+      <h1>Daily Wisdom: World Atlas v4</h1>
+      <p>教養を読むと「レンズ」が開かれ、背景要因・因果・追加選択肢が見えます。</p>
+      <div class="lvpill" id="genrePills"></div>
+    </div>
+    <div id="colList"></div>
+    <div class="card" id="colReader" style="display:none"></div>
+    <div class="cite-note">
+      <b>教育・統計注記：</b>本アプリの指標・因果重みは教育目的の簡略化モデルです。現実の各国統計（IMF / World Bank / IEA / OECD 等）では定義・対象期間・為替換算や推計誤差が異なります。
+    </div>
+  </div>
+</div>
+
+<!-- Page 2: ワールドマップ & 意思決定 -->
+<div class="pg" id="p2">
+  <div id="mapw">
+    <svg id="worldSvg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="float-top">
+      <div class="pill" id="mapStatus">市場期待: 52 | 政策金利: 2.50% | 外部ショック: 低</div>
+      <div class="pill">
+        <div>CO2ティッピング</div>
+        <div class="co2bar"><i id="co2Bar" style="width:45%"></i></div>
+      </div>
+    </div>
+    <div class="float-bot">
+      <div class="selcard">
+        <div class="selhead">
+          <b id="selEventTitle">イベント待機中</b>
+          <span id="selEventTag">タグ: なし</span>
+        </div>
+        <div class="ptabs" id="lensTabs">
+          <button class="on" data-tab="overview">概要</button>
+          <button data-tab="causal">因果(重み/ラグ)</button>
+          <button data-tab="lens">知識レンズ</button>
+        </div>
+        <div id="selCardBody" style="font-size:11.5px;line-height:1.45;margin-bottom:6px;max-height:74px;overflow-y:auto"></div>
+        <div class="selact">
+          <button class="btn-blu" id="btnOpenEvent">戦略コマンド選択</button>
+          <button class="btn-pur" id="btnOpenCausal">因果マトリクス</button>
+          <button class="btn-grn" id="btnOpenReview">直近の振り返り</button>
+        </div>
+      </div>
+      <div class="dock">
+        <button id="dLog">📜<br>履歴</button>
+        <button id="dLag">⏳<br>遅効予約</button>
+        <button id="dTip">⚠️<br>閾値</button>
+        <button id="dLens">🔍<br>レンズ</button>
+        <button class="mio" id="dMio">💬<br>助っ人</button>
+        <button class="turn" id="dNext">次ターン<br>進行 ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 3: 現実重要指標データ（旧・図鑑ページを廃止して新設） -->
+<div class="pg" id="p3">
+  <div class="wrap">
+    <div class="card">
+      <h2>📊 現実重要指標データ（推移・比較・割合）</h2>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.5">
+        単発の数字ではなく<b>推移（折れ線）・比較（前期比/基準比）・割合</b>で確認します。指標をタップすると関連因果・助っ人解説・教養コラムへ遷移できます。
+      </p>
+      <div class="kgrid" id="indGrid"></div>
+    </div>
+    <div class="cite-note">
+      <b>参考フレームワーク・統計枠：</b>
+      『良い戦略、悪い戦略』（リチャード・P・ルメルト：診断→基本方針→整合的行動）／
+      『FACTFULNESS』（ハンス・ロスリング：分断・ネガティブ・直線・恐怖・過大視・犯人捜し本能）／
+      IMF World Economic Outlook, World Bank Open Data, IEA CO2 Emissions の概念を参考にした簡略化モデル。
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="on" data-pg="p1">📖<br>教養コラム</button>
+  <button data-pg="p2">🌍<br>世界戦略</button>
+  <button data-pg="p3">📊<br>指標データ</button>
+</nav>
+
+<!-- 共通ボトムシート / 全画面モーダル -->
+<div class="mdl" id="pm">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="mio-head" id="pHead">
+      <b id="pTitle" style="font-size:15px;color:var(--blue-d)">タイトル</b>
+      <button class="btn" id="pClose" style="padding:6px 12px;font-size:12px">閉じる</button>
+    </div>
+    <div id="pb"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ==================== 1. 状態・現実重要指標定義 ==================== */
+  const INDICATORS = [
+    { id:'gdp', name:'GDP成長率', unit:'%', type:'flow', base:1.5, val:1.2, min:-5, max:6, desc:'国内総生産の実質成長率（フロー）。需要・生産性・金利の影響を受ける。', tags:['macro','trade','rate'], colId:'c_inf' },
+    { id:'inf', name:'インフレ率', unit:'%', type:'flow', base:2.0, val:2.1, min:-2, max:12, desc:'消費者物価指数の前年比（フロー）。通貨供給・エネルギー価格・期待インフレで変動。', tags:['inf','rate','energy'], colId:'c_inf' },
+    { id:'rate', name:'政策金利', unit:'%', type:'flow', base:2.5, val:2.5, min:0, max:10, desc:'中央銀行の誘導目標金利。インフレ抑制に効くが、投資・債務返済に遅効ラグで波及。', tags:['rate','inf','debt'], colId:'c_inf' },
+    { id:'debt', name:'債務対GDP比', unit:'%', type:'stock', base:110, val:112, min:30, max:260, desc:'政府債務の累積ストック対GDP比。金利上昇と成長鈍化で非線形に膨張する。', tags:['debt','rate','macro'], colId:'c_debt' },
+    { id:'trade', name:'貿易収支', unit:'兆', type:'flow', base:0.0, val:0.4, min:-8, max:8, desc:'輸出−輸入（フロー）。関税・為替・他国AIの報復反応に左右される。', tags:['trade','macro'], colId:'c_trade' },
+    { id:'vol', name:'株価ボラティリティ', unit:'pt', type:'flow', base:18, val:19, min:8, max:65, desc:'市場の不安・期待の揺らぎ。恐怖バイアスや外部ショックで急騰しやすい。', tags:['rate','trade','debt'], colId:'c_debt' },
+    { id:'co2', name:'CO2総量(1人あたり)', unit:'t', type:'stock', base:4.5, val:4.8, min:1, max:12, desc:'累積排出ストックの反映。閾値(7.5t)超で気候ショック確率が非線形上昇。', tags:['energy','co2'], colId:'c_re' },
+    { id:'re', name:'再エネ比率', unit:'%', type:'stock', base:32, val:32, min:5, max:95, desc:'電源構成に占める再生可能エネルギー割合。初期投資は重いが遅効でCO2・輸入依存を削減。', tags:['energy','co2','trade'], colId:'c_re' },
+    { id:'prod', name:'労働生産性', unit:'pt', type:'stock', base:100, val:100, min:60, max:160, desc:'1人あたり付加価値の累積水準。教育・再投資・技術革新で遅効上昇。', tags:['edu','macro','debt'], colId:'c_debt' },
+    { id:'gini', name:'格差(ジニ係数)', unit:'', type:'stock', base:0.34, val:0.34, min:0.20, max:0.55, desc:'所得格差指標。高いほど社会分断・ポピュリズムリスクが上昇。', tags:['edu','inf'], colId:'c_debt' },
+    { id:'edu', name:'教育投資比率', unit:'%GDP', type:'flow', base:4.0, val:4.0, min:1.5, max:8.0, desc:'対GDP教育支出割合。最も遅効だが生産性と格差是正に効く基幹レバレッジ。', tags:['edu','prod'], colId:'c_debt' },
+    { id:'sent', name:'市場センチメント', unit:'pt', type:'flow', base:50, val:52, min:0, max:100, desc:'家計・企業の期待温度。政策の一貫性や外部ショックで急変。', tags:['rate','macro','trade'], colId:'c_trade' }
+  ];
+
+  // 因果マトリクス: src -> dst, weight (0-100), lag (ターン), mode ('stock'|'flow'), note
+  const CAUSAL_MATRIX = [
+    { src:'rate', dst:'inf', weight:78, lag:2, mode:'flow', note:'金利上昇は総需要を冷やし、2ターン後にインフレを抑制' },
+    { src:'rate', dst:'gdp', weight:72, lag:1, mode:'flow', note:'借入コスト増で投資・消費が即〜1ターンで減速' },
+    { src:'rate', dst:'debt', weight:80, lag:1, mode:'stock', note:'利払い費増により累積債務が雪だるま式に増加' },
+    { src:'rate', dst:'vol', weight:64, lag:0, mode:'flow', note:'予想外の金利変更は市場ボラティリティを即座に拡大' },
+    { src:'inf', dst:'sent', weight:75, lag:0, mode:'flow', note:'物価高は実質賃金低下を通じ期待を即座に悪化' },
+    { src:'inf', dst:'gini', weight:48, lag:1, mode:'stock', note:'インフレは低所得層への負担が大きく格差を広げる' },
+    { src:'re', dst:'co2', weight:85, lag:2, mode:'stock', note:'再エネ設備増設は2ターン後からCO2総量を構造的に削減' },
+    { src:'re', dst:'trade', weight:38, lag:2, mode:'flow', note:'化石燃料の輸入依存が減り貿易収支を中長期で改善' },
+    { src:'edu', dst:'prod', weight:88, lag:3, mode:'stock', note:'教育投資は3ターン後に生産性へ強く効く遅効の急所' },
+    { src:'edu', dst:'gini', weight:55, lag:3, mode:'stock', note:'機会の平等を広げ中長期で格差を縮小' },
+    { src:'prod', dst:'gdp', weight:82, lag:1, mode:'flow', note:'生産性向上はインフレを招かずに成長率を押し上げる' },
+    { src:'trade', dst:'gdp', weight:62, lag:0, mode:'flow', note:'純輸出の変動はGDPへ即効波及' },
+    { src:'co2', dst:'sent', weight:42, lag:1, mode:'flow', note:'気候リスク顕在化で将来不安が上昇' },
+    { src:'debt', dst:'vol', weight:70, lag:1, mode:'flow', note:'債務比率が臨界(180%)に近づくと市場不安が非線形上昇' }
+  ];
+
+  /* ==================== 2. 教養コラム（知識＝レンズ） ==================== */
+  const COLUMNS = [
+    {
+      id:'c_inf', genre:'経済・金融', title:'インフレと金利のタイムラグ',
+      tags:['inf','rate','macro'],
+      body:[
+        '中央銀行が政策金利を上げても、物価が下がり始めるまでには「遅効のラグ」があります。企業や家計が投資・借入計画を見直すまでに時間がかかるためです。',
+        'このとき<span class="vw" data-term="実質金利">実質金利</span>（名目金利−期待インフレ率）を意識せず、単発の物価だけを見て「直線本能」で過激な引き締めを行うと、景気後退と債務膨張を同時に招きます。'
+      ],
+      lensBonus:'「実質金利」「遅効ラグ」「期待インフレ」が開示され、金利操作の副作用を事前に予測できます。',
+      source:'参考概念：IMF / 各国中央銀行の金融政策波及経路（Monetary Policy Transmission）'
+    },
+    {
+      id:'c_re', genre:'エネルギー・環境', title:'再エネ移行とストック・フローの罠',
+      tags:['energy','co2'],
+      body:[
+        'CO2は毎年の排出量（フロー）ではなく、大気中に残る総量（<span class="vw" data-term="ストック">ストック</span>）が気候リスクを決めます。毎年の排出が少し減っても、総量は増え続けます。',
+        '再エネ設備への投資は短期的にはコスト高でも、中長期で化石燃料の輸入依存を下げ、貿易収支とエネルギー安全保障の両面に効きます。'
+      ],
+      lensBonus:'「ストック/フロー区別」と「CO2ティッピングポイント（7.5t）」の警告レンジが開示されます。',
+      source:'参考概念：IEA World Energy Outlook / IPCC AR6（カーボンバジェット）'
+    },
+    {
+      id:'c_trade', genre:'国際・貿易', title:'関税のブーメランと他国AIの報復',
+      tags:['trade','macro'],
+      body:[
+        '自国産業を守るための関税は、一見すると貿易収支を改善する良策に見えます。しかし現実には、他国の<span class="vw" data-term="報復関税">報復関税</span>やサプライチェーンのコスト増を引き起こします。',
+        '「犯人捜し本能」で外に原因を押し付けるのではなく、自国の生産性と価格競争力（構造要因）を診断することが不可欠です。'
+      ],
+      lensBonus:'他国AIの報復確率と、輸入中間財を通じたインフレ波及ルートが開示されます。',
+      source:'参考概念：WTO 貿易統計・国際経済学（比較優位とゲーム理論）'
+    },
+    {
+      id:'c_debt', genre:'財政・社会', title:'債務対GDP比と教育投資の非線形性',
+      tags:['debt','edu','prod'],
+      body:[
+        '債務そのものの額ではなく、<span class="vw" data-term="債務対GDP比">債務対GDP比</span>の推移を見ることが重要です。分母（生産性・GDP）が育てば持続可能性は高まります。',
+        '短期の数字合わせで教育投資を削るのは、最も典型的な「悪い戦略（重大な問題の回避・施策間の矛盾）」です。'
+      ],
+      lensBonus:'「診断→基本方針→整合的行動」での財政持続性チェックが詳細化されます。',
+      source:'参考概念：OECD Education at a Glance / IMF Fiscal Monitor'
+    }
+  ];
+
+  const GLOSSARY = {
+    '実質金利':'名目金利から期待インフレ率を引いた金利。景気や投資への本当の引き締め度合いを示す。',
+    'ストック':'毎期蓄積・減耗する「量」（累積債務、CO2総量、教育水準、設備）。フローと混ぜて考えると誤判する。',
+    '報復関税':'他国の保護主義的な関税に対し、対抗して課す関税。双方の貿易・成長を損なう囚人のジレンマを生みやすい。',
+    '債務対GDP比':'国の借金残高を経済規模(GDP)で割った割合。金利・成長率の差（ドーマー条件）が推移を左右する。'
+  };
+
+  /* ==================== 3. 複雑イベント＆コマンド選択（悪戦略トラップ入り） ==================== */
+  const EVENTS = [
+    {
+      id:'ev_inf_shock',
+      title:'資源高とインフレ期待の上振れ',
+      tags:['inf','rate','energy'],
+      trigger:(s) => s.val('inf') >= 2.0,
+      summary:'エネルギー価格上昇が波及し、家計の物価不安が高まっています。単発の数値に反応せず、遅効ラグとトレードオフを見極めてください。',
+      lensNote:'[レンズ開示] 原因は「需要過多」だけでなく「輸入コスト(供給側)」と「期待」。利上げ単独では副作用が大きく、再エネ投資や対象限定支援との組合せが急所です。',
+      options:[
+        {
+          id:'o1',
+          label:'① 政策金利を+1.5%急上昇（強硬引き締め）',
+          purpose:'インフレを最速で鎮静化',
+          means:'名目金利の大幅引き上げ',
+          logic:'金利→需要減→物価減の直線モデル',
+          isGood:false,
+          bias:'直線本能・過大視本能',
+          strategyErr:'重大な問題の回避（供給側要因を無視し、利払い・景気悪化を招く）',
+          fx:{ rate:1.5, inf:-0.3, gdp:-0.9, vol:8, sent:-10 },
+          delayed:[{ lag:2, dst:'debt', d:7, msg:'急激な利上げの利払い費が累積債務を押し上げ' }],
+          review:'インフレは少し抑えられましたが、GDPと市場ボラティリティが急悪化しました。供給ショック時に直線的な大幅利上げを行うと、2ターン後に債務負担が非線形に膨らみます。'
+        },
+        {
+          id:'o2',
+          label:'② 政策金利+0.5%＋低所得層限定支援＋再エネ加速',
+          purpose:'期待インフレの安定と中長期の供給強化',
+          means:'小幅利上げ＋対象限定給付＋再エネ投資',
+          logic:'即効で期待を抑えつつ遅効でエネルギー輸入依存を削減',
+          isGood:true,
+          bias:'なし（割合・推移・トレードオフを考慮）',
+          strategyErr:'なし（診断→基本方針→整合的行動が一貫）',
+          fx:{ rate:0.5, inf:-0.2, gdp:-0.1, gini:-0.015, re:4, debt:2, sent:5 },
+          delayed:[{ lag:2, dst:'co2', d:-0.35, msg:'再エネ加速によりCO2総量が低下' }, { lag:2, dst:'trade', d:0.5, msg:'燃料輸入減で貿易収支が改善' }],
+          review:'バランスが良く整合的な行動です。短期の痛みを対象限定支援で抑え、再エネ投資で遅効のエネルギー自立につなげています。'
+        },
+        {
+          id:'o3',
+          label:'③ 全品目への一律価格凍結令を発動',
+          purpose:'見かけの物価上昇をゼロにする',
+          means:'法的規制による価格上限',
+          logic:'価格を止めればインフレは終わる',
+          isGood:false,
+          bias:'過大視本能・直線本能',
+          strategyErr:'目標と戦略の混同（原因を放置し、供給不足と市場歪みを生む）',
+          fx:{ inf:-0.8, gdp:-0.7, sent:-12, vol:11 },
+          delayed:[{ lag:2, dst:'inf', d:1.6, msg:'価格凍結の反動・供給不足でインフレが再燃' }],
+          review:'単発のインフレ率は下がりますが、企業の生産意欲が失われ、2ターン後に供給不足から激しい再燃を招く典型的な「悪い戦略」です。'
+        },
+        {
+          id:'o4',
+          label:'④ 「外資と輸入商社が原因」と広報し関税を強化',
+          purpose:'国内不満の解消と輸入抑制',
+          means:'一律関税引き上げ',
+          logic:'輸入が減れば国内が豊かになる',
+          isGood:false,
+          bias:'犯人捜し本能・分断本能',
+          strategyErr:'施策間の矛盾（インフレ対策なのに輸入物価を上げる）',
+          fx:{ trade:0.8, inf:0.9, vol:6, sent:-5 },
+          delayed:[{ lag:1, dst:'trade', d:-1.4, msg:'他国AIが報復関税を発動し輸出が急減' }],
+          review:'「犯人捜し」と「施策間の矛盾」が起きています。関税は輸入物価をさらに押し上げ、次ターンに他国AIの報復関税を誘発しました。'
+        },
+        {
+          id:'o5',
+          label:'⑤ 教育・生産性予算を全面凍結し財源を確保',
+          purpose:'財政赤字の圧縮をアピール',
+          means:'教育投資比率を大幅削減',
+          logic:'支出を削れば通貨信用が戻る',
+          isGood:false,
+          bias:'ネガティブ本能',
+          strategyErr:'重大な問題の回避（最も遅効で基幹のレバレッジを破壊）',
+          fx:{ edu:-0.8, debt:-3, sent:-4 },
+          delayed:[{ lag:3, dst:'prod', d:-6, msg:'教育削減のツケが3ターン後に生産性低下として顕在化' }],
+          review:'短期の債務比率はわずかに減りますが、3ターン後に生産性と格差が構造的に悪化します。ストック指標（教育・生産性）の破壊です。'
+        }
+      ]
+    },
+    {
+      id:'ev_debt_co2',
+      title:'債務膨張とCO2ティッピング接近の二重課題',
+      tags:['debt','energy','co2','edu'],
+      trigger:(s) => s.turn >= 2,
+      summary:'累積債務(ストック)とCO2総量(ストック)がともに上昇傾向。短期の人気取りではなく、持続可能性の急所を見抜いてください。',
+      lensNote:'[レンズ開示] 債務は分子(利払い)だけでなく分母(生産性・GDP)が鍵。CO2はフローではなく累積ストック管理が必要です。',
+      options:[
+        {
+          id:'d1',
+          label:'① 炭素価格(カーボンプライシング)導入＋教育・再エネ重点配分',
+          purpose:'外部不経済の是正と分母(生産性)の強化',
+          means:'段階的炭素税＋税収を教育・再エネへ再投資',
+          logic:'排出に価格をつけつつ成長の土台を壊さない',
+          isGood:true,
+          bias:'なし',
+          strategyErr:'なし（診断→基本方針→整合的行動が一貫）',
+          fx:{ re:5, debt:-1, edu:0.4, inf:0.3, sent:3 },
+          delayed:[{ lag:2, dst:'co2', d:-0.45, msg:'炭素価格で省エネ・再エネ転換が加速' }, { lag:3, dst:'prod', d:4, msg:'教育投資が生産性へ遅効波及' }],
+          review:'短期のインフレ微増(+0.3%)というトレードオフを受け入れつつ、CO2と生産性の両ストックを改善する非常に筋の良い戦略です。'
+        },
+        {
+          id:'d2',
+          label:'② 化石燃料への大規模補助金を永続化',
+          purpose:'国民のエネルギー負担をゼロにする',
+          means:'無期限の燃料補助金',
+          logic:'安ければ経済は常に良くなる',
+          isGood:false,
+          bias:'直線本能・過大視本能',
+          strategyErr:'施策間の矛盾（脱炭素目標と真逆で債務を加速）',
+          fx:{ debt:6, co2:0.4, inf:-0.3, sent:4 },
+          delayed:[{ lag:2, dst:'debt', d:8, msg:'無期限補助金の累積コストが債務を急膨張' }],
+          review:'目先の支持は得られますが、CO2総量と債務ストックの両方を悪化させる「施策間の矛盾」です。'
+        },
+        {
+          id:'d3',
+          label:'③ 何もしない（市場の自然調整を待つ）',
+          purpose:'政治的摩擦を回避',
+          means:'政策変更なし',
+          logic:'放置すればいつか均衡に戻る',
+          isGood:false,
+          bias:'恐怖本能（失敗への恐れ）',
+          strategyErr:'重大な問題の回避（非線形ティッピングポイントを放置）',
+          fx:{ vol:3, sent:-3 },
+          delayed:[{ lag:1, dst:'co2', d:0.35, msg:'対策なき排出が累積ストックを押し上げ' }],
+          review:'非線形な閾値（債務・CO2）が近づく局面での先送りは、後の調整コストを劇的に跳ね上げます。'
+        },
+        {
+          id:'d4',
+          label:'④ 中央銀行に国債の無制限引き受けを命令',
+          purpose:'利払い費を強制的にゼロにする',
+          means:'財政ファイナンス',
+          logic:'お金を刷れば借金は消える',
+          isGood:false,
+          bias:'過大視本能',
+          strategyErr:'目標と戦略の混同（通貨の信認とインフレ制御を破壊）',
+          fx:{ inf:2.2, vol:15, sent:-15, rate:-0.5 },
+          delayed:[{ lag:2, dst:'gini', d:0.03, msg:'高インフレで資産格差が深刻化' }],
+          review:'通貨の信認が崩れ、高インフレと市場パニックを同時に引き起こす最悪の選択肢の一つです。'
+        },
+        {
+          id:'d5',
+          label:'⑤ 全分野で一律10%の歳出カットを実施',
+          purpose:'公平に見える財政再建',
+          means:'メリハリのない一律削減',
+          logic:'全員同じだけ削れば文句が出ない',
+          isGood:false,
+          bias:'分断本能（表面的な公平の誤用）',
+          strategyErr:'診断の欠如（将来投資と既得権を区別しない）',
+          fx:{ debt:-4, gdp:-0.8, edu:-0.4, re:-2, sent:-6 },
+          delayed:[{ lag:3, dst:'prod', d:-4, msg:'重要投資まで削った影響で生産性が低下' }],
+          review:'診断を省いた「一律カット」は、不要な支出だけでなく教育や再エネのような高レバレッジ投資まで破壊してしまいます。'
+        }
+      ]
+    }
+  ];
+
+  /* ==================== 4. ゲーム状態管理 ==================== */
+  const STATE = {
+    turn: 1,
+    vals: {},
+    hist: {},
+    learnedCols: new Set(),
+    unlockedTags: new Set(),
+    delayedQueue: [],
+    logs: [],
+    lastReview: null,
+    activeEvent: null,
+    activeTab: 'overview',
+    selectedGenre: 'すべて',
+    apiKey: ''
+  };
+  INDICATORS.forEach(i => { STATE.vals[i.id] = i.val; STATE.hist[i.id] = [i.val]; });
+  STATE.val = (id) => STATE.vals[id] ?? 0;
+
+  try { STATE.apiKey = localStorage.getItem('dw_gemini_key') || ''; } catch(e){}
+
+  function pickEvent() {
+    const candidates = EVENTS.filter(ev => ev.trigger(STATE));
+    const ev = candidates[(STATE.turn - 1) % candidates.length] || EVENTS[0];
+    STATE.activeEvent = ev;
+  }
+  pickEvent();
+
+  /* ==================== 5. 描画関数群 ==================== */
+  const $ = (id) => document.getElementById(id);
+
+  function renderHud() {
+    $('hTurn').textContent = STATE.turn;
+    $('hGdp').textContent = (STATE.vals.gdp >= 0 ? '+' : '') + STATE.vals.gdp.toFixed(1) + '%';
+    $('hInf').textContent = STATE.vals.inf.toFixed(1) + '%';
+    $('hCo2').textContent = STATE.vals.co2.toFixed(1) + 't';
+  }
+
+  function renderColumns() {
+    const genres = ['すべて', ...new Set(COLUMNS.map(c => c.genre))];
+    $('genrePills').innerHTML = genres.map(g =>
+      `<button class="${STATE.selectedGenre===g?'on':''}" data-g="${g}">${g}</button>`
+    ).join('');
+    $('genrePills').querySelectorAll('button').forEach(b => {
+      b.onclick = () => { STATE.selectedGenre = b.dataset.g; renderColumns(); };
+    });
+
+    const list = COLUMNS.filter(c => STATE.selectedGenre === 'すべて' || c.genre === STATE.selectedGenre);
+    $('colList').innerHTML = list.map(c => {
+      const done = STATE.learnedCols.has(c.id);
+      return `<div class="card" style="cursor:pointer" data-cid="${c.id}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="badge b">${c.genre}</span>
+          <span class="badge ${done?'g':''}">${done?'✅ レンズ獲得済':'🔒 未学習'}</span>
+        </div>
+        <h2 style="margin:4px 0 4px">${c.title}</h2>
+        <div style="font-size:11.5px;color:var(--muted)">連動タグ: ${c.tags.join(' / ')}</div>
+      </div>`;
+    }).join('');
+    $('colList').querySelectorAll('[data-cid]').forEach(el => {
+      el.onclick = () => openColumn(el.dataset.cid);
+    });
+  }
+
+  function openColumn(id) {
+    const c = COLUMNS.find(x => x.id === id);
+    if (!c) return;
+    STATE.learnedCols.add(c.id);
+    c.tags.forEach(t => STATE.unlockedTags.add(t));
+    const r = $('colReader');
+    r.style.display = 'block';
+    r.innerHTML = `
+      <span class="badge g">✅ 学習完了：知識レンズ解放</span>
+      <h2>${c.title}</h2>
+      <div class="passage">${c.body.map(p => `<p>${p}</p>`).join('')}</div>
+      <div class="vpop" id="glossPop"></div>
+      <div class="rv"><b>🔍 解放されたレンズ効果：</b>${c.lensBonus}</div>
+      <div class="cite-note">${c.source}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-blu" id="btnGoMapFromCol">🌍 世界戦略で試す</button>
+      </div>
+    `;
+    r.querySelectorAll('.vw').forEach(w => {
+      w.onclick = () => {
+        const pop = $('glossPop');
+        pop.style.display = 'block';
+        pop.innerHTML = `<b>${w.dataset.term}：</b>${GLOSSARY[w.dataset.term] || ''}`;
+      };
+    });
+    $('btnGoMapFromCol').onclick = () => switchPage('p2');
+    r.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    renderColumns();
+    renderMapCard();
+  }
+
+  function drawWorldSvg() {
+    const co2 = STATE.vals.co2;
+    const skyTint = co2 > 6.5 ? '#ef4444' : co2 > 5.5 ? '#f59e0b' : '#34d399';
+    $('worldSvg').innerHTML = `
+      <defs>
+        <radialGradient id="gGlow" cx="50%" cy="40%" r="55%">
+          <stop offset="0%" stop-color="${skyTint}" stop-opacity=".35"/>
+          <stop offset="100%" stop-color="#0369a1" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="800" height="500" fill="url(#gGlow)"/>
+      <g fill="#e0f2fe" fill-opacity=".85" stroke="#0284c7" stroke-width="2">
+        <path d="M120,140 Q180,90 250,130 T290,230 T210,330 T140,260 Z"/>
+        <path d="M350,110 Q430,75 510,120 T570,210 T490,320 T390,280 T340,190 Z"/>
+        <path d="M600,150 Q670,120 710,180 T680,290 T600,250 Z"/>
+      </g>
+      <g fill="#0f172a" font-size="13" font-weight="900" text-anchor="middle">
+        <text x="200" y="210">米州経済圏</text>
+        <text x="450" y="195">欧州・アジア圏</text>
+        <text x="650" y="220">新興国圏</text>
+      </g>
+      <g stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 5" fill="none">
+        <path d="M240,190 Q340,130 410,180"/>
+        <path d="M510,195 Q570,170 620,205"/>
+      </g>
+    `;
+  }
+
+  function renderMapCard() {
+    drawWorldSvg();
+    const s = STATE.vals;
+    const shockLv = s.vol > 32 ? '高' : s.vol > 24 ? '中' : '低';
+    $('mapStatus').textContent = `期待:${Math.round(s.sent)} | 金利:${s.rate.toFixed(2)}% | 債務:${Math.round(s.debt)}% | ショック:${shockLv}`;
+    const co2Pct = Math.min(100, Math.max(5, (s.co2 / 8.0) * 100));
+    $('co2Bar').style.width = co2Pct + '%';
+    $('co2Bar').style.background = s.co2 >= 7.0 ? '#ef4444' : s.co2 >= 5.8 ? '#f59e0b' : '#10b981';
+
+    const ev = STATE.activeEvent;
+    $('selEventTitle').textContent = ev ? ev.title : 'イベント待機中';
+    $('selEventTag').textContent = ev ? 'タグ: ' + ev.tags.join(', ') : '';
+
+    const hasLens = ev && ev.tags.some(t => STATE.unlockedTags.has(t));
+    const body = $('selCardBody');
+    if (STATE.activeTab === 'overview') {
+      body.textContent = ev ? ev.summary : '';
+    } else if (STATE.activeTab === 'causal') {
+      const rel = CAUSAL_MATRIX.filter(c => ev.tags.includes(c.src) || ev.tags.includes(c.dst)).slice(0, 4);
+      body.innerHTML = rel.map(c =>
+        `<div><b>${c.src}→${c.dst}</b> [重み:${c.weight} / ラグ:${c.lag}T / ${c.mode==='stock'?'累積':'フロー'}] ${c.note}</div>`
+      ).join('');
+    } else {
+      body.innerHTML = hasLens
+        ? `<span style="color:var(--green-d);font-weight:900">${ev.lensNote}</span>`
+        : `<span style="color:var(--muted)">未学習：該当タグ（${ev.tags.join(' / ')}）の教養コラムを読むと背景要因が開示されます。</span>`;
+    }
+  }
+
+  function sparkSvg(arr, color) {
+    if (!arr.length) return '';
+    const min = Math.min(...arr), max = Math.max(...arr);
+    const span = (max - min) || 1;
+    const pts = arr.map((v, i) => {
+      const x = arr.length === 1 ? 50 : (i / (arr.length - 1)) * 100;
+      const y = 28 - ((v - min) / span) * 24;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    return `<svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}"/></svg>`;
+  }
+
+  function renderIndicators() {
+    $('indGrid').innerHTML = INDICATORS.map(ind => {
+      const v = STATE.vals[ind.id];
+      const h = STATE.hist[ind.id];
+      const prev = h.length > 1 ? h[h.length - 2] : ind.base;
+      const diff = v - prev;
+      const pct = Math.min(100, Math.max(0, ((v - ind.min) / (ind.max - ind.min)) * 100));
+      const col = diff > 0 ? '#ef4444' : '#10b981';
+      return `<div class="kitem" data-ind="${ind.id}">
+        <div class="top"><span>${ind.name}</span><span class="badge ${ind.type==='stock'?'p':'b'}" style="margin:0;padding:1px 5px;font-size:9px">${ind.type==='stock'?'ストック':'フロー'}</span></div>
+        <div class="val">${ind.id==='gini'?v.toFixed(3):v.toFixed(1)}<small style="font-size:10px;color:var(--muted)">${ind.unit}</small></div>
+        <div class="sub">前期比: ${diff>=0?'+':''}${ind.id==='gini'?diff.toFixed(3):diff.toFixed(1)} / 基準${ind.base}${ind.unit}</div>
+        ${sparkSvg(h, col)}
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>`;
+    }).join('');
+    $('indGrid').querySelectorAll('[data-ind]').forEach(el => {
+      el.onclick = () => openIndDetail(el.dataset.ind);
+    });
+  }
+
+  /* ==================== 6. モーダル & フレームワーク ==================== */
+  function openModal(title, html, isMio = false) {
+    const pm = $('pm');
+    pm.classList.toggle('mio-full', isMio);
+    $('pTitle').textContent = title;
+    $('pb').innerHTML = html;
+    pm.classList.add('on');
+  }
+  $('pClose').onclick = () => $('pm').classList.remove('on', 'mio-full');
+
+  function openIndDetail(id) {
+    const ind = INDICATORS.find(x => x.id === id);
+    const rel = CAUSAL_MATRIX.filter(c => c.src === id || c.dst === id);
+    const html = `
+      <div class="card">
+        <span class="badge ${ind.type==='stock'?'p':'b'}">${ind.type==='stock'?'ストック（累積）':'フロー（毎期変化）'}</span>
+        <h2 style="margin-top:4px">${ind.name}：${STATE.vals[id].toFixed(ind.id==='gini'?3:1)}${ind.unit}</h2>
+        <p style="font-size:12.5px;line-height:1.55;margin:0">${ind.desc}</p>
+      </div>
+      <div class="card">
+        <h2>🔗 関連因果（重み 0〜100・ラグ）</h2>
+        ${rel.map(c => `<div class="mkrow"><div><b>${c.src} → ${c.dst}</b><br><small style="color:var(--muted)">${c.note}</small></div><span class="badge">重み${c.weight}</span><span class="badge b">${c.lag}T</span></div>`).join('') || '<small>直接連動なし</small>'}
+      </div>
+      <div class="row">
+        <button class="btn btn-pnk" id="mIndMio">💬 お助けキャラで分析</button>
+        <button class="btn btn-blu" id="mIndCol">📖 教養コラムへ</button>
+      </div>
+    `;
+    openModal('指標詳細', html);
+    $('mIndMio').onclick = () => openMioModal(`指標「${ind.name}」の現在値(${STATE.vals[id]})と推移を、因果・トレードオフ・バイアスの視点で分析して`);
+    $('mIndCol').onclick = () => { $('pm').classList.remove('on'); switchPage('p1'); openColumn(ind.colId); };
+  }
+
+  function openEventModal() {
+    const ev = STATE.activeEvent;
+    const html = `
+      <div class="card">
+        <h2>${ev.title}</h2>
+        <p style="font-size:12.5px;margin:0 0 8px;line-height:1.5">${ev.summary}</p>
+        <small style="color:var(--muted);font-weight:800">※一見どれも正しそうですが、悪戦略やバイアスが混ざっています。目的→手段→論理を精査してください。</small>
+      </div>
+      <div id="evOpts">
+        ${ev.options.map((o, idx) => `
+          <button class="opt" data-idx="${idx}">
+            <div>${o.label}</div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:3px">目的：${o.purpose} ／ 手段：${o.means}</div>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    openModal('戦略コマンド選択（診断→方針→行動）', html);
+    $('evOpts').querySelectorAll('.opt').forEach(b => {
+      b.onclick = () => executeOption(ev.options[Number(b.dataset.idx)]);
+    });
+  }
+
+  function executeOption(opt) {
+    // 即効効果適用
+    Object.entries(opt.fx).forEach(([k, d]) => {
+      if (STATE.vals[k] !== undefined) STATE.vals[k] = Number((STATE.vals[k] + d).toFixed(3));
+    });
+    // 遅効キュー登録
+    if (opt.delayed) {
+      opt.delayed.forEach(item => {
+        STATE.delayedQueue.push({ dueTurn: STATE.turn + item.lag, dst: item.dst, d: item.d, msg: item.msg });
+      });
+    }
+    STATE.lastReview = opt;
+    STATE.logs.unshift({ turn: STATE.turn, title: opt.label, review: opt.review, good: opt.isGood });
+    advanceTurn(true);
+    openReviewModal();
+  }
+
+  function advanceTurn(fromAction = false) {
+    STATE.turn += 1;
+    // 遅効効果の発動
+    const due = STATE.delayedQueue.filter(q => q.dueTurn <= STATE.turn);
+    STATE.delayedQueue = STATE.delayedQueue.filter(q => q.dueTurn > STATE.turn);
+    due.forEach(q => {
+      if (STATE.vals[q.dst] !== undefined) {
+        STATE.vals[q.dst] = Number((STATE.vals[q.dst] + q.d).toFixed(3));
+        STATE.logs.unshift({ turn: STATE.turn, title: `⏳遅効発現: ${q.dst} ${q.d>=0?'+':''}${q.d}`, review: q.msg, good: q.d <= 0 || q.dst==='prod' || q.dst==='trade' });
+      }
+    });
+    // ティッピングポイント（非線形悪化）
+    if (STATE.vals.co2 >= 7.5) { STATE.vals.vol += 4; STATE.vals.gdp -= 0.4; }
+    if (STATE.vals.debt >= 180) { STATE.vals.vol += 5; STATE.vals.rate += 0.3; }
+    // 履歴記録
+    INDICATORS.forEach(i => STATE.hist[i.id].push(STATE.vals[i.id]));
+    pickEvent();
+    renderHud(); renderMapCard(); renderIndicators();
+  }
+
+  function openReviewModal() {
+    const r = STATE.lastReview;
+    if (!r) return openModal('振り返り', '<div class="card">まだ戦略コマンドを実行していません。</div>');
+    const html = `
+      <div class="ban ${r.isGood?'g':'b'}"><b>${r.isGood?'整合的な戦略':'要再診断（悪戦略の罠）'}</b>${r.label}</div>
+      <div class="rv ${r.isGood?'':'x'}"><b>【診断→基本方針→整合的行動】</b><br>${r.strategyErr}</div>
+      <div class="rv ${r.isGood?'':'w'}"><b>【ファクトフルネス／思い込み検知】</b><br>${r.bias}</div>
+      <div class="rv"><b>【説明ロジック】</b><br>目的(${r.purpose}) → 手段(${r.means}) → 論理(${r.logic})<br><br>${r.review}</div>
+    `;
+    openModal('結果の振り返り（3フレームワーク分析）', html);
+  }
+
+  /* ==================== 7. Gemini連携「お助けキャラ（全画面モード）」 ==================== */
+  function getMioMood() {
+    const g = STATE.vals.gdp, v = STATE.vals.vol;
+    if (g >= 1.5 && v < 24) return 'rich';
+    if (g < 0.2 || v >= 32 || STATE.vals.debt > 170) return 'poor';
+    return 'normal';
+  }
+
+  function localFallbackAdvice(q) {
+    const s = STATE.vals;
+    const ev = STATE.activeEvent;
+    return [
+      `<b>1. 教養の視点</b>：現在のテーマ「${ev.title}」は、実質金利・ストック/フロー・比較優位の概念と直結しています。`,
+      `<b>2. 因果のステップ分解</b>：政策金利(${s.rate}%)→(重み78/ラグ2T)→インフレ(${s.inf}%)、また再エネ(${s.re}%)→(重み85/ラグ2T)→CO2総量(${s.co2}t)。`,
+      `<b>3. 変えられること＆トレードオフ</b>：金利・税制・投資配分は変えられますが、外部ショックや他国AIの報復は制御できません。短期の支持と長期のストック健全性はトレードオフです。`,
+      `<b>4. ワンポイント指摘</b>：単発の数値で反応する「直線本能」を避け、推移・割合・遅効ラグを確認してから「診断→基本方針→整合的行動」を組み立てましょう。`,
+      `<b>5. 現実との違い注記</b>：本アプリの数値・因果重みは教育用の簡略化モデルです（API未設定のためローカル分析で表示中）。`
+    ];
+  }
+
+  async function openMioModal(question = '') {
+    const mood = getMioMood();
+    const moodLabel = mood === 'rich' ? '豊か・好調' : mood === 'poor' ? '困窮・警戒' : '標準・安定';
+    const stageHtml = `
+      <div class="mio-stage ${mood}" id="mioStage">
+        <div class="mio-ambient"></div>
+        <div class="mio-status">モード: ${moodLabel} ｜ Gemini ${STATE.apiKey?'連携中':'オフライン(ローカル分析)'}</div>
+        <div class="mio-bubbles" id="mioBubbles">
+          <div class="mio-bubble">現在の状況を診断しているよ… 少し待ってね。</div>
+        </div>
+        <div class="mio-viewport">
+          <div class="mio-rig"><div class="mio-layer"></div></div>
+        </div>
+      </div>
+    `;
+    openModal('💬 お助けキャラ（全画面分析モード）', stageHtml, true);
+
+    let lines = localFallbackAdvice(question);
+    if (STATE.apiKey) {
+      try {
+        const prompt = `あなたは論理的思考・戦略・ファクトフルネスを教える優秀な助っ人AIです。以下の仮想世界データに基づき、日本語で簡潔に5項目（1.教養の視点 2.因果ステップ分解(重み・ラグ・A→B→C) 3.変えられること/変えられないこと＆トレードオフ 4.戦略/ファクトフルネス/説明ロジックのワンポイント指摘 5.現実統計とゲームルールの違い注記）で回答してください。
+現在ターン:${STATE.turn}, イベント:${STATE.activeEvent.title}, 指標:${JSON.stringify(STATE.vals)}, 質問:${question || '今取るべき本質的な見方を教えて'}`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(STATE.apiKey)}`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ contents:[{ parts:[{ text: prompt }] }] })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (txt) lines = txt.split(/\n+/).filter(Boolean).slice(0, 6);
+        }
+      } catch(e) {}
+    }
+    const box = $('mioBubbles');
+    if (box) box.innerHTML = lines.map(l => `<div class="mio-bubble">${l}</div>`).join('');
+  }
+
+  /* ==================== 8. イベント配線 ==================== */
+  function switchPage(pid) {
+    document.querySelectorAll('.pg').forEach(p => p.classList.toggle('on', p.id === pid));
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.pg === pid));
+    if (pid === 'p2') renderMapCard();
+    if (pid === 'p3') renderIndicators();
+  }
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => switchPage(b.dataset.pg));
+
+  $('lensTabs').querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      STATE.activeTab = b.dataset.tab;
+      $('lensTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      renderMapCard();
+    };
+  });
+
+  $('btnOpenEvent').onclick = openEventModal;
+  $('btnOpenReview').onclick = openReviewModal;
+  $('btnOpenCausal').onclick = () => {
+    openModal('因果関係マトリクス（重み 0〜100・ラグ）', CAUSAL_MATRIX.map(c =>
+      `<div class="mkrow"><div><b>${c.src} → ${c.dst}</b><br><small>${c.note}</small></div><span class="badge">重み${c.weight}</span><span class="badge ${c.mode==='stock'?'p':'b'}">${c.lag}T/${c.mode}</span></div>`
+    ).join(''));
+  };
+  $('dLog').onclick = () => {
+    openModal('意思決定・イベント履歴', STATE.logs.map(l =>
+      `<div class="tl"><div class="d">Turn ${l.turn}</div><h3>${l.title}</h3><p>${l.review}</p></div>`
+    ).join('') || '<div class="card">履歴はまだありません。</div>');
+  };
+  $('dLag').onclick = () => {
+    openModal('遅効（タイムラグ）予約キュー', STATE.delayedQueue.map(q =>
+      `<div class="mkrow"><div><b>発動 Turn ${q.dueTurn}</b><br><small>${q.msg}</small></div><span class="badge b">${q.dst}</span><span>${q.d>=0?'+':''}${q.d}</span></div>`
+    ).join('') || '<div class="card">予約中の遅効イベントはありません。</div>');
+  };
+  $('dTip').onclick = () => {
+    openModal('非線形ティッピングポイント（閾値）', `
+      <div class="rv ${STATE.vals.co2>=7?'x':'w'}"><b>CO2総量(1人あたり)：${STATE.vals.co2.toFixed(1)}t / 閾値 7.5t</b><br>超えると気候ショック・成長減速が非線形に加速します。</div>
+      <div class="rv ${STATE.vals.debt>=170?'x':'w'}"><b>債務対GDP比：${Math.round(STATE.vals.debt)}% / 閾値 180%</b><br>超えると市場ボラティリティと金利上昇が連鎖します。</div>
+    `);
+  };
+  $('dLens').onclick = () => {
+    openModal('獲得済み知識レンズ', [...STATE.unlockedTags].map(t => `<span class="badge g">🔍 ${t}</span>`).join('') || '<div class="card">教養コラムを読むとレンズが開示されます。</div>');
+  };
+  $('dMio').onclick = () => openMioModal();
+  $('dNext').onclick = () => advanceTurn(false);
+
+  $('btnSet').onclick = () => {
+    openModal('⚙️ 設定（Gemini API 連携）', `
+      <div class="card">
+        <h2>Gemini API キー設定</h2>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px">未設定でもローカルの因果ルールで動作します。キーはこのブラウザの localStorage にのみ保存されます。</p>
+        <input class="inp" id="inpKey" type="password" placeholder="AIza..." value="${STATE.apiKey}">
+        <button class="btn btn-pri" id="btnSaveKey">保存する</button>
+      </div>
+    `);
+    $('btnSaveKey').onclick = () => {
+      STATE.apiKey = $('inpKey').value.trim();
+      try { localStorage.setItem('dw_gemini_key', STATE.apiKey); } catch(e){}
+      $('pm').classList.remove('on');
+    };
+  };
+
+  renderHud(); renderColumns(); renderMapCard(); renderIndicators();
+})();
+</script>
+</body>
+</html>
