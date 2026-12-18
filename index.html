@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://generativelanguage.googleapis.com; connect-src 'self' https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval';" />
+  <title>Daily Wisdom: World Atlas v6</title>
+  <style>
+    :root {
+      --sky-top: #38bdf8;
+      --sky-mid: #60a5fa;
+      --sky-bot: #bae6fd;
+      --ocean-top: #1d9bf0;
+      --ocean-bot: #0ea5e9;
+      --card-bg: #ffffff;
+      --soft-bg: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --brand-grad: linear-gradient(135deg, #0284c7 0%, #0ea5e9 52%, #2dd4bf 100%);
+      --cta-orange: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      --sakura-pink: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+      --green-btn: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      --red-btn: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      --blue-btn: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      --shadow-card: 0 8px 0 #cbd5e1, 0 14px 24px rgba(15, 23, 42, 0.14);
+      --shadow-hero: 0 8px 0 #0369a1, 0 16px 28px rgba(2, 132, 199, 0.25);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 45%, #e0f2fe 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    button, input, select { font: inherit; color: inherit; }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 55%, #e0f2fe 100%);
+      position: relative;
+    }
+
+    /* Top Status Pills (Classic bright toy/game style) */
+    .top-hud {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 6px;
+      padding: calc(10px + var(--safe-top)) 10px 8px;
+      background: rgba(241, 245, 249, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .hud-box {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 5px 4px;
+      text-align: center;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+    .hud-box .lbl { font-size: 10px; color: var(--muted); font-weight: 700; line-height: 1.1; }
+    .hud-box .num { font-size: 14px; font-weight: 900; color: #0284c7; font-variant-numeric: tabular-nums; }
+    .hud-box.happy .num { color: #e11d48; }
+    .hud-box.ap .num { color: #16a34a; }
+    .gear-btn {
+      width: 44px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #e2e8f0;
+      box-shadow: 0 3px 0 #94a3b8;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gear-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #94a3b8; }
+
+    /* Main area */
+    .main-area {
+      flex: 1;
+      padding: 12px 12px calc(92px + var(--safe-bottom));
+    }
+    .page { display: none; animation: popIn 0.18s ease; }
+    .page.active { display: block; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Card (Matching reference screenshot 1) */
+    .hero-card {
+      background: var(--brand-grad);
+      border: 4px solid #fff;
+      border-radius: 24px;
+      padding: 18px 16px;
+      color: #fff;
+      box-shadow: var(--shadow-hero);
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0 0 6px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-sub {
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0 0 14px;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+    .level-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .lv-btn {
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .lv-btn.active {
+      background: #fff;
+      color: #0284c7;
+      box-shadow: 0 4px 0 rgba(3, 105, 161, 0.45);
+    }
+    .cta-orange-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: 3px solid #fef3c7;
+      background: var(--cta-orange);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      text-shadow: 0 2px 0 rgba(146, 64, 14, 0.65);
+      box-shadow: 0 5px 0 #b45309;
+      cursor: pointer;
+    }
+    .cta-orange-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b45309; }
+
+    /* White 3D Cards */
+    .w-card {
+      background: var(--card-bg);
+      border: 3px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .w-card-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #1e3a8a;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .btn-equip {
+      padding: 12px 10px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 4px 0 #cbd5e1;
+      cursor: pointer;
+    }
+    .btn-sakura {
+      padding: 12px 10px;
+      border-radius: 14px;
+      border: 2px solid #fbcfe8;
+      background: var(--sakura-pink);
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 4px 0 #9d174d;
+      cursor: pointer;
+    }
+    .btn-equip:active, .btn-sakura:active { transform: translateY(2px); }
+
+    /* Column Reader inside Learn tab */
+    .article-box {
+      background: #f8fafc;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .article-en {
+      font-size: 16px;
+      line-height: 1.8;
+      color: #0f172a;
+      margin: 8px 0;
+    }
+    .vocab-tap {
+      color: #0284c7;
+      font-weight: 800;
+      border-bottom: 2px dashed #0284c7;
+      cursor: pointer;
+      padding: 0 1px;
+    }
+    .pill-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-right: 4px;
+    }
+
+    /* World Map (Matching reference screenshot 2: islands, turbines, factories) */
+    .world-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .world-meta-pill {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+    .co2-pill {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+      box-shadow: 0 3px 0 #cbd5e1;
+      min-width: 138px;
+    }
+    .co2-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .co2-fill { height: 100%; background: #22c55e; transition: width 0.3s; }
+
+    .islands-stage {
+      background: linear-gradient(180deg, #2563eb 0%, #0284c7 55%, #0369a1 100%);
+      border: 3px solid #fff;
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 7px 0 #075985;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .islands-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .island-card {
+      background: radial-gradient(circle at 50% 35%, #86efac 0%, #4ade80 65%, #16a34a 100%);
+      border: 3px solid #fef08a;
+      border-radius: 28px 20px 30px 22px;
+      padding: 10px 8px 8px;
+      box-shadow: 0 5px 0 #15803d;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .island-card.eu-style { background: linear-gradient(180deg, #f0f9ff 0%, #bae6fd 100%); border-color: #fff; box-shadow: 0 5px 0 #0284c7; }
+    .island-card.cn-style { background: linear-gradient(180deg, #475569 0%, #1e293b 100%); border-color: #94a3b8; box-shadow: 0 5px 0 #0f172a; }
+    .island-card.selected { outline: 3px solid #fbbf24; transform: scale(1.02); }
+    .island-icons {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+    .cnt-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      margin-left: 2px;
+      border: 2px solid #fff;
+    }
+    .cnt-green { background: #16a34a; }
+    .cnt-red { background: #dc2626; }
+    .island-label {
+      background: #fff;
+      border: 2px solid #16a34a;
+      border-radius: 999px;
+      padding: 3px 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .island-card.cn-style .island-label { border-color: #ef4444; }
+    .island-japan {
+      grid-column: 1 / -1;
+      max-width: 310px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Country Action Dock (Matching screenshot 2) */
+    .country-dock {
+      background: #fff;
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 0 #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .country-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .action-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .action-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .act-btn {
+      border: 2px solid rgba(255,255,255,0.7);
+      border-radius: 12px;
+      padding: 8px 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .act-blue { background: var(--blue-btn); box-shadow: 0 3px 0 #1d4ed8; }
+    .act-soft { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; box-shadow: 0 3px 0 #94a3b8; }
+    .act-green { background: var(--green-btn); box-shadow: 0 3px 0 #15803d; }
+    .act-red { background: var(--red-btn); box-shadow: 0 3px 0 #b91c1c; }
+
+    .mini-dock {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+    .mini-btn {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 2px;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+    .mini-btn.sakura {
+      background: var(--sakura-pink);
+      color: #fff;
+      border-color: #fbcfe8;
+      box-shadow: 0 3px 0 #9d174d;
+    }
+    .mini-btn.turn {
+      background: var(--cta-orange);
+      color: #fff;
+      border-color: #fef3c7;
+      box-shadow: 0 3px 0 #b45309;
+    }
+
+    /* Axis Chart (Proper X/Y axes, ticks, grid, comparison line) */
+    .chart-card {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+    .chart-svg { width: 100%; height: 170px; display: block; }
+
+    /* Bottom 3-Tab Bar (Matching screenshot 1 & 2: 学習 / 世界 / ずかん) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      z-index: 45;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px 12px calc(10px + var(--safe-bottom));
+      background: rgba(241, 245, 249, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 2px solid #cbd5e1;
+    }
+    .nav-item {
+      border: 2px solid transparent;
+      background: transparent;
+      border-radius: 16px;
+      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-item.active {
+      background: #e0f2fe;
+      color: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    /* Fullscreen Helper / Diagnosis Wizard (Hidden until opened) */
+    .wizard-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      background: linear-gradient(180deg, #fce7f3 0%, #e0f2fe 55%, #f8fafc 100%);
+      overflow-y: auto;
+      padding: calc(14px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+    }
+    .wizard-overlay.open { display: flex; animation: popIn 0.2s ease; }
+    .wizard-wrap { max-width: 540px; width: 100%; margin: 0 auto; }
+    .choice-pill-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #e2e8f0;
+    }
+    .choice-pill-btn.picked {
+      border-color: #db2777;
+      background: #fdf2f8;
+      color: #9d174d;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 84vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      padding: 16px 16px calc(22px + var(--safe-bottom));
+      border-top: 4px solid #38bdf8;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(74px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+    .toast.show { display: block; }
+    .note { background: #f8fafc; border-left: 4px solid #0284c7; padding: 10px 12px; border-radius: 0 12px 12px 0; font-size: 12.5px; line-height: 1.6; margin-top: 8px; }
+    .note.amber { border-left-color: #f59e0b; background: #fffbeb; }
+    .note.pink { border-left-color: #db2777; background: #fdf2f8; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .input { width: 100%; padding: 9px 11px; border-radius: 12px; border: 2px solid #cbd5e1; font-size: 13px; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top HUD (Screenshot 1 & 2 style) -->
+  <header class="top-hud">
+    <div class="hud-box"><div class="lbl">💰 現金</div><div class="num" id="hudCash">$100</div></div>
+    <div class="hud-box"><div class="lbl">🏛 国庫</div><div class="num" id="hudTreasury">$66</div></div>
+    <div class="hud-box happy"><div class="lbl">😊 幸福</div><div class="num" id="hudHappy">80%</div></div>
+    <div class="hud-box ap"><div class="lbl">⚡ 行動</div><div class="num" id="hudAP">101</div></div>
+    <button class="gear-btn" onclick="openSettingsModal()" title="設定">⚙️</button>
+  </header>
+
+  <main class="main-area">
+    <!-- ================= PAGE 1: 学習 (Classic Hero + Column) ================= -->
+    <section id="page-learn" class="page active">
+      <div class="hero-card">
+        <h1 class="hero-title">📖 Daily Wisdom</h1>
+        <p class="hero-sub">英語で世界の教養を学び、資金・幸福度・平和を守り抜こう</p>
+        <div class="level-row">
+          <button class="lv-btn" data-lv="1" onclick="setLevel(1)">初級</button>
+          <button class="lv-btn active" data-lv="2" onclick="setLevel(2)">中級</button>
+          <button class="lv-btn" data-lv="3" onclick="setLevel(3)">上級</button>
+        </div>
+        <button class="cta-orange-btn" onclick="toggleColumnReader()">今日のコラムを読む ▶</button>
+      </div>
+
+      <div class="w-card">
+        <div class="w-card-title">
+          <span>🎒 装備・学習ステータス（連続 <span id="streakNum">1</span> 日）</span>
+        </div>
+        <p class="muted" style="margin:0 0 8px;">⚙️ 設定でAPIキーを登録すると、AIが毎日新しいコラムを生成します。</p>
+        <div class="btn-pair">
+          <button class="btn-equip" onclick="openEquipModal()">🧰 どうぐ・装備</button>
+          <button class="btn-sakura" onclick="openHelperWizard('auto')">💡 今田美桜に相談</button>
+        </div>
+      </div>
+
+      <div class="w-card">
+        <div class="w-card-title"><span>📊 最近の学習記録</span></div>
+        <div id="recentLogs" class="muted" style="line-height:1.7;"></div>
+      </div>
+
+      <!-- Collapsible English Column Reader -->
+      <div class="w-card" id="columnDrawer" style="display:none;">
+        <div class="w-card-title">
+          <span id="colTitle"></span>
+          <button class="btn-equip" style="padding:5px 10px;font-size:12px;" onclick="nextColumn()">次へ ↻</button>
+        </div>
+        <div>
+          <span class="pill-tag" id="colGenre"></span>
+          <span class="pill-tag" id="colTag" style="background:#fce7f3;color:#9d174d;"></span>
+        </div>
+        <div class="article-box">
+          <div class="article-en" id="colBody"></div>
+          <div class="row" style="margin-top:8px;flex-wrap:wrap;">
+            <button class="btn-equip" style="padding:7px 12px;font-size:12px;" onclick="toggleColJa()">日本語訳・背景</button>
+            <button class="btn-sakura" style="padding:7px 12px;font-size:12px;" onclick="openHelperWizard('article')">💡 美桜に論理診断してもらう</button>
+          </div>
+          <div id="colJaBox" class="note" style="display:none;"></div>
+        </div>
+        <div style="margin-top:10px;">
+          <div style="font-size:13px;font-weight:900;margin-bottom:6px;">理解クイズ</div>
+          <div id="colQuizQ" style="font-size:13px;margin-bottom:6px;"></div>
+          <div id="colQuizChoices"></div>
+          <div id="colQuizFb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 2: 世界 (Island Map + Country Actions) ================= -->
+    <section id="page-world" class="page">
+      <div class="world-top-bar">
+        <div class="world-meta-pill" id="worldDatePill">2027年2月 T2<br/><span style="color:#0284c7;">1$=¥145 (中立)</span></div>
+        <div class="co2-pill">
+          <div style="display:flex;justify-content:space-between;"><span>🌍 CO₂ <span id="co2Num">31</span>/100</span><span id="co2Status">安定</span></div>
+          <div class="co2-bar"><div class="co2-fill" id="co2Bar" style="width:31%;"></div></div>
+        </div>
+      </div>
+
+      <div class="islands-stage">
+        <div class="islands-grid" id="islandsGrid"></div>
+      </div>
+
+      <div class="country-dock">
+        <div class="country-head">
+          <span id="selCountryTitle" style="color:#0f172a;font-size:14px;">日本 (自国)</span>
+          <span id="selCountryStats" class="muted">幸福 80% / 物価 1.4% / 🏭 2 / 🌀 1</span>
+        </div>
+        <div class="action-grid-2">
+          <button class="act-btn act-blue" onclick="runCountryAction('facility')">🏗️ 施設・開発</button>
+          <button class="act-btn act-soft" onclick="runCountryAction('policy')">💴 金利・幸福・補助金</button>
+        </div>
+        <div class="action-grid-3">
+          <button class="act-btn act-green" onclick="runCountryAction('renew')">🍃 再エネ -25</button>
+          <button class="act-btn act-red" onclick="runCountryAction('factory')">🏭 工場 -30</button>
+          <button class="act-btn act-blue" onclick="runCountryAction('research')">🔬 研究 -25</button>
+        </div>
+      </div>
+
+      <div class="mini-dock">
+        <button class="mini-btn" onclick="openMarketModal()">📈<br/>市場</button>
+        <button class="mini-btn" onclick="openNewsModal()">📰<br/>ニュース</button>
+        <button class="mini-btn" onclick="openEquipModal()">🧰<br/>どうぐ</button>
+        <button class="mini-btn" onclick="openLogsModal()">📜<br/>ログ</button>
+        <button class="mini-btn sakura" onclick="openHelperWizard('world')">💡<br/>美桜</button>
+        <button class="mini-btn turn" onclick="nextTurn()">次ターン ▶</button>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 3: ずかん (Real Indicators + Axis Charts) ================= -->
+    <section id="page-kpi" class="page">
+      <div class="w-card">
+        <div class="w-card-title">
+          <span>📈 現実重要指標（比較・時系列）</span>
+          <button class="btn-sakura" style="padding:5px 10px;font-size:12px;" onclick="openHelperWizard('kpi')">💡 美桜と読む</button>
+        </div>
+        <p class="muted" style="margin:0 0 8px;">
+          数字単体ではなく、<strong>縦軸・横軸・基準線・他国比較</strong>で見ると意味が見えます。
+        </p>
+        <div class="row" style="flex-wrap:wrap;gap:6px;" id="kpiTabs"></div>
+      </div>
+
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong id="chartTitle" style="font-size:14px;">CO₂ 累積濃度 (ppm)</strong>
+          <span class="pill-tag" id="chartCompareTag">基準線 vs 自国 vs 他国平均</span>
+        </div>
+        <svg class="chart-svg" id="axisChart" viewBox="0 0 480 175"></svg>
+        <div id="chartCaption" class="note" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="w-card">
+        <div class="w-card-title"><span>📋 指標スナップショット（比率・差）</span></div>
+        <div id="kpiTable"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Classic 3-Tab Bottom Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-p="learn" onclick="switchPage('learn')"><span>📖</span><span>学習</span></button>
+    <button class="nav-item" data-p="world" onclick="switchPage('world')"><span>🌍</span><span>世界</span></button>
+    <button class="nav-item" data-p="kpi" onclick="switchPage('kpi')"><span>📘</span><span>ずかん</span></button>
+  </nav>
+</div>
+
+<!-- ================= FULLSCREEN HELPER WIZARD (今田美桜に相談：段階的5〜8択診断) ================= -->
+<div class="wizard-overlay" id="wizardOverlay">
+  <div class="wizard-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span class="pill-tag" style="background:#fce7f3;color:#9d174d;font-size:12px;">💡 今田美桜の段階診断（指標×因果×Gemini）</span>
+      <button class="btn-equip" style="padding:5px 12px;font-size:12px;" onclick="closeWizard()">✕ 閉じる</button>
+    </div>
+
+    <div class="w-card" style="padding:12px;margin-bottom:10px;">
+      <div style="font-size:13px;font-weight:900;color:#9d174d;margin-bottom:4px;" id="wizStepLabel">Step 1 / 4</div>
+      <div style="font-size:15px;font-weight:900;margin-bottom:8px;" id="wizQuestion"></div>
+      <div id="wizChoices"></div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn-equip" style="flex:1;" onclick="prevWizStep()">← 前へ</button>
+        <button class="btn-sakura" style="flex:2;" id="wizNextBtn" onclick="nextWizStep()">次へ →</button>
+      </div>
+    </div>
+
+    <div class="w-card" id="wizResultCard" style="display:none;">
+      <div class="w-card-title"><span>🧭 診断＆論理チェック結果</span></div>
+      <div id="wizResultBody"></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;">
+        <button class="cta-orange-btn" style="font-size:14px;padding:10px;" onclick="runGeminiDiagnosis()">✨ Geminiで指標を絡めた精密診断</button>
+      </div>
+      <div id="geminiDiagBox" class="note pink" style="display:none;margin-top:10px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target.id==='modalBg')closeModal()">
+  <div class="modal-panel" id="modalPanel"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COLUMNS = [
+  {
+    genre: '歴史',
+    tag: '工場×CO2×格差',
+    title: 'The Age of Factories',
+    levels: {
+      1: 'Factories made goods faster and cheaper. <span class="vocab-tap" data-w="coal">Coal</span> powered early machines, raising <span class="vocab-tap" data-w="emissions">emissions</span> over time.',
+      2: 'Industrialization expanded output and living standards, yet <span class="vocab-tap" data-w="coal">coal</span>-driven growth created <span class="vocab-tap" data-w="emissions">emissions</span> and delayed health costs.',
+      3: 'Mechanized production transformed GDP per capita, but cumulative <span class="vocab-tap" data-w="emissions">emissions</span> and policy <span class="vocab-tap" data-w="lag">lag</span> exposed non-linear trade-offs.'
+    },
+    vocab: {
+      coal: '石炭：初期の工業化を支えた燃料。',
+      emissions: '排出量：大気中に放出されるガスや負荷。',
+      lag: 'ラグ：施策や原因から結果が出るまでの時間差。'
+    },
+    ja: '工場化は生産力を伸ばしましたが、石炭依存の蓄積は遅れて環境・健康コストとして返ってきます。',
+    quiz: { q: '工業化における「ラグ」の意味として最も近いものは？', choices: ['原因から結果が出るまでの時間差', '工場が自動で止まること', '物価がゼロになること'], ans: 0 }
+  },
+  {
+    genre: '経済・金融',
+    tag: '金利×物価×株価',
+    title: 'Rates, Inflation & Time Lags',
+    levels: {
+      1: 'Higher <span class="vocab-tap" data-w="rates">rates</span> make loans cost more. Spending slows down after a few months.',
+      2: 'Central banks raise <span class="vocab-tap" data-w="rates">rates</span> to cool <span class="vocab-tap" data-w="inflation">inflation</span>, risking a short-term dip in stocks.',
+      3: 'Monetary tightening alters discount <span class="vocab-tap" data-w="rates">rates</span> immediately, while <span class="vocab-tap" data-w="inflation">inflation</span> responds with a <span class="vocab-tap" data-w="lag">lag</span>.'
+    },
+    vocab: {
+      rates: '金利：資金を借りるコスト。',
+      inflation: 'インフレ：物価水準の持続的な上昇。',
+      lag: 'ラグ：波及が表面化するまでの遅れ。'
+    },
+    ja: '利上げは株価にすぐ響きやすい一方、インフレの鎮静化は遅れて効きます。',
+    quiz: { q: '利上げの波及について正しいのは？', choices: ['物価は常に0.1秒で下がる', '市場期待は早く反応し、物価は遅れて反応しやすい', '金利はGDPと無関係'], ans: 1 }
+  }
+];
+
+const COUNTRIES = [
+  { id: 'jp', name: '日本 (自国)', cls: 'island-japan', happy: 80, inf: 1.4, factories: 2, turbines: 2, price: 145 },
+  { id: 'eu', name: '欧州 $144', cls: 'eu-style', happy: 76, inf: 2.1, factories: 1, turbines: 5, price: 144 },
+  { id: 'cn', name: '中国 $166', cls: 'cn-style', happy: 64, inf: 1.8, factories: 4, turbines: 1, price: 166 },
+  { id: 'me', name: '中東 $183', cls: '', happy: 68, inf: 3.1, factories: 4, turbines: 1, price: 183 },
+  { id: 'in', name: 'インド $115', cls: '', happy: 71, inf: 4.0, factories: 3, turbines: 2, price: 115 }
+];
+
+const KPI_META = [
+  { key: 'co2', label: 'CO₂ (ppm)', base: 35, unit: 'ppm', tip: '単発の31ptだけでなく、基準線35ptと他国平均との差・傾きを見る。' },
+  { key: 'inf', label: 'インフレ (%)', base: 2.0, unit: '%', tip: '金利引き上げは2ターン遅れて効くため、直近の跳ねだけで直線予測しない。' },
+  { key: 'happy', label: '幸福度 (%)', base: 75, unit: '%', tip: '短期の工場増設より、信認・物価安定・環境負荷のバランスで決まる。' },
+  { key: 'rate', label: '政策金利 (%)', base: 2.5, unit: '%', tip: '因果重み78の基幹レバー。上げすぎると景気・雇用へ副作用が出る。' }
+];
+
+const WIZARD_STEPS = [
+  {
+    step: 'Step 1 / 4：目的（何がしたいか）',
+    q: 'いま最優先で達成したい「目的」を1つ選んでください（6択）',
+    options: [
+      { id: 'g1', label: 'CO₂の累積を抑えつつ、電力安定と幸福度を守る', score: 2 },
+      { id: 'g2', label: 'インフレを鎮静化させ、通貨信認と実質購買力を守る', score: 2 },
+      { id: 'g3', label: '輸出・生産力を伸ばしつつ、サプライチェーンの途絶を防ぐ', score: 2 },
+      { id: 'g4', label: '短期の株価上昇だけを最優先にして一発逆転を狙う', score: -2, trap: '目的が短期投機化しています' },
+      { id: 'g5', label: 'とにかく全指標を同時に満点にする', score: -1, trap: 'トレードオフを無視した目標設定です' },
+      { id: 'g6', label: 'まだ決めていない（現状の指標推移から逆算したい）', score: 1 }
+    ]
+  },
+  {
+    step: 'Step 2 / 4：指標の読み方（FACTFULNESS）',
+    q: 'いまの指標を見るとき、どの見方を重視しますか？（6択）',
+    options: [
+      { id: 'f1', label: '時系列の傾き＋基準線＋他国平均との比較', score: 2 },
+      { id: 'f2', label: 'ストック（累積CO₂・債務）とフロー（毎ターン変化）の区別', score: 2 },
+      { id: 'f3', label: '政策ラグ（1〜2ターン後の遅延効果）を織り込んだ確認', score: 2 },
+      { id: 'f4', label: '最新の1つの数字だけを見て「危機だ！」と断定', score: -2, trap: '過大視・ネガティブ本能' },
+      { id: 'f5', label: '「この先もずっと同じ傾きで伸びる」と直線で延長', score: -2, trap: '直線本能' },
+      { id: 'f6', label: '悪い結果が出た国や相手を1つだけ犯人扱いする', score: -2, trap: '犯人捜し本能' }
+    ]
+  },
+  {
+    step: 'Step 3 / 4：道具・レバーの選択（良い戦略）',
+    q: 'どの「因果レバー」を主軸にしますか？（6択）',
+    options: [
+      { id: 't1', label: '再エネ＋蓄電投資（重み80・遅延1TでCO₂抑制）', score: 2 },
+      { id: 't2', label: '政策金利の段階調整（重み78・遅延2Tで物価抑制）', score: 2 },
+      { id: 't3', label: '研究・生産性向上（構造的ボトルネックの解消）', score: 2 },
+      { id: 't4', label: '工場の無制限増設（重み88でCO₂累積が加速）', score: -1 },
+      { id: 't5', label: 'スローガン宣言のみ（因果重み0・実効なし）', score: -2, trap: '目標と戦略の混同' },
+      { id: 't6', label: '利上げと大規模バラマキを同時発動', score: -2, trap: '施策間の矛盾' }
+    ]
+  },
+  {
+    step: 'Step 4 / 4：説明の橋渡し（飛躍チェック）',
+    q: '初めて聞く同僚・上司に、どう説明しますか？（6択）',
+    options: [
+      { id: 'e1', label: '目的→指標の根拠→手段の理由→副作用の順で説明', score: 2 },
+      { id: 'e2', label: '「変えられること」と「変えられない制約」を分けて提示', score: 2 },
+      { id: 'e3', label: '最悪ケースと撤退基準（不確実性）を添えて提案', score: 2 },
+      { id: 'e4', label: '専門用語だけ並べて結論をぼかす', score: -1, trap: '空虚な言葉（Fluff）' },
+      { id: 'e5', label: '「AだからCになる」と途中の因果を省略', score: -2, trap: '論理の飛躍' },
+      { id: 'e6', label: '「AIが言ったから正しい」と丸投げする', score: -1, trap: '思考停止' }
+    ]
+  }
+];
+
+const DEFAULT_STATE = {
+  cash: 100,
+  treasury: 66,
+  happy: 80,
+  ap: 101,
+  co2: 31,
+  rate: 2.5,
+  turn: 2,
+  streak: 1,
+  level: 2,
+  colIdx: 0,
+  colOpen: false,
+  colJaOpen: false,
+  selCountry: 'jp',
+  selectedKpi: 'co2',
+  countries: structuredClone(COUNTRIES),
+  history: {
+    co2: [27, 29, 31],
+    inf: [1.9, 1.6, 1.4],
+    happy: [76, 78, 80],
+    rate: [2.0, 2.25, 2.5]
+  },
+  logs: ['2026-12-18 [歴史] The Age of Factories (2/2)'],
+  wizStep: 0,
+  wizPicks: {},
+  apiKey: '',
+  model: 'gemini-2.5-flash'
+};
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem('dw_v6_state');
+    return raw ? { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+  } catch { return structuredClone(DEFAULT_STATE); }
+}
+function saveState() { localStorage.setItem('dw_v6_state', JSON.stringify(state)); }
+
+function switchPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.p === p));
+  if (p === 'world') renderWorld();
+  if (p === 'kpi') renderKpiPage();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function updateHUD() {
+  document.getElementById('hudCash').textContent = '$' + Math.round(state.cash);
+  document.getElementById('hudTreasury').textContent = '$' + Math.round(state.treasury);
+  document.getElementById('hudHappy').textContent = Math.round(state.happy) + '%';
+  document.getElementById('hudAP').textContent = Math.round(state.ap);
+  document.getElementById('streakNum').textContent = state.streak;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* Learn */
+function setLevel(lv) {
+  state.level = lv;
+  document.querySelectorAll('.lv-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.lv) === lv));
+  saveState();
+  renderColumn();
+}
+function toggleColumnReader() {
+  state.colOpen = !state.colOpen;
+  document.getElementById('columnDrawer').style.display = state.colOpen ? 'block' : 'none';
+  if (state.colOpen) renderColumn();
+}
+function nextColumn() {
+  state.colIdx = (state.colIdx + 1) % COLUMNS.length;
+  state.colJaOpen = false;
+  saveState();
+  renderColumn();
+}
+function toggleColJa() {
+  state.colJaOpen = !state.colJaOpen;
+  document.getElementById('colJaBox').style.display = state.colJaOpen ? 'block' : 'none';
+}
+function renderColumn() {
+  const c = COLUMNS[state.colIdx];
+  document.getElementById('colTitle').textContent = c.title;
+  document.getElementById('colGenre').textContent = c.genre;
+  document.getElementById('colTag').textContent = c.tag;
+  document.getElementById('colBody').innerHTML = c.levels[state.level] || c.levels[2];
+  document.getElementById('colJaBox').innerHTML = `<strong>日本語訳・背景：</strong>${c.ja}`;
+  document.getElementById('colQuizQ').textContent = c.quiz.q;
+  const qc = document.getElementById('colQuizChoices');
+  qc.innerHTML = '';
+  document.getElementById('colQuizFb').innerHTML = '';
+  c.quiz.choices.forEach((ch, idx) => {
+    const b = document.createElement('button');
+    b.className = 'choice-pill-btn';
+    b.textContent = ch;
+    b.onclick = () => {
+      const ok = idx === c.quiz.ans;
+      if (ok) { state.cash += 20; state.ap += 5; state.logs.unshift(`2026-12-19 [${c.genre}] ${c.title} (正解)`); saveState(); updateHUD(); renderLogs(); }
+      document.getElementById('colQuizFb').innerHTML = `<div class="note ${ok ? '' : 'amber'}">${ok ? '正解！ +$20 / +5行動' : 'もう一度、本文の因果を確認してみよう。'}</div>`;
+    };
+    qc.appendChild(b);
+  });
+}
+function renderLogs() {
+  document.getElementById('recentLogs').innerHTML = state.logs.slice(0, 4).map(l => `・${esc(l)}`).join('<br/>');
+}
+
+/* World */
+function renderWorld() {
+  document.getElementById('worldDatePill').innerHTML = `2027年2月 T${state.turn}<br/><span style="color:#0284c7;">1$=¥145 (中立)</span>`;
+  document.getElementById('co2Num').textContent = Math.round(state.co2);
+  document.getElementById('co2Bar').style.width = Math.min(100, state.co2) + '%';
+  document.getElementById('co2Status').textContent = state.co2 >= 65 ? '警戒' : '安定';
+
+  const grid = document.getElementById('islandsGrid');
+  grid.innerHTML = '';
+  state.countries.forEach(c => {
+    const card = document.createElement('div');
+    card.className = `island-card ${c.cls} ${state.selCountry === c.id ? 'selected' : ''}`;
+    card.innerHTML = `
+      <div class="island-icons">
+        <span>🌀<span class="cnt-badge cnt-green">${c.turbines}</span></span>
+        <span>🏭<span class="cnt-badge cnt-red">${c.factories}</span></span>
+      </div>
+      <div class="island-label">${esc(c.name)}</div>
+    `;
+    card.onclick = () => { state.selCountry = c.id; saveState(); renderWorld(); };
+    grid.appendChild(card);
+  });
+
+  const sel = state.countries.find(x => x.id === state.selCountry) || state.countries[0];
+  document.getElementById('selCountryTitle').textContent = sel.name;
+  document.getElementById('selCountryStats').textContent = `幸福 ${sel.happy}% / 物価 ${sel.inf.toFixed(1)}% / 🏭 ${sel.factories} / 🌀 ${sel.turbines}`;
+}
+
+function runCountryAction(type) {
+  const sel = state.countries.find(x => x.id === state.selCountry) || state.countries[0];
+  if (type === 'renew' && state.ap >= 25) {
+    state.ap -= 25; sel.turbines += 1; state.co2 = Math.max(0, state.co2 - 3); state.happy = Math.min(100, state.happy + 1);
+    toast(`${sel.name}：再エネ強化（CO₂ -3）`);
+  } else if (type === 'factory' && state.ap >= 30) {
+    state.ap -= 30; sel.factories += 1; state.co2 = Math.min(100, state.co2 + 5); state.treasury += 12;
+    toast(`${sel.name}：工場増設（CO₂ +5 / 国庫 +$12）`);
+  } else if (type === 'research' && state.ap >= 25) {
+    state.ap -= 25; state.co2 = Math.max(0, state.co2 - 2); state.happy = Math.min(100, state.happy + 2);
+    toast(`${sel.name}：研究投資（効率・幸福UP）`);
+  } else if (type === 'policy') {
+    state.rate = Number((state.rate + 0.25).toFixed(2)); sel.inf = Math.max(0.2, sel.inf - 0.3);
+    toast(`政策金利 ${state.rate}% に調整`);
+  } else if (type === 'facility') {
+    state.treasury = Math.max(0, state.treasury - 10); sel.happy = Math.min(100, sel.happy + 2);
+    toast(`${sel.name}：インフラ整備完了`);
+  } else {
+    toast('行動ポイントが足りません（次ターンで回復）');
+  }
+  saveState(); updateHUD(); renderWorld();
+}
+
+function nextTurn() {
+  state.turn += 1;
+  state.ap = Math.min(120, state.ap + 25);
+  state.cash += 15;
+  state.history.co2.push(Number(state.co2.toFixed(1)));
+  state.history.inf.push(Number(state.countries[0].inf.toFixed(1)));
+  state.history.happy.push(Number(state.happy.toFixed(1)));
+  state.history.rate.push(Number(state.rate.toFixed(2)));
+  Object.keys(state.history).forEach(k => { if (state.history[k].length > 8) state.history[k].shift(); });
+  saveState(); updateHUD(); renderWorld();
+  toast(`ターン ${state.turn} へ進行（+25行動 / +$15）`);
+}
+
+/* KPI Page with Proper X/Y Axes & Comparison */
+function renderKpiPage() {
+  const tabs = document.getElementById('kpiTabs');
+  tabs.innerHTML = '';
+  KPI_META.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'lv-btn';
+    b.style.color = state.selectedKpi === m.key ? '#fff' : '#0f172a';
+    b.style.background = state.selectedKpi === m.key ? '#0284c7' : '#f1f5f9';
+    b.style.borderColor = '#cbd5e1';
+    b.textContent = m.label;
+    b.onclick = () => { state.selectedKpi = m.key; saveState(); renderKpiPage(); };
+    tabs.appendChild(b);
+  });
+
+  const meta = KPI_META.find(x => x.key === state.selectedKpi) || KPI_META[0];
+  const series = state.history[meta.key] || [meta.base];
+  const peerAvg = meta.key === 'inf'
+    ? state.countries.reduce((s, c) => s + c.inf, 0) / state.countries.length
+    : meta.base;
+
+  document.getElementById('chartTitle').textContent = `${meta.label} — 時系列＆比較グラフ`;
+  document.getElementById('chartCaption').innerHTML = `<strong>FACTFULNESS読み解き：</strong>${meta.tip}（現在 ${series[series.length-1]} / 比較基準 ${peerAvg.toFixed(1)}）`;
+
+  drawAxisChart(series, peerAvg, meta.unit);
+
+  document.getElementById('kpiTable').innerHTML = KPI_META.map(m => {
+    const arr = state.history[m.key] || [m.base];
+    const cur = arr[arr.length - 1];
+    const prev = arr[0];
+    const diff = cur - prev;
+    return `<div style="display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid #e2e8f0;font-size:13px;">
+      <strong>${m.label}</strong>
+      <span>現在 <b>${Number(cur).toFixed(1)}</b>（初回比 ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} / 基準 ${m.base}）</span>
+    </div>`;
+  }).join('');
+}
+
+function drawAxisChart(series, peerVal, unit) {
+  const svg = document.getElementById('axisChart');
+  const padL = 46, padR = 16, padT = 16, padB = 30;
+  const W = 480, H = 175;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  const vals = [...series, peerVal];
+  const minV = Math.floor(Math.min(...vals) * 0.85);
+  const maxV = Math.ceil(Math.max(...vals) * 1.15) || 1;
+  const yPos = v => padT + plotH - ((v - minV) / (maxV - minV || 1)) * plotH;
+  const xPos = i => padL + (series.length === 1 ? plotW / 2 : (i / (series.length - 1)) * plotW);
+
+  let out = '';
+  // Horizontal grid + Y ticks
+  for (let i = 0; i <= 4; i++) {
+    const v = minV + ((maxV - minV) * i) / 4;
+    const y = yPos(v);
+    out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
+    out += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${v.toFixed(1)}</text>`;
+  }
+  // Axes
+  out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#334155" stroke-width="1.5"/>`;
+  out += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#334155" stroke-width="1.5"/>`;
+  // Peer / Baseline dashed line
+  const py = yPos(peerVal);
+  out += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+  out += `<text x="${W - padR}" y="${py - 4}" text-anchor="end" font-size="10" fill="#b45309" font-weight="700">比較基準 ${peerVal.toFixed(1)}${unit}</text>`;
+
+  // Series line + points
+  const pts = series.map((v, i) => `${xPos(i)},${yPos(v)}`).join(' ');
+  out += `<polyline fill="none" stroke="#0284c7" stroke-width="3" points="${pts}"/>`;
+  series.forEach((v, i) => {
+    const x = xPos(i), y = yPos(v);
+    out += `<circle cx="${x}" cy="${y}" r="4.5" fill="#0284c7" stroke="#fff" stroke-width="1.5"/>`;
+    out += `<text x="${x}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#475569">T${Math.max(1, state.turn - series.length + 1 + i)}</text>`;
+  });
+  svg.innerHTML = out;
+}
+
+/* Helper Wizard (Hidden until opened; 6 choices per step) */
+function openHelperWizard(ctx) {
+  state.wizStep = 0;
+  document.getElementById('wizResultCard').style.display = 'none';
+  document.getElementById('geminiDiagBox').style.display = 'none';
+  document.getElementById('wizardOverlay').classList.add('open');
+  renderWizardStep();
+}
+function closeWizard() { document.getElementById('wizardOverlay').classList.remove('open'); }
+
+function renderWizardStep() {
+  const s = WIZARD_STEPS[state.wizStep];
+  document.getElementById('wizStepLabel').textContent = s.step;
+  document.getElementById('wizQuestion').textContent = s.q;
+  const wrap = document.getElementById('wizChoices');
+  wrap.innerHTML = '';
+  const picked = state.wizPicks[state.wizStep];
+  s.options.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'choice-pill-btn ' + (picked === o.id ? 'picked' : '');
+    b.textContent = o.label;
+    b.onclick = () => { state.wizPicks[state.wizStep] = o.id; saveState(); renderWizardStep(); };
+    wrap.appendChild(b);
+  });
+  document.getElementById('wizNextBtn').textContent = state.wizStep === WIZARD_STEPS.length - 1 ? '診断結果を見る ✓' : '次へ →';
+}
+function prevWizStep() { if (state.wizStep > 0) { state.wizStep -= 1; renderWizardStep(); } }
+function nextWizStep() {
+  if (state.wizStep < WIZARD_STEPS.length - 1) { state.wizStep += 1; renderWizardStep(); }
+  else showWizardResult();
+}
+
+function showWizardResult() {
+  let score = 0;
+  const traps = [];
+  WIZARD_STEPS.forEach((s, i) => {
+    const opt = s.options.find(o => o.id === state.wizPicks[i]);
+    if (opt) { score += opt.score; if (opt.trap) traps.push(opt.trap); }
+  });
+  const card = document.getElementById('wizResultCard');
+  card.style.display = 'block';
+  document.getElementById('wizResultBody').innerHTML = `
+    <div class="note ${traps.length ? 'amber' : 'pink'}">
+      <strong>論理スコア：${score} / 8</strong><br/>
+      現在指標：CO₂ ${state.co2} / 幸福 ${state.happy}% / 金利 ${state.rate}%<br/>
+      ${traps.length ? '<strong>検知されたズレ・本能：</strong>' + traps.join('、') : '目的・指標の比較・因果レバー・説明の橋渡しが整合しています！'}
+    </div>
+  `;
+}
+
+async function runGeminiDiagnosis() {
+  const box = document.getElementById('geminiDiagBox');
+  box.style.display = 'block';
+  const summary = WIZARD_STEPS.map((s, i) => {
+    const opt = s.options.find(o => o.id === state.wizPicks[i]);
+    return `${s.step}: ${opt ? opt.label : '未選択'}`;
+  }).join(' / ');
+
+  if (!state.apiKey) {
+    box.innerHTML = `<strong>ローカル指標診断：</strong>CO₂(${state.co2})と金利(${state.rate}%)の推移を踏まえると、${summary} のうち「遅延ラグと他国平均の比較」をセットで提示すると説得力が高まります。（⚙️でAPIキー登録するとGemini精密診断を実行）`;
+    return;
+  }
+  box.textContent = 'Geminiで指標と回答の整合性を分析中...';
+  const prompt = `あなたは今田美桜風の知的で明るいお助けキャラです。以下の指標と4段階の選択をもとに、日本語で簡潔に(1)指標から見た診断 (2)良い戦略/FACTFULNESSの指摘 (3)次の一手を説明してください。
+指標: Turn=${state.turn}, CO2=${state.co2}, 幸福=${state.happy}%, 金利=${state.rate}%, 日本物価=${state.countries[0].inf}%
+選択: ${summary}`;
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const d = await r.json();
+    box.innerHTML = `<div style="white-space:pre-wrap;">${esc(d?.candidates?.[0]?.content?.parts?.[0]?.text || '応答なし')}</div>`;
+  } catch {
+    box.textContent = 'API通信に失敗しました。設定を確認してください。';
+  }
+}
+
+/* Modals */
+function openModal(html) { document.getElementById('modalPanel').innerHTML = html; document.getElementById('modalBg').classList.add('open'); }
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+function openEquipModal() { openModal(`<h3>🧰 どうぐ・装備</h3><p class="muted">・因果レンズ（重み0〜100表示）<br/>・タイムラグ予測タイマー<br/>・FACTFULNESS比較定規</p><button class="cta-orange-btn" onclick="closeModal()">閉じる</button>`); }
+function openMarketModal() { openModal(`<h3>📈 市場・金利</h3><p class="muted">政策金利：${state.rate}% / 1$=¥145</p>` + state.countries.map(c => `<div style="padding:6px 0;border-bottom:1px solid #e2e8f0;">${esc(c.name)} — 物価 ${c.inf}% / 幸福 ${c.happy}%</div>`).join('') + `<button class="cta-orange-btn" style="margin-top:10px;" onclick="closeModal()">閉じる</button>`); }
+function openNewsModal() { openModal(`<h3>📰 ニュース</h3><p class="muted">・CO₂累積の監視が重要（現在 ${state.co2}）<br/>・利上げの波及は2ターン遅れ</p><button class="cta-orange-btn" onclick="closeModal()">閉じる</button>`); }
+function openLogsModal() { openModal(`<h3>📜 ログ</h3>` + state.logs.map(l => `<div style="padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:13px;">${esc(l)}</div>`).join('') + `<button class="cta-orange-btn" style="margin-top:10px;" onclick="closeModal()">閉じる</button>`); }
+function openSettingsModal() {
+  openModal(`
+    <h3>⚙️ 設定・Gemini API</h3>
+    <input id="apiKeyInput" type="password" class="input" style="margin-bottom:8px;" value="${esc(state.apiKey)}" placeholder="Gemini API Key (AIza...)" />
+    <select id="modelSelect" class="input" style="margin-bottom:10px;">
+      <option value="gemini-2.5-flash" ${state.model==='gemini-2.5-flash'?'selected':''}>gemini-2.5-flash</option>
+      <option value="gemini-2.0-flash" ${state.model==='gemini-2.0-flash'?'selected':''}>gemini-2.0-flash</option>
+    </select>
+    <div class="row">
+      <button class="cta-orange-btn" onclick="saveSettings()">保存</button>
+      <button class="btn-equip" onclick="resetV6()">初期化</button>
+    </div>
+  `);
+}
+function saveSettings() {
+  state.apiKey = document.getElementById('apiKeyInput').value.trim();
+  state.model = document.getElementById('modelSelect').value;
+  saveState(); closeModal(); toast('設定を保存しました');
+}
+function resetV6() { localStorage.removeItem('dw_v6_state'); state = structuredClone(DEFAULT_STATE); saveState(); closeModal(); init(); toast('初期化しました'); }
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function init() {
+  document.querySelectorAll('.lv-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.lv) === state.level));
+  updateHUD();
+  renderLogs();
+  renderWorld();
+  renderKpiPage();
+}
+init();
+</script>
+</body>
+</html>
