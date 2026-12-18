@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://generativelanguage.googleapis.com; connect-src 'self' https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval';" />
+  <title>Daily Wisdom: World Atlas v5</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #131c31;
+      --bg-card: #19243d;
+      --bg-soft: #223052;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --border: rgba(148, 163, 184, 0.18);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg);
+    }
+
+    /* Top HUD */
+    .hud-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .hud-pill .val { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .hud-pill.warn .val { color: var(--amber); }
+    .hud-pill.danger .val { color: var(--rose); }
+    .hud-pill.good .val { color: var(--green); }
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* Main Content */
+    .main-view {
+      flex: 1;
+      padding: 14px 14px calc(92px + var(--safe-bottom));
+    }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Cards */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+    .card-tight { padding: 11px 12px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .badge.green { background: var(--green-soft); color: var(--green); border-color: rgba(52, 211, 153, 0.25); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(251, 191, 36, 0.25); }
+    .badge.rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(251, 113, 133, 0.25); }
+    .badge.violet { background: var(--violet-soft); color: var(--violet); border-color: rgba(167, 139, 250, 0.25); }
+    .badge.dim { background: rgba(148, 163, 184, 0.12); color: var(--text-muted); border-color: var(--border); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.12s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #082f49;
+      border: none;
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #10b981, #34d399);
+      color: #052e16;
+      border: none;
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      color: #451a03;
+      border: none;
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-block { width: 100%; }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* Segmented control */
+    .seg {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    /* English Reading Area */
+    .article-text {
+      font-size: 15.5px;
+      line-height: 1.78;
+      color: #e2e8f0;
+      margin: 10px 0;
+    }
+    .vocab-word {
+      color: #7dd3fc;
+      border-bottom: 1px dashed rgba(125, 211, 252, 0.7);
+      cursor: pointer;
+      padding: 0 1px;
+      font-weight: 600;
+    }
+    .vocab-word:active { background: rgba(56, 189, 248, 0.25); border-radius: 4px; }
+
+    /* Quiz & Choices */
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 7px;
+      cursor: pointer;
+    }
+    .choice-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .choice-btn.correct { border-color: var(--green); background: var(--green-soft); }
+    .choice-btn.wrong { border-color: var(--rose); background: var(--rose-soft); }
+
+    /* Note box */
+    .note-box {
+      background: var(--bg-elevated);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+    .note-box.amber { border-left-color: var(--amber); background: rgba(251, 191, 36, 0.08); }
+    .note-box.green { border-left-color: var(--green); background: rgba(52, 211, 153, 0.08); }
+    .note-box.rose { border-left-color: var(--rose); background: rgba(251, 113, 133, 0.08); }
+    .note-box.violet { border-left-color: var(--violet); background: rgba(167, 139, 250, 0.08); }
+
+    /* Genre grid */
+    .genre-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .genre-pill.done {
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    /* World Map */
+    .map-wrap {
+      background: radial-gradient(circle at 50% 35%, #172554 0%, #0b1120 75%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .map-wrap svg { width: 100%; height: auto; display: block; }
+    .region-node { cursor: pointer; transition: transform 0.15s; }
+    .region-node:active { opacity: 0.85; }
+    .meter-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* KPI Indicators */
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .kpi-card:active { border-color: var(--accent); }
+    .kpi-value { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+    .kpi-meta { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+    .sparkline { width: 100%; height: 32px; display: block; margin-top: 6px; }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 720px;
+      z-index: 45;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .dock-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dock-btn .ico { font-size: 18px; line-height: 1.1; }
+    .dock-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dock-btn.helper-btn {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.25), rgba(56, 189, 248, 0.25));
+      color: #e0f2fe;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+    }
+
+    /* Fullscreen Helper Stage */
+    .helper-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .helper-overlay.open { display: flex; animation: fadeIn 0.22s ease; }
+    .helper-bg {
+      position: absolute;
+      inset: 0;
+      transition: opacity 0.6s ease;
+    }
+    .helper-bg.thriving {
+      background: radial-gradient(circle at 30% 15%, rgba(56, 189, 248, 0.35), transparent 50%),
+                  radial-gradient(circle at 75% 25%, rgba(52, 211, 153, 0.30), transparent 55%),
+                  linear-gradient(180deg, #0c2340 0%, #091325 65%, #060b16 100%);
+    }
+    .helper-bg.balanced {
+      background: radial-gradient(circle at 50% 15%, rgba(167, 139, 250, 0.26), transparent 55%),
+                  linear-gradient(180deg, #1b2240 0%, #0e152b 65%, #070c18 100%);
+    }
+    .helper-bg.stressed {
+      background: radial-gradient(circle at 70% 15%, rgba(251, 113, 133, 0.32), transparent 50%),
+                  radial-gradient(circle at 25% 30%, rgba(251, 191, 36, 0.18), transparent 55%),
+                  linear-gradient(180deg, #2d1424 0%, #150e1c 65%, #09070f 100%);
+    }
+    .helper-inner {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+    .helper-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .helper-avatar-stage {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      backdrop-filter: blur(10px);
+    }
+    .avatar-orb {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: linear-gradient(135deg, #38bdf8, #a78bfa);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+      animation: floatOrb 3.2s ease-in-out infinite;
+    }
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .speech-bubble {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #f8fafc;
+    }
+    .helper-step {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 9px;
+      backdrop-filter: blur(8px);
+    }
+    .helper-step h4 {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .helper-step p, .helper-step li {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+    .helper-step ul { margin: 4px 0 0; padding-left: 18px; }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 720px;
+      max-height: 86vh;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(20px + var(--safe-bottom));
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      margin: 0 auto 12px;
+    }
+
+    /* Causal badge list */
+    .causal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .input-field, select.input-field, textarea.input-field {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .toast {
+      position: fixed;
+      top: calc(62px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+    /* Progress bar */
+    .xp-bar {
+      height: 6px;
+      background: rgba(148,163,184,0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 0;
+    }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .small { font-size: 11px; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top HUD -->
+  <header class="hud-bar">
+    <div class="hud-stats">
+      <div class="hud-pill good">🔥 <span id="hudStreak" class="val">1日</span></div>
+      <div class="hud-pill">📘 <span id="hudKP" class="val">0</span> KP</div>
+      <div class="hud-pill">💰 <span id="hudCash" class="val">$1,200</span></div>
+      <div class="hud-pill" id="hudCo2Pill">🌍 CO₂ <span id="hudCo2" class="val">418</span>ppm</div>
+      <div class="hud-pill">T<span id="hudTurn" class="val">1</span></div>
+    </div>
+    <div class="hud-actions">
+      <button class="icon-btn" title="タイムライン" onclick="openTimelineModal()">🕒</button>
+      <button class="icon-btn" title="設定・Gemini API" onclick="openSettingsModal()">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-view">
+
+    <!-- ================= TAB 1: DAILY LEARNING (第一階層・主役) ================= -->
+    <section id="tab-learn" class="tab-panel active">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">Daily Wisdom <span class="badge" style="margin-left:4px;">v5</span></h1>
+          <p class="section-sub">第一階層：毎日5〜15分の「英語 × 幅広い教養」</p>
+        </div>
+        <div class="seg" id="levelSeg">
+          <button data-lv="1" onclick="setLevel(1)">Lv1</button>
+          <button data-lv="2" class="active" onclick="setLevel(2)">Lv2</button>
+          <button data-lv="3" onclick="setLevel(3)">Lv3</button>
+        </div>
+      </div>
+
+      <!-- Today's Progress Summary -->
+      <div class="card card-tight">
+        <div class="row" style="justify-content:space-between;">
+          <div style="font-size:12px;font-weight:700;">今日の学習ミッション</div>
+          <span class="badge green" id="todayStatusBadge">進行中</span>
+        </div>
+        <div class="xp-bar"><div id="todayProgressFill" class="xp-fill" style="width:20%"></div></div>
+        <div class="row" style="justify-content:space-between;margin-top:6px;">
+          <span class="muted small">読了・クイズ・応用カードで報酬獲得（給与＆KP）</span>
+          <span class="muted small" id="genreCoverageText">ジャンル 1/12</span>
+        </div>
+      </div>
+
+      <!-- Active English Column Card -->
+      <div class="card" id="articleCard">
+        <div class="row-wrap" style="justify-content:space-between;margin-bottom:6px;">
+          <div class="row-wrap">
+            <span class="badge" id="artGenreBadge">経済・金融</span>
+            <span class="badge violet" id="artSysTagBadge">連動：金利・株式市場</span>
+            <span class="badge dim" id="artFactBadge">FACTFULNESS視点</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="nextArticle()">次のコラム ↻</button>
+        </div>
+        <h2 id="artTitle" style="font-size:16px;margin:4px 0 6px;line-height:1.35;"></h2>
+        <div class="muted small" id="artMeta">タップできる青い単語で意味を確認できます</div>
+        <div class="article-text" id="artBody"></div>
+
+        <div class="row-wrap" style="margin-top:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="toggleTranslation()">日本語訳・背景解説</button>
+          <button class="btn btn-ghost btn-sm" onclick="generateAiColumn()">✨ AIで新コラム生成</button>
+          <button class="btn btn-ghost btn-sm" onclick="openHelperWithContext('article')">🧠 助っ人に深掘り</button>
+        </div>
+
+        <div id="artExplanationBox" style="display:none;margin-top:10px;">
+          <div class="note-box">
+            <strong>【日本語訳の要点】</strong><br />
+            <span id="artTrans"></span>
+          </div>
+          <div class="note-box green">
+            <strong>【背景知識・現実社会とのつながり】</strong><br />
+            <span id="artBg"></span>
+          </div>
+          <div class="note-box amber">
+            <strong>【出典・教育品質メモ】</strong><br />
+            <span id="artSource"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Comprehension Quiz -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <div style="font-size:13.5px;font-weight:800;">内容理解クイズ（英語 × 教養）</div>
+          <span class="badge dim" id="quizStateBadge">未回答</span>
+        </div>
+        <p id="quizQuestion" style="font-size:13px;line-height:1.5;margin:0 0 8px;"></p>
+        <div id="quizChoices"></div>
+        <div id="quizFeedback" style="display:none;"></div>
+      </div>
+
+      <!-- 12 Genres Balance Map -->
+      <div class="card card-tight">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <div style="font-size:12.5px;font-weight:700;">12ジャンル学習バランス</div>
+          <span class="muted small">タップで該当テーマへ</span>
+        </div>
+        <div class="row-wrap" id="genreGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: KNOWLEDGE APPLICATION (第二階層) ================= -->
+    <section id="tab-apply" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">応用 &amp; 説明トレーニング</h1>
+          <p class="section-sub">第二階層：入力の手間なし！タップ選択で「伝わる論理」と「定着」</p>
+        </div>
+        <span class="badge violet">第二階層</span>
+      </div>
+
+      <!-- Pending Knowledge Trigger Event -->
+      <div class="card" id="triggerEventCard">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <span class="badge amber">知識トリガー発生中</span>
+          <span class="muted small" id="trigTurnTag">連動イベント</span>
+        </div>
+        <h3 id="trigTitle" style="font-size:14.5px;margin:0 0 6px;"></h3>
+        <p id="trigDesc" class="muted" style="line-height:1.55;margin:0 0 10px;"></p>
+        <div id="trigLensBox" class="note-box violet" style="margin-bottom:10px;"></div>
+        <div id="trigChoices"></div>
+        <div id="trigResult" style="display:none;"></div>
+      </div>
+
+      <!-- No-Typing Business Explanation Builder -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <div style="font-size:14px;font-weight:800;">伝わる説明ビルダー（入力不要）</div>
+          <span class="badge">目的→道具→行動→根拠</span>
+        </div>
+        <p class="muted" style="margin:0 0 10px;line-height:1.5;">
+          初めて聞く相手に「話が飛躍しない説明」をカード選択だけで組み立てます。組み立て後、お助けキャラ（聞き手視点）が論理の飛躍をチェックします。
+        </p>
+
+        <div style="margin-bottom:8px;">
+          <label class="small muted">① 目的（何がしたいか）</label>
+          <select id="expGoal" class="input-field" style="margin-top:3px;"></select>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label class="small muted">② 道具・手段（使える仕組み・指標）</label>
+          <select id="expTool" class="input-field" style="margin-top:3px;"></select>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label class="small muted">③ 具体的行動（その中で何をするか）</label>
+          <select id="expAction" class="input-field" style="margin-top:3px;"></select>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="small muted">④ 根拠・つながり（なぜ目的に届くか）</label>
+          <select id="expLogic" class="input-field" style="margin-top:3px;"></select>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary btn-block" onclick="evaluateExplanation()">聞き手チェックを受ける</button>
+          <button class="btn btn-ghost btn-sm" onclick="openHelperWithContext('explain')">🧠 AI分析</button>
+        </div>
+        <div id="expFeedback" style="display:none;margin-top:10px;"></div>
+      </div>
+
+      <!-- Spaced Review Mini Test -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <div style="font-size:14px;font-weight:800;">過去テーマ復習（間隔反復）</div>
+          <span class="badge green" id="reviewCountBadge">復習 0件</span>
+        </div>
+        <div id="reviewBody"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: WORLD SIMULATION (第三階層) ================= -->
+    <section id="tab-world" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">World Atlas 因果シミュ</h1>
+          <p class="section-sub">第三階層：重み 0〜100 の因果チェーンと戦略判断</p>
+        </div>
+        <button class="btn btn-amber btn-sm" onclick="advanceTurn()">次のターンへ ▶</button>
+      </div>
+
+      <!-- World Map -->
+      <div class="map-wrap">
+        <svg viewBox="0 0 600 230" aria-label="World Map">
+          <defs>
+            <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.6"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid lines -->
+          <g stroke="rgba(148,163,184,0.12)" stroke-width="1">
+            <line x1="0" y1="60" x2="600" y2="60"/>
+            <line x1="0" y1="120" x2="600" y2="120"/>
+            <line x1="0" y1="180" x2="600" y2="180"/>
+            <line x1="150" y1="0" x2="150" y2="230"/>
+            <line x1="300" y1="0" x2="300" y2="230"/>
+            <line x1="450" y1="0" x2="450" y2="230"/>
+          </g>
+          <!-- Stylized Trade / Causal Links -->
+          <path d="M125,95 Q220,55 305,85" stroke="rgba(56,189,248,0.4)" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+          <path d="M305,85 Q410,65 485,105" stroke="rgba(52,211,153,0.4)" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+          <path d="M125,95 Q260,185 450,165" stroke="rgba(251,191,36,0.3)" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>
+          <!-- Regions -->
+          <g class="region-node" onclick="selectRegion('na')">
+            <rect x="65" y="60" width="120" height="62" rx="14" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="2"/>
+            <text x="125" y="88" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">北米イノベ圏</text>
+            <text x="125" y="106" text-anchor="middle" fill="#93c5fd" font-size="10">金利・テック・資本</text>
+          </g>
+          <g class="region-node" onclick="selectRegion('eu')">
+            <rect x="245" y="52" width="120" height="62" rx="14" fill="rgba(52,211,153,0.2)" stroke="#34d399" stroke-width="2"/>
+            <text x="305" y="80" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">欧州グリーン圏</text>
+            <text x="305" y="98" text-anchor="middle" fill="#6ee7b7" font-size="10">再エネ・規制・通商</text>
+          </g>
+          <g class="region-node" onclick="selectRegion('asia')">
+            <rect x="425" y="72" width="125" height="64" rx="14" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="2"/>
+            <text x="487" y="100" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">アジア製造圏</text>
+            <text x="487" y="118" text-anchor="middle" fill="#fde68a" font-size="10">工場・輸出・需要</text>
+          </g>
+          <g class="region-node" onclick="selectRegion('global_s')">
+            <rect x="210" y="146" width="180" height="54" rx="14" fill="rgba(167,139,250,0.2)" stroke="#a78bfa" stroke-width="2"/>
+            <text x="300" y="170" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">資源・新興成長圏</text>
+            <text x="300" y="187" text-anchor="middle" fill="#ddd6fe" font-size="10">供給網・人口・気候影響</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- World Condition + Delayed Shock Status -->
+      <div class="card card-tight">
+        <div class="row" style="justify-content:space-between;">
+          <span style="font-size:12.5px;font-weight:700;">選択地域：<span id="selRegionName" style="color:var(--accent);">欧州グリーン圏</span></span>
+          <span class="badge" id="worldCondBadge">標準</span>
+        </div>
+        <div class="muted small" id="selRegionDesc" style="margin-top:4px;"></div>
+        <div id="pendingLagBox" class="note-box amber" style="margin-top:8px;display:none;"></div>
+      </div>
+
+      <!-- Policies (Action Levers) -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div style="font-size:13.5px;font-weight:800;">施策アクション（良い戦略のレバー）</div>
+          <button class="btn btn-ghost btn-sm" onclick="openCausalModal()">因果表(0-100)</button>
+        </div>
+        <div id="policyList"></div>
+      </div>
+
+      <!-- Stocks (Applied Module - Non-dominant) -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">株式投資（応用モジュール）</div>
+            <div class="muted small">知識は判断材料を増やすが、結果は保証しません</div>
+          </div>
+          <span class="badge dim" id="stockTotalBadge">評価額 $0</span>
+        </div>
+        <div id="stockList"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: REAL-WORLD KPIs (図鑑廃止→現実重要指標) ================= -->
+    <section id="tab-kpi" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">現実重要指標データ</h1>
+          <p class="section-sub">図鑑を廃止して新設：推移・比較・割合で見る（FACTFULNESS）</p>
+        </div>
+        <span class="badge green">診断用</span>
+      </div>
+
+      <div class="note-box" style="margin-bottom:12px;">
+        <strong>見方のコツ：</strong>単発の最新値だけで善悪や危機を決めつけず、<strong>過去の推移・基準値との比較・割合</strong>を確認しましょう。気になる指標をタップすると、連動する因果（重み0〜100）とお助け解説が開きます。
+      </div>
+
+      <div class="seg" style="margin-bottom:10px;" id="kpiFilterSeg">
+        <button class="active" onclick="filterKpi('all', this)">すべて</button>
+        <button onclick="filterKpi('econ', this)">経済・金融</button>
+        <button onclick="filterKpi('env', this)">環境・エネ</button>
+        <button onclick="filterKpi('soc', this)">社会・生産性</button>
+      </div>
+
+      <div class="grid-2" id="kpiGrid"></div>
+
+      <div class="note-box amber" style="margin-top:10px;">
+        <strong>現実との違い（モデル注記）：</strong>ここに表示される指標は仮想世界の状態変数から簡略計算した教育用モデルです。現実の統計定義・市場心理・政策ラグはより複雑です。
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Dock -->
+  <nav class="bottom-dock">
+    <button class="dock-btn active" data-tab="learn" onclick="switchTab('learn')">
+      <span class="ico">📖</span>
+      <span>今日の学習</span>
+    </button>
+    <button class="dock-btn" data-tab="apply" onclick="switchTab('apply')">
+      <span class="ico">🧩</span>
+      <span>応用・説明</span>
+    </button>
+    <button class="dock-btn" data-tab="world" onclick="switchTab('world')">
+      <span class="ico">🌍</span>
+      <span>世界シミュ</span>
+    </button>
+    <button class="dock-btn" data-tab="kpi" onclick="switchTab('kpi')">
+      <span class="ico">📊</span>
+      <span>重要指標</span>
+    </button>
+    <button class="dock-btn helper-btn" onclick="openHelperWithContext('auto')">
+      <span class="ico">✨</span>
+      <span>お助け</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ================= FULLSCREEN HELPER STAGE (お助けキャラ) ================= -->
+<div class="helper-overlay" id="helperOverlay">
+  <div class="helper-bg balanced" id="helperBg"></div>
+  <div class="helper-inner">
+    <div class="helper-header">
+      <div class="row">
+        <span class="badge violet" id="helperModeBadge">戦略・因果アナライザー</span>
+        <span class="badge dim" id="helperSourceBadge">ローカル解説</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeHelper()">✕ 閉じる</button>
+    </div>
+
+    <div class="helper-avatar-stage">
+      <div class="avatar-orb" id="helperAvatar">🧭</div>
+      <div class="speech-bubble" id="helperSpeech"></div>
+    </div>
+
+    <div class="row-wrap" style="margin-bottom:10px;">
+      <button class="btn btn-primary btn-sm" onclick="runGeminiHelperAnalysis()">✨ Geminiで精密分析</button>
+      <button class="btn btn-ghost btn-sm" onclick="renderLocalHelper('auto')">基本の4ステップ</button>
+      <button class="btn btn-ghost btn-sm" onclick="renderLocalHelper('strategy')">良い戦略チェック</button>
+      <button class="btn btn-ghost btn-sm" onclick="renderLocalHelper('fact')">FACTFULNESS点検</button>
+    </div>
+
+    <div id="helperContent"></div>
+
+    <div class="helper-step">
+      <h4>💬 任意メモ（書かなくてもOK）</h4>
+      <div class="row">
+        <input id="helperUserNote" class="input-field" placeholder="気になる疑問があれば一言だけ入力..." />
+        <button class="btn btn-sm btn-primary" onclick="runGeminiHelperAnalysis()">聞く</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL SHEET (Vocab / Settings / Causal / Timeline / KPI Detail) ================= -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-sheet" id="modalSheet">
+    <div class="modal-handle"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   1. STATE & DATA (Single-File Architecture, No External Dependencies)
+   ========================================================================= */
+const GENRES = [
+  '経済・金融', '環境・地球', '科学・技術', '歴史',
+  '政治・国際関係', '心理学', '文化・芸術', '地理',
+  '医学・人体', '宇宙', '社会・生活', '自然・生物'
+];
+
+const ARTICLES = [
+  {
+    id: 'inflation_rates',
+    genre: '経済・金融',
+    systemTag: '金利・株式市場',
+    factFocus: '直線本能・過大視本能',
+    title: 'Why Central Banks Raise Interest Rates When Prices Climb',
+    levels: {
+      1: 'When prices go up fast, people lose buying power. Central banks often raise <span class="vocab-word" data-w="interest rate">interest rates</span> to cool down spending. Borrowing becomes more expensive, so companies slow down <span class="vocab-word" data-w="expansion">expansion</span>. Over time, this helps slow <span class="vocab-word" data-w="inflation">inflation</span>, though results take time.',
+      2: 'Persistent <span class="vocab-word" data-w="inflation">inflation</span> erodes purchasing power and distorts business planning. To restore balance, central banks raise <span class="vocab-word" data-w="interest rate">interest rates</span>, increasing the cost of credit. Higher borrowing costs dampen demand and cool overheated markets, yet the effect arrives with a notable <span class="vocab-word" data-w="time lag">time lag</span>, creating short-term trade-offs for stocks and jobs.',
+      3: 'When demand outstrips supply, persistent <span class="vocab-word" data-w="inflation">inflation</span> destabilizes expectations and wages. Central banks tighten monetary policy by lifting benchmark <span class="vocab-word" data-w="interest rate">interest rates</span>, altering discount rates across equity valuations. Because monetary transmission operates through a <span class="vocab-word" data-w="time lag">time lag</span>, policymakers risk either overtightening into recession or allowing expectations to become entrenched.'
+    },
+    vocab: {
+      'interest rate': { ja: '金利', ex: 'お金を借りるコスト。上がると投資や消費は抑えられやすい。' },
+      'inflation': { ja: 'インフレ（物価上昇）', ex: '物価が継続的に上がり、同じ金額で買える量が減ること。' },
+      'expansion': { ja: '事業拡大・景気拡張', ex: '企業が工場や雇用を増やし経済規模を広げること。' },
+      'time lag': { ja: 'タイムラグ（時間差）', ex: '政策を打ってから効果が出るまでに生じる遅れ。' }
+    },
+    trans: '物価が継続的に上がると購買力が損なわれるため、中央銀行は金利を引き上げて資金コストを高めます。これにより過熱した需要は冷えますが、効果にはタイムラグがあり、株価や雇用には短期的なトレードオフが生じます。',
+    bg: '『FACTFULNESS』の視点では「今のインフレ率がずっと一直線に上がる」と思い込む直線本能に注意。また『良い戦略』では、金利という「大きなレバレッジを持つ変数」がどの経路で波及するかを見極める診断が重要です。',
+    source: '教育用モデル解説（一般的な金融政策メカニズムに基づく要約）。※現実では為替・期待インフレ・財政政策も複雑に絡みます。',
+    quiz: {
+      q: '金利を引き上げた直後に起こりやすい現実的な特徴として、英文と最も合致するのはどれ？',
+      choices: [
+        '効果は即座に100%現れ、株価にも雇用にも一切の副作用はない。',
+        '借り入れコストが上がり需要は冷えやすいが、効果はタイムラグを伴いトレードオフが生じる。',
+        '金利が上がると物価は常に自動的に下落し、企業は事業拡大を加速する。'
+      ],
+      ans: 1,
+      exp: '金融政策はタイムラグ（遅延）を伴って波及するため、短期の痛みや不確実性を見込んだ判断が求められます。'
+    },
+    trigger: {
+      title: 'インフレ期待が上昇：金融政策の分岐点',
+      desc: '物価上昇率が基準を超え、市場が中央銀行の次の一手を警戒しています。あなたは「知識＝レンズ」として金利の波及とラグを考慮できます。',
+      lens: '関連教養：経済・金融（金利→資金コスト→投資・株価への波及）。直線本能を避け、数ターン先のラグを見よう。',
+      choices: [
+        { label: '金利を段階的に引き上げ、財政は抑制気味にする（整合的）', delta: { rate: 0.8, inflation: -0.9, gdp: -0.3, stockTech: -4, trust: 6 }, msg: '診断：過熱がボトルネック。方針：需要抑制。整合的な行動によりインフレ圧力が和らぎました（短期の株価には逆風）。' },
+        { label: '金利を上げつつ、大規模なバラマキ補助金も同時に出す（矛盾）', delta: { rate: 0.8, inflation: 0.4, debt: 4, trust: -5 }, msg: '【悪い戦略チェック：施策間の矛盾】金利でブレーキを踏みつつ財政でアクセルを踏んだため、効果が打ち消し合いました。' },
+        { label: '何もしない（重大な問題の回避）', delta: { inflation: 1.0, trust: -7, stockTech: -2 }, msg: '【悪い戦略チェック：重大問題の回避】根本のインフレ圧力を放置し、市場の信認が低下しました。' }
+      ]
+    }
+  },
+  {
+    id: 'renewable_grid',
+    genre: '環境・地球',
+    systemTag: '発電所・CO2・環境政策',
+    factFocus: 'ネガティブ本能・直線本能',
+    title: 'Solar and Wind Are Scaling Faster Than Most People Think',
+    levels: {
+      1: 'Many people believe clean energy grows very slowly. However, <span class="vocab-word" data-w="renewable">renewable</span> power like solar has become much cheaper in recent years. Adding clean plants cuts <span class="vocab-word" data-w="emissions">emissions</span> over time, yet stable power still needs <span class="vocab-word" data-w="storage">storage</span> or backup.',
+      2: 'People often fall into a negative mindset about climate progress, overlooking how rapidly <span class="vocab-word" data-w="renewable">renewable</span> costs have fallen. Still, transitioning away from fossil fuels is not a straight line: cutting <span class="vocab-word" data-w="emissions">emissions</span> requires grid upgrades and energy <span class="vocab-word" data-w="storage">storage</span> to handle weather swings.',
+      3: 'Public perception frequently underestimates the exponential decline in <span class="vocab-word" data-w="renewable">renewable</span> generation costs. Yet decarbonizing an entire economy confronts structural bottlenecks—intermittency, grid <span class="vocab-word" data-w="storage">storage</span>, and industrial heat—showing that lowering cumulative <span class="vocab-word" data-w="emissions">emissions</span> demands coherent system-level investment.'
+    },
+    vocab: {
+      'renewable': { ja: '再生可能エネルギー', ex: '太陽光・風力など繰り返し使えるエネルギー源。' },
+      'emissions': { ja: '排出量（主にCO2）', ex: '大気中に放出される温室効果ガスなどの量。' },
+      'storage': { ja: '蓄電・貯蔵システム', ex: '発電量が変動する再エネを安定化させるための仕組み。' }
+    },
+    trans: 'クリーンエネルギーの普及は遅いと思われがちですが、太陽光などのコストは急速に低下しています。ただし移行は一直線ではなく、変動を吸収する蓄電や送電網の整備など、システム全体の整合的な投資が必要です。',
+    bg: '『FACTFULNESS』のネガティブ本能に気をつけると「実は改善している事実」が見えます。同時に、発電所だけ増やして蓄電を忘れるような「不整合な施策」を避けるのが『良い戦略』の要です。',
+    source: '教育用モデル解説（一般的な電力系統・脱炭素移行の知見に基づく要約）。',
+    quiz: {
+      q: '再エネ導入を進めるうえで、英文が指摘している現実的なボトルネックは？',
+      choices: [
+        '太陽光発電のコストが毎年10倍に上がり続けていること。',
+        '天候変動に対応するための送電網の強化や蓄電システムなど、システム全体の整備。',
+        '再生可能エネルギーは一度設置すればCO2を際限なく増やすこと。'
+      ],
+      ans: 1,
+      exp: '発電単価が下がっても、安定供給のためには蓄電や系統設備といった周辺ボトルネックの解消が不可欠です。'
+    },
+    trigger: {
+      title: '電力網の逼迫：再エネ比率の急上昇',
+      desc: '再エネ設備は増えましたが、夕方の需要ピーク時に供給が不安定になるリスクが出ています。',
+      lens: '関連教養：環境・地球（発電所→CO2排出・エネルギー自給率・信頼）。単発の目標ではなく蓄電との整合性を見よう。',
+      choices: [
+        { label: '蓄電網と系統安定化に集中投資する（急所への集中）', delta: { co2: -6, renew: 6, energySec: 8, cash: -140, trust: 7 }, msg: '診断：ボトルネックは蓄電と系統。レバレッジの高い急所に集中したことで、CO2削減と安定供給を両立しました。' },
+        { label: '「CO2半減！」というスローガン目標だけ掲げる（目標と戦略の混同）', delta: { trust: -6, co2: 2 }, msg: '【悪い戦略チェック：目標と戦略の混同】具体的な因果レバーを引かなかったため、状況は改善しませんでした。' }
+      ]
+    }
+  },
+  {
+    id: 'supply_chain_trade',
+    genre: '政治・国際関係',
+    systemTag: '貿易・関税・他国動向',
+    factFocus: '犯人捜し本能・分断本能',
+    title: 'Tariffs Rarely Act as a Simple One-Way Street',
+    levels: {
+      1: 'Countries use <span class="vocab-word" data-w="tariff">tariffs</span> to protect local factories from cheap imports. However, higher taxes on goods can raise prices for domestic <span class="vocab-word" data-w="consumers">consumers</span>. Other nations may also respond with their own trade barriers.',
+      2: 'Policymakers sometimes introduce <span class="vocab-word" data-w="tariff">tariffs</span> to shield domestic industry or reduce reliance on a single partner. Yet trade sits inside a connected network: raising import taxes often pushes costs onto local <span class="vocab-word" data-w="consumers">consumers</span> and triggers <span class="vocab-word" data-w="retaliation">retaliation</span> abroad.',
+      3: 'Blaming trade imbalances on a single country oversimplifies a deeply interdependent global <span class="vocab-word" data-w="supply chain">supply chain</span>. While <span class="vocab-word" data-w="tariff">tariffs</span> can briefly buffer targeted sectors, they frequently function as a tax on downstream firms and <span class="vocab-word" data-w="consumers">consumers</span>, inviting <span class="vocab-word" data-w="retaliation">retaliation</span>.'
+    },
+    vocab: {
+      'tariff': { ja: '関税', ex: '輸入品に課される税金。国内産業保護や交渉手段として使われる。' },
+      'consumers': { ja: '消費者', ex: '商品やサービスを購入して利用する人々。' },
+      'retaliation': { ja: '報復措置', ex: '他国の政策に対して同様の制限や関税を返し合うこと。' },
+      'supply chain': { ja: '供給網（サプライチェーン）', ex: '原材料調達から製造・配送までの一連のつながり。' }
+    },
+    trans: '関税は国内産業を守るために使われますが、実際には国内の企業や消費者のコストを押し上げ、相手国からの報復関税を招きやすいという複雑な波及を伴います。',
+    bg: '貿易摩擦を「特定の国のせい」と単純化するのが『FACTFULNESS』の犯人捜し本能。実際には相互依存のネットワーク（供給網）の中で、2次・3次の波及が起きます。',
+    source: '教育用モデル解説（一般的な国際貿易・関税波及の原理）。',
+    quiz: {
+      q: '関税を引き上げたときに起こりやすい2次波及として適切なのは？',
+      choices: [
+        '国内消費者の価格が必ず下がり、他国は何も反応しない。',
+        '輸入コストの上昇が国内の企業や消費者に波及し、相手国の報復措置を招く可能性がある。',
+        'サプライチェーンは完全に消滅し、CO2がゼロになる。'
+      ],
+      ans: 1,
+      exp: '関税は一方向の施策ではなく、価格転嫁や相手国の反応という双方向の因果連鎖を生みます。'
+    },
+    trigger: {
+      title: '通商摩擦：主要パートナーが関税引き上げを示唆',
+      desc: '海外からの部品調達コストが上がる懸念が出ています。',
+      lens: '関連教養：政治・国際関係（貿易・関税・供給網）。犯人捜しではなく自国の依存構造（急所）を診断しよう。',
+      choices: [
+        { label: '調達先の多角化と対話交渉を組み合わせる（整合的）', delta: { trade: 5, inflation: -0.2, cash: -80, trust: 5 }, msg: '診断：単一国依存がリスク。多角化と交渉の整合的な一手により、供給網の耐性が上がりました。' },
+        { label: '感情的に全面報復関税を課す（分断・過大反応）', delta: { trade: -10, inflation: 0.7, stockMfg: -5, trust: -4 }, msg: '【FACTFULNESS点検：犯人捜し・分断本能】全面報復により、自国の物価上昇と輸出企業の打撃が大きくなりました。' }
+      ]
+    }
+  },
+  {
+    id: 'cognitive_bias',
+    genre: '心理学',
+    systemTag: '市場心理・リスク判断',
+    factFocus: '恐怖本能・過大視本能',
+    title: 'Why Dramatic Headlines Distort How We Judge Risk',
+    levels: {
+      1: 'Our brains notice scary news very fast. This <span class="vocab-word" data-w="bias">bias</span> helped humans survive long ago, but today it can confuse our decisions. Calmly checking real <span class="vocab-word" data-w="data">data</span> helps us choose better actions.',
+      2: 'Dramatic headlines trigger our innate fear instinct, causing us to overestimate rare shocks while ignoring steady, <span class="vocab-word" data-w="cumulative">cumulative</span> risks. Overcoming this <span class="vocab-word" data-w="bias">bias</span> requires comparing numbers against baselines and long-term <span class="vocab-word" data-w="data">data</span>.',
+      3: 'Human judgment relies on heuristics that amplify vivid threats—a cognitive <span class="vocab-word" data-w="bias">bias</span> reinforced by modern media cycles. In investing and policy alike, mistaking noise for structural change diverts resources from slow, <span class="vocab-word" data-w="cumulative">cumulative</span> risks revealed only by baseline <span class="vocab-word" data-w="data">data</span>.'
+    },
+    vocab: {
+      'bias': { ja: '認知バイアス（思い込み）', ex: '過去の経験や感情によって判断が偏る傾向。' },
+      'cumulative': { ja: '累積的な', ex: '少しずつ積み重なって大きくなっていく性質。' },
+      'data': { ja: 'データ（客観的資料）', ex: '事実や傾向を比べるための数値・記録。' }
+    },
+    trans: '人間の脳は派手で怖いニュースに強く反応する性質（バイアス）を持っています。その結果、珍しいショックを過大評価する一方、ゆっくり積み上がる重要なリスクを見落としやすくなります。',
+    bg: '市場が急落したときや悪い見出しを見たときこそ、「比率・推移・ベースライン」に立ち返る習慣がビジネスと投資の質を守ります。',
+    source: '教育用モデル解説（認知心理学・意思決定論の一般知見）。',
+    quiz: {
+      q: '派手なニュースに振り回されないための最も有効な態度はどれ？',
+      choices: [
+        '一番怖い見出しだけを信じて即座に全資産を動かす。',
+        'ベースラインや長期推移などの客観的データと比較してリスクの大きさを確認する。',
+        'すべての悪いニュースは存在しないと無視する。'
+      ],
+      ans: 1,
+      exp: '恐怖本能や過大視本能を抑えるには、単発の衝撃ではなく「比較・推移・割合」で現実を見直すことが有効です。'
+    },
+    trigger: {
+      title: '市場ノイズ：一時的な悲観ヘッドラインが拡散',
+      desc: '実体指標は底堅いものの、短期の悪材料がSNSで拡散され市場心理が揺れています。',
+      lens: '関連教養：心理学（恐怖本能・過大視本能）。重要指標タブで推移・比較を確認してから判断しよう。',
+      choices: [
+        { label: '長期指標と比率を点検し、過度な売買を控える', delta: { trust: 5, stockTech: 2, stockGreen: 2 }, msg: '【FACTFULNESS達成】単発ノイズに踊らされず推移を重視した結果、市場の揺り戻しを落ち着いて乗り切れました。' },
+        { label: 'パニック売り・緊急の場当たり介入を実施する', delta: { cash: -90, trust: -5, stockTech: -3 }, msg: '【恐怖本能に注意】一時的な見出しに過剰反応し、本来不要なコストを支払いました。' }
+      ]
+    }
+  }
+];
+
+/* 因果関係マトリクス (重み 0〜100, 方向, ラグ) */
+const CAUSAL_MATRIX = [
+  { from: '工場・生産活動', to: 'CO2排出量 (フロー→累積)', weight: 88, dir: '+', lag: '即効＋累積' },
+  { from: '工場・生産活動', to: '実質GDP成長率', weight: 82, dir: '+', lag: '即効' },
+  { from: '政策金利', to: 'インフレ率', weight: 78, dir: '－', lag: '遅延(2T)' },
+  { from: '政策金利', to: '株式市場(期待割引)', weight: 74, dir: '－', lag: '即効' },
+  { from: '再エネ比率', to: 'CO2排出量', weight: 80, dir: '－', lag: '遅延(1T)' },
+  { from: 'CO2累積濃度', to: '気候・規制リスク', weight: 75, dir: '+', lag: '非線形閾値' },
+  { from: '関税・貿易摩擦', to: 'インフレ率', weight: 52, dir: '+', lag: '遅延(1T)' },
+  { from: '関税・貿易摩擦', to: '貿易収支・他国反応', weight: 65, dir: '－', lag: '即効' },
+  { from: '市場信認/信頼', to: '株価ボラティリティ', weight: 58, dir: '－', lag: '即効' },
+  { from: '教育・知識KP', to: '労働生産性', weight: 46, dir: '+', lag: '遅延(2T)' },
+  { from: '教育・知識KP', to: '株価の必勝保証', weight: 0, dir: '×', lag: '非連動(除外)' }
+];
+
+const REGIONS = {
+  na: { name: '北米イノベ圏', desc: '金利とテック資本の中心。利上げ・AI投資が世界の市場期待を強く揺らします。' },
+  eu: { name: '欧州グリーン圏', desc: '環境規制・再エネ移行の先進圏。脱炭素と産業競争力のトレードオフが顕著です。' },
+  asia: { name: 'アジア製造圏', desc: '工場・輸出・サプライチェーンの要。エネルギー需要とCO2排出のレバレッジが大きい圏域です。' },
+  global_s: { name: '資源・新興成長圏', desc: '人口増加・資源供給の要。気候ショックや通商摩擦の2次波及を受けやすい地域です。' }
+};
+
+const POLICIES = [
+  {
+    id: 'build_factory',
+    name: '🏭 工業・生産ライン拡張',
+    preview: 'GDP↑ / 雇用↑ / CO2↑(88) / 予算↓',
+    tag: '経済・環境',
+    cost: 180,
+    effect: { gdp: 0.7, co2: 9, debt: 2, cash: -180, stockMfg: 6, trust: 1 },
+    lagNote: { turns: 2, label: '工場稼働の遅効性：CO2累積コスト・規制圧力 +3', apply: { co2: 3, inflation: 0.2 } },
+    reason: '生産力とGDPは即座に伸びますが、重み88の基幹因果によりCO2排出が増え、2ターン後に環境負荷・物価圧力が返ります。'
+  },
+  {
+    id: 'build_renew',
+    name: '🌞 再エネ＋蓄電システム投資',
+    preview: 'CO2↓(80) / 再エネ↑ / 自給率↑ / 予算↓',
+    tag: '環境・技術',
+    cost: 210,
+    effect: { renew: 7, co2: -7, energySec: 8, cash: -210, stockGreen: 7, trust: 4 },
+    lagNote: { turns: 1, label: '系統安定化が完了：生産性 +0.2 / CO2さらに -2', apply: { prod: 0.2, co2: -2 } },
+    reason: '初期費用はかかりますが、蓄電とセットの整合的投資なので、タイムラグを経てCO2削減とエネルギー安定性の両方が効きます。'
+  },
+  {
+    id: 'rate_hike',
+    name: '🏦 政策金利の引き上げ (+0.5%)',
+    preview: 'インフレ↓(遅延78) / 株価↓(即効74)',
+    tag: '経済・金融',
+    cost: 0,
+    effect: { rate: 0.5, stockTech: -4, trust: 3 },
+    lagNote: { turns: 2, label: '金融政策のラグ到達：インフレ -0.7%', apply: { inflation: -0.7, gdp: -0.2 } },
+    reason: '資金コスト上昇により株価には即座に逆風が吹く一方、インフレ鎮静化は2ターン後に遅れて到達する典型的なラグ政策です。'
+  },
+  {
+    id: 'trade_deal',
+    name: '🤝 多角的な貿易・調達協定',
+    preview: '貿易↑ / 供給網安定 / インフレ↓',
+    tag: '政治・国際関係',
+    cost: 90,
+    effect: { trade: 6, inflation: -0.3, cash: -90, trust: 5, stockMfg: 3 },
+    lagNote: null,
+    reason: '特定国への依存度を下げることで、外部ショックへの耐性（レジリエンス）と価格安定を高めます。'
+  }
+];
+
+const DEFAULT_STATE = {
+  turn: 1,
+  streak: 1,
+  kp: 40,
+  cash: 1200,
+  level: 2,
+  articleIdx: 0,
+  learnedGenres: ['経済・金融'],
+  quizAnswered: {},
+  todayTasks: { read: false, quiz: false, explain: false },
+  selRegion: 'eu',
+  // Core Macro & Env Variables (Stock/Flow)
+  metrics: {
+    gdp: 2.1,
+    inflation: 2.8,
+    rate: 3.0,
+    debt: 92,
+    trade: 1.4,
+    co2: 418,
+    renew: 31,
+    energySec: 54,
+    prod: 100.5,
+    trust: 62
+  },
+  history: {
+    gdp: [1.6, 1.8, 2.0, 2.1],
+    inflation: [3.4, 3.2, 2.9, 2.8],
+    rate: [2.0, 2.5, 2.75, 3.0],
+    debt: [88, 90, 91, 92],
+    trade: [0.8, 1.1, 1.3, 1.4],
+    co2: [414, 415, 417, 418],
+    renew: [24, 27, 29, 31],
+    energySec: [48, 50, 52, 54],
+    prod: [99.2, 99.8, 100.1, 100.5],
+    trust: [58, 60, 61, 62]
+  },
+  stocks: [
+    { id: 'stockTech', name: 'グローバルTech指数', sector: '金利感応', price: 140, shares: 1, prev: 138 },
+    { id: 'stockGreen', name: 'クリーンエネETF', sector: '環境・政策', price: 95, shares: 1, prev: 92 },
+    { id: 'stockMfg', name: '世界製造・貿易ETF', sector: '工場・関税', price: 112, shares: 0, prev: 110 }
+  ],
+  pendingLags: [],
+  timeline: [
+    { turn: 1, type: '学習', text: 'Daily Wisdom v5 開始：第一階層（英語×教養）から始めよう！' }
+  ],
+  lastAction: null,
+  lastBiasNote: '',
+  apiKey: '',
+  model: 'gemini-2.5-flash'
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('dw_v5_state');
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return { ...structuredClone(DEFAULT_STATE), ...parsed, metrics: { ...DEFAULT_STATE.metrics, ...(parsed.metrics || {}) } };
+  } catch {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+function saveState() {
+  localStorage.setItem('dw_v5_state', JSON.stringify(state));
+}
+
+/* =========================================================================
+   2. UI NAVIGATION & HUD
+   ========================================================================= */
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.dock-btn[data-tab]').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === name);
+  });
+  if (name === 'kpi') renderKpiGrid('all');
+  if (name === 'apply') renderApplyTab();
+  if (name === 'world') renderWorldTab();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function getWorldCondition() {
+  const c = state.metrics.co2;
+  const inf = state.metrics.inflation;
+  const tr = state.metrics.trust;
+  if (c >= 435 || inf >= 4.2 || tr <= 45) return 'stressed';
+  if (c <= 412 && inf <= 2.5 && tr >= 68) return 'thriving';
+  return 'balanced';
+}
+
+function updateHUD() {
+  document.getElementById('hudStreak').textContent = state.streak + '日';
+  document.getElementById('hudKP').textContent = state.kp;
+  document.getElementById('hudCash').textContent = '$' + Math.round(state.cash).toLocaleString();
+  document.getElementById('hudCo2').textContent = Math.round(state.metrics.co2);
+  document.getElementById('hudTurn').textContent = state.turn;
+
+  const co2Pill = document.getElementById('hudCo2Pill');
+  co2Pill.className = 'hud-pill ' + (state.metrics.co2 >= 435 ? 'danger' : state.metrics.co2 >= 425 ? 'warn' : '');
+
+  const doneCount = [state.todayTasks.read, state.todayTasks.quiz, state.todayTasks.explain].filter(Boolean).length;
+  const pct = Math.min(100, 10 + doneCount * 30);
+  document.getElementById('todayProgressFill').style.width = pct + '%';
+  document.getElementById('todayStatusBadge').textContent = doneCount === 3 ? '今日完了 🎉' : `進捗 ${doneCount}/3`;
+  document.getElementById('genreCoverageText').textContent = `ジャンル ${state.learnedGenres.length}/${GENRES.length}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* =========================================================================
+   3. TAB 1: DAILY LEARNING
+   ========================================================================= */
+function setLevel(lv) {
+  state.level = lv;
+  document.querySelectorAll('#levelSeg button').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.lv) === lv);
+  });
+  saveState();
+  renderArticle();
+}
+
+function nextArticle() {
+  state.articleIdx = (state.articleIdx + 1) % ARTICLES.length;
+  state.todayTasks.read = true;
+  const art = ARTICLES[state.articleIdx];
+  if (!state.learnedGenres.includes(art.genre)) {
+    state.learnedGenres.push(art.genre);
+    state.kp += 15;
+    state.timeline.unshift({ turn: state.turn, type: '教養', text: `新ジャンル「${art.genre}」を開拓 (+15 KP)` });
+  }
+  saveState();
+  renderArticle();
+  renderGenres();
+  updateHUD();
+}
+
+function renderArticle() {
+  const art = ARTICLES[state.articleIdx];
+  document.getElementById('artGenreBadge').textContent = art.genre;
+  document.getElementById('artSysTagBadge').textContent = '連動：' + art.systemTag;
+  document.getElementById('artFactBadge').textContent = '視点：' + art.factFocus;
+  document.getElementById('artTitle').textContent = art.title;
+  document.getElementById('artBody').innerHTML = art.levels[state.level] || art.levels[2];
+  document.getElementById('artTrans').textContent = art.trans;
+  document.getElementById('artBg').textContent = art.bg;
+  document.getElementById('artSource').textContent = art.source;
+  document.getElementById('artExplanationBox').style.display = 'none';
+
+  document.querySelectorAll('#artBody .vocab-word').forEach(el => {
+    el.addEventListener('click', () => showVocabModal(el.dataset.w));
+  });
+
+  // Render Quiz
+  document.getElementById('quizQuestion').textContent = art.quiz.q;
+  const wrap = document.getElementById('quizChoices');
+  wrap.innerHTML = '';
+  const answered = state.quizAnswered[art.id];
+  document.getElementById('quizStateBadge').textContent = answered !== undefined ? '回答済み' : '未回答';
+  document.getElementById('quizStateBadge').className = 'badge ' + (answered !== undefined ? 'green' : 'dim');
+
+  art.quiz.choices.forEach((c, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    if (answered !== undefined) {
+      if (idx === art.quiz.ans) btn.classList.add('correct');
+      else if (idx === answered) btn.classList.add('wrong');
+    }
+    btn.textContent = `${['A', 'B', 'C'][idx]}. ${c}`;
+    btn.onclick = () => answerQuiz(art, idx);
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('quizFeedback');
+  if (answered !== undefined) {
+    fb.style.display = 'block';
+    fb.innerHTML = `<div class="note-box ${answered === art.quiz.ans ? 'green' : 'amber'}">${answered === art.quiz.ans ? '正解！' : '惜しい！'} ${art.quiz.exp}</div>`;
+  } else {
+    fb.style.display = 'none';
+  }
+}
+
+function toggleTranslation() {
+  const box = document.getElementById('artExplanationBox');
+  const open = box.style.display === 'none';
+  box.style.display = open ? 'block' : 'none';
+  if (open && !state.todayTasks.read) {
+    state.todayTasks.read = true;
+    state.kp += 10;
+    state.cash += 60;
+    saveState();
+    updateHUD();
+    showToast('読了報酬：+10 KP / +$60');
+  }
+}
+
+function answerQuiz(art, idx) {
+  if (state.quizAnswered[art.id] !== undefined) return;
+  state.quizAnswered[art.id] = idx;
+  state.todayTasks.quiz = true;
+  if (!state.learnedGenres.includes(art.genre)) state.learnedGenres.push(art.genre);
+  if (idx === art.quiz.ans) {
+    state.kp += 25;
+    state.cash += 120;
+    state.timeline.unshift({ turn: state.turn, type: '学習', text: `クイズ正解「${art.genre}」(+25 KP / +$120)` });
+    showToast('正解！ +25 KP / +$120');
+  } else {
+    state.kp += 10;
+    showToast('復習ポイント +10 KP');
+  }
+  saveState();
+  renderArticle();
+  renderGenres();
+  updateHUD();
+}
+
+function renderGenres() {
+  const grid = document.getElementById('genreGrid');
+  grid.innerHTML = '';
+  GENRES.forEach(g => {
+    const el = document.createElement('button');
+    el.className = 'genre-pill ' + (state.learnedGenres.includes(g) ? 'done' : '');
+    el.textContent = (state.learnedGenres.includes(g) ? '✓ ' : '') + g;
+    el.onclick = () => {
+      const idx = ARTICLES.findIndex(a => a.genre === g);
+      if (idx >= 0) { state.articleIdx = idx; renderArticle(); }
+      else showToast(`「${g}」のAIコラムは「✨ AIで新コラム生成」から作成できます`);
+    };
+    grid.appendChild(el);
+  });
+}
+
+/* =========================================================================
+   4. TAB 2: KNOWLEDGE APPLICATION & EXPLANATION BUILDER (No Typing!)
+   ========================================================================= */
+const EXP_OPTIONS = {
+  goal: [
+    { v: 'co2_balance', label: 'CO2累積を抑えつつ電力安定供給を守る' },
+    { v: 'inflation_cool', label: 'インフレ過熱を鎮め、購買力と市場信認を守る' },
+    { v: 'just_win', label: 'とりあえず株価を上げてお金だけ増やしたい' }
+  ],
+  tool: [
+    { v: 'renew_storage', label: '再エネ発電所＋蓄電・送電網（因果重み80）' },
+    { v: 'rate_policy', label: '政策金利と金融政策（遅延ラグ2T・重み78）' },
+    { v: 'slogan', label: 'スローガン・努力目標だけの宣言（因果重み0）' }
+  ],
+  action: [
+    { v: 'coherent_grid', label: '蓄電網へ集中投資し、ピーク時の変動を吸収する' },
+    { v: 'gradual_rate', label: '金利を段階的に上げ、矛盾するバラマキは控える' },
+    { v: 'contradict', label: '工場を急拡大しながら厳格な排出ゼロも同時宣言する' }
+  ],
+  logic: [
+    { v: 'bridge_ok', label: '急所（ボトルネック）に集中すればラグ後に安定化へ届くため' },
+    { v: 'bridge_jump', label: 'なんとなく良さそうだから（根拠の接続なし）' }
+  ]
+};
+
+function renderApplyTab() {
+  const art = ARTICLES[state.articleIdx];
+  const trig = art.trigger;
+  document.getElementById('trigTurnTag').textContent = `連動：${art.genre}`;
+  document.getElementById('trigTitle').textContent = trig.title;
+  document.getElementById('trigDesc').textContent = trig.desc;
+  document.getElementById('trigLensBox').textContent = '🔍 ' + trig.lens;
+
+  const tc = document.getElementById('trigChoices');
+  tc.innerHTML = '';
+  document.getElementById('trigResult').style.display = 'none';
+  trig.choices.forEach((ch) => {
+    const b = document.createElement('button');
+    b.className = 'choice-btn';
+    b.textContent = ch.label;
+    b.onclick = () => {
+      applyDelta(ch.delta);
+      state.lastAction = ch.label;
+      state.lastBiasNote = ch.msg;
+      state.kp += 15;
+      state.timeline.unshift({ turn: state.turn, type: '応用', text: `連動イベント選択：${ch.label}` });
+      saveState();
+      updateHUD();
+      const res = document.getElementById('trigResult');
+      res.style.display = 'block';
+      res.innerHTML = `<div class="note-box ${ch.msg.includes('悪い') || ch.msg.includes('恐怖') ? 'amber' : 'green'}">${ch.msg}</div>`;
+    };
+    tc.appendChild(b);
+  });
+
+  // Populate Explanation Selects
+  fillSelect('expGoal', EXP_OPTIONS.goal);
+  fillSelect('expTool', EXP_OPTIONS.tool);
+  fillSelect('expAction', EXP_OPTIONS.action);
+  fillSelect('expLogic', EXP_OPTIONS.logic);
+
+  // Review section
+  const answeredKeys = Object.keys(state.quizAnswered);
+  document.getElementById('reviewCountBadge').textContent = `学習済 ${answeredKeys.length}件`;
+  const rb = document.getElementById('reviewBody');
+  if (answeredKeys.length === 0) {
+    rb.innerHTML = '<div class="muted">まだクイズを回答した記事がありません。「今日の学習」で1問解くとここに復習カードが貯まります。</div>';
+  } else {
+    rb.innerHTML = answeredKeys.slice(0, 3).map(id => {
+      const a = ARTICLES.find(x => x.id === id);
+      if (!a) return '';
+      return `<div class="causal-row"><span><strong>${a.genre}</strong>：${a.title.slice(0, 32)}...</span><span class="badge green">定着中</span></div>`;
+    }).join('');
+  }
+}
+
+function fillSelect(id, opts) {
+  const el = document.getElementById(id);
+  if (el.options.length > 0) return;
+  opts.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o.v;
+    opt.textContent = o.label;
+    el.appendChild(opt);
+  });
+}
+
+function evaluateExplanation() {
+  const g = document.getElementById('expGoal').value;
+  const t = document.getElementById('expTool').value;
+  const a = document.getElementById('expAction').value;
+  const l = document.getElementById('expLogic').value;
+
+  const issues = [];
+  if (g === 'just_win') issues.push('目的が手段化・短絡化しており、初めて聞く相手には持続性や価値が伝わりにくいです。');
+  if (t === 'slogan') issues.push('【悪い戦略：目標と戦略の混同】道具・手段に因果の重みがありません。');
+  if (a === 'contradict') issues.push('【悪い戦略：施策間の矛盾】アクセルとブレーキを同時に踏んでいます。');
+  if (l === 'bridge_jump') issues.push('【論理の飛躍】行動と目的の間をつなぐ「なぜそれで効くか」の橋渡しが抜けています。');
+
+  state.todayTasks.explain = true;
+  state.kp += issues.length === 0 ? 25 : 10;
+  saveState();
+  updateHUD();
+
+  const box = document.getElementById('expFeedback');
+  box.style.display = 'block';
+  if (issues.length === 0) {
+    box.innerHTML = `<div class="note-box green"><strong>聞き手チェック：とてもクリアです！ (+25 KP)</strong><br/>目的→道具→行動→根拠の4ステップが一貫しており、初めて聞く人にも納得感があります。</div>`;
+  } else {
+    box.innerHTML = `<div class="note-box amber"><strong>聞き手チェック：${issues.length}点の飛躍・ズレがあります (+10 KP)</strong><ul>${issues.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+  }
+}
+
+/* =========================================================================
+   5. TAB 3: WORLD SIMULATION
+   ========================================================================= */
+function selectRegion(code) {
+  state.selRegion = code;
+  saveState();
+  renderWorldTab();
+}
+
+function renderWorldTab() {
+  const r = REGIONS[state.selRegion] || REGIONS.eu;
+  document.getElementById('selRegionName').textContent = r.name;
+  document.getElementById('selRegionDesc').textContent = r.desc;
+
+  const cond = getWorldCondition();
+  const cb = document.getElementById('worldCondBadge');
+  cb.textContent = cond === 'thriving' ? '豊か・安定' : cond === 'stressed' ? '逼迫・注意' : '標準';
+  cb.className = 'badge ' + (cond === 'thriving' ? 'green' : cond === 'stressed' ? 'rose' : '');
+
+  const lagBox = document.getElementById('pendingLagBox');
+  if (state.pendingLags.length > 0) {
+    lagBox.style.display = 'block';
+    lagBox.innerHTML = `<strong>⏳ 遅延効果（タイムラグ待ち）</strong><br/>` +
+      state.pendingLags.map(l => `・あと${l.turns}T：${l.label}`).join('<br/>');
+  } else {
+    lagBox.style.display = 'none';
+  }
+
+  // Policies
+  const pl = document.getElementById('policyList');
+  pl.innerHTML = '';
+  POLICIES.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'causal-row';
+    row.style.flexDirection = 'column';
+    row.style.alignItems = 'stretch';
+    row.innerHTML = `
+      <div class="row" style="justify-content:space-between;">
+        <strong style="font-size:13px;">${p.name}</strong>
+        <button class="btn btn-primary btn-sm" onclick="executePolicy('${p.id}')">実行${p.cost ? ' $' + p.cost : ''}</button>
+      </div>
+      <div class="muted small" style="margin-top:3px;">${p.preview}｜連動：${p.tag}</div>
+    `;
+    pl.appendChild(row);
+  });
+
+  // Stocks
+  const sl = document.getElementById('stockList');
+  let total = 0;
+  sl.innerHTML = '';
+  state.stocks.forEach(s => {
+    const diff = s.price - s.prev;
+    total += s.price * s.shares;
+    const row = document.createElement('div');
+    row.className = 'causal-row';
+    row.innerHTML = `
+      <div>
+        <strong>${s.name}</strong> <span class="badge dim">${s.sector}</span><br/>
+        <span class="muted small">$${s.price.toFixed(0)} (${diff >= 0 ? '+' : ''}${diff.toFixed(1)})｜保有 ${s.shares}口</span>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost btn-sm" onclick="tradeStock('${s.id}', -1)">売</button>
+        <button class="btn btn-green btn-sm" onclick="tradeStock('${s.id}', 1)">買</button>
+      </div>
+    `;
+    sl.appendChild(row);
+  });
+  document.getElementById('stockTotalBadge').textContent = `評価額 $${Math.round(total).toLocaleString()}`;
+}
+
+function applyDelta(d) {
+  if (!d) return;
+  if (d.cash) state.cash += d.cash;
+  Object.keys(state.metrics).forEach(k => {
+    if (d[k] !== undefined) state.metrics[k] += d[k];
+  });
+  // Keep sane bounds
+  state.metrics.co2 = Math.max(380, state.metrics.co2);
+  state.metrics.renew = Math.max(5, Math.min(95, state.metrics.renew));
+  state.metrics.energySec = Math.max(10, Math.min(100, state.metrics.energySec));
+  state.metrics.trust = Math.max(10, Math.min(100, state.metrics.trust));
+  state.metrics.rate = Math.max(0, Math.min(10, state.metrics.rate));
+  state.metrics.inflation = Math.max(-1, Math.min(12, state.metrics.inflation));
+  // Stock moves
+  state.stocks.forEach(s => {
+    if (d[s.id] !== undefined) {
+      s.prev = s.price;
+      s.price = Math.max(20, s.price + d[s.id]);
+    }
+  });
+}
+
+function executePolicy(id) {
+  const p = POLICIES.find(x => x.id === id);
+  if (!p) return;
+  if (state.cash < p.cost) {
+    showToast('資金が不足しています。学習クイズで給与を得よう！');
+    return;
+  }
+  applyDelta(p.effect);
+  if (p.lagNote) {
+    state.pendingLags.push({ ...p.lagNote });
+  }
+  state.lastAction = p.name;
+  state.lastBiasNote = p.reason;
+  state.timeline.unshift({ turn: state.turn, type: '施策', text: `${p.name} を実行：${p.reason}` });
+  saveState();
+  updateHUD();
+  renderWorldTab();
+  showToast(`${p.name} を実行しました`);
+}
+
+function tradeStock(id, qty) {
+  const s = state.stocks.find(x => x.id === id);
+  if (!s) return;
+  if (qty > 0) {
+    if (state.cash < s.price) return showToast('資金が不足しています');
+    state.cash -= s.price;
+    s.shares += 1;
+  } else {
+    if (s.shares <= 0) return showToast('保有口数が0です');
+    state.cash += s.price;
+    s.shares -= 1;
+  }
+  saveState();
+  updateHUD();
+  renderWorldTab();
+}
+
+function advanceTurn() {
+  state.turn += 1;
+  // Random small external shock / uncertainty (knowledge never guarantees outcome)
+  const noise = (Math.random() - 0.48) * 3;
+  state.stocks.forEach(s => {
+    s.prev = s.price;
+    const rateDrag = s.id === 'stockTech' ? (3.0 - state.metrics.rate) * 1.4 : 0;
+    s.price = Math.max(20, s.price + noise + rateDrag);
+  });
+
+  // Process delayed lags
+  const remaining = [];
+  state.pendingLags.forEach(l => {
+    l.turns -= 1;
+    if (l.turns <= 0) {
+      applyDelta(l.apply);
+      state.timeline.unshift({ turn: state.turn, type: 'ラグ到達', text: l.label });
+      showToast('遅延効果到達：' + l.label);
+    } else {
+      remaining.push(l);
+    }
+  });
+  state.pendingLags = remaining;
+
+  // Record history for FACTFULNESS trends
+  Object.keys(state.history).forEach(k => {
+    const arr = state.history[k];
+    arr.push(Number(state.metrics[k].toFixed(2)));
+    if (arr.length > 8) arr.shift();
+  });
+
+  saveState();
+  updateHUD();
+  renderWorldTab();
+}
+
+/* =========================================================================
+   6. TAB 4: REAL-WORLD KPIs (図鑑廃止→現実重要指標)
+   ========================================================================= */
+const KPI_DEFS = [
+  { key: 'gdp', cat: 'econ', name: '実質GDP成長率', unit: '%', base: 2.0, note: '単期の高さだけでなく生産性や環境コストとのセットで確認。' },
+  { key: 'inflation', cat: 'econ', name: 'インフレ率', unit: '%', base: 2.0, note: '直線本能に注意。金利の引き上げ効果は遅延して届く。' },
+  { key: 'rate', cat: 'econ', name: '政策金利', unit: '%', base: 2.5, note: '資金コストと株価の割引率に直結する基幹レバー(重み78)。' },
+  { key: 'debt', cat: 'econ', name: '債務対GDP比', unit: '%', base: 85, note: '短期の景気刺激の裏側にある財政余力を見るストック指標。' },
+  { key: 'trade', cat: 'econ', name: '貿易バランス', unit: '%', base: 1.0, note: '他国との相互依存。関税ショックで2次波及が出やすい。' },
+  { key: 'co2', cat: 'env', name: 'CO2濃度 (累積)', unit: 'ppm', base: 415, note: '毎年の排出(フロー)ではなく蓄積(ストック)。閾値超えでリスク急増。' },
+  { key: 'renew', cat: 'env', name: '再エネ比率', unit: '%', base: 30, note: 'ネガティブ本能で見落としやすい「実は進んでいる」代表指標。' },
+  { key: 'energySec', cat: 'env', name: 'エネ自給・安定度', unit: 'pt', base: 55, note: '蓄電・系統投資や調達多角化によって高まる耐性指標。' },
+  { key: 'prod', cat: 'soc', name: '労働生産性指数', unit: '', base: 100, note: '設備量だけでなく知識・技術・人的資本の蓄積が効く。' },
+  { key: 'trust', cat: 'soc', name: '市場信認・社会信頼', unit: 'pt', base: 60, note: '一貫した戦略で上がり、場当たり対応や矛盾で低下する。' }
+];
+
+function filterKpi(cat, btn) {
+  document.querySelectorAll('#kpiFilterSeg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderKpiGrid(cat);
+}
+
+function renderSparkline(arr, color) {
+  const min = Math.min(...arr);
+  const max = Math.max(...arr);
+  const span = max - min || 1;
+  const pts = arr.map((v, i) => {
+    const x = (i / Math.max(1, arr.length - 1)) * 120;
+    const y = 28 - ((v - min) / span) * 22;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  return `<svg class="sparkline" viewBox="0 0 120 32" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+}
+
+function renderKpiGrid(cat) {
+  const grid = document.getElementById('kpiGrid');
+  grid.innerHTML = '';
+  KPI_DEFS.filter(d => cat === 'all' || d.cat === cat).forEach(d => {
+    const val = state.metrics[d.key];
+    const hist = state.history[d.key] || [val];
+    const diff = val - hist[0];
+    const color = d.key === 'co2' || d.key === 'inflation' || d.key === 'debt'
+      ? (diff > 0 ? '#fb7185' : '#34d399')
+      : (diff >= 0 ? '#34d399' : '#fbbf24');
+
+    const card = document.createElement('div');
+    card.className = 'kpi-card';
+    card.innerHTML = `
+      <div class="kpi-meta"><span>${d.name}</span><span>基準 ${d.base}${d.unit}</span></div>
+      <div class="kpi-value">${Number(val).toFixed(d.unit === 'ppm' || d.unit === 'pt' ? 0 : 1)}<span style="font-size:12px;color:var(--text-muted);margin-left:2px;">${d.unit}</span></div>
+      <div class="kpi-meta"><span style="color:${color};font-weight:700;">推移 ${diff >= 0 ? '+' : ''}${diff.toFixed(1)}</span><span>詳細 ↗</span></div>
+      ${renderSparkline(hist, color)}
+    `;
+    card.onclick = () => openKpiModal(d, val, hist);
+    grid.appendChild(card);
+  });
+}
+
+/* =========================================================================
+   7. FULLSCREEN HELPER STAGE (お助けキャラ + Gemini連携)
+   ========================================================================= */
+function openHelperWithContext(ctx) {
+  const cond = getWorldCondition();
+  const bg = document.getElementById('helperBg');
+  bg.className = 'helper-bg ' + cond;
+  document.getElementById('helperAvatar').textContent = cond === 'thriving' ? '🌟' : cond === 'stressed' ? '⚠️' : '🧭';
+  document.getElementById('helperOverlay').classList.add('open');
+  renderLocalHelper(ctx === 'explain' ? 'strategy' : 'auto');
+}
+function closeHelper() {
+  document.getElementById('helperOverlay').classList.remove('open');
+}
+
+function renderLocalHelper(mode) {
+  const cond = getWorldCondition();
+  const art = ARTICLES[state.articleIdx];
+  document.getElementById('helperSourceBadge').textContent = 'ローカル因果分析';
+  const speech = document.getElementById('helperSpeech');
+  const box = document.getElementById('helperContent');
+
+  if (cond === 'stressed') {
+    speech.textContent = '今の世界は少し逼迫しています。目先のノイズに反応せず、最も重みの大きいボトルネック（急所）を見極めましょう。';
+  } else if (cond === 'thriving') {
+    speech.textContent = '世界の状態は良好です！余裕がある今こそ、遅延して効く長期投資やリスク備えを仕込む好機です。';
+  } else {
+    speech.textContent = '今の状況を「教養→因果→戦略→事実認識」の順で一緒に分解してみましょう。';
+  }
+
+  if (mode === 'strategy') {
+    box.innerHTML = `
+      <div class="helper-step">
+        <h4>① 診断（Diagnosis）</h4>
+        <p>現在の最大ボトルネック：<strong>${state.metrics.co2 >= 425 ? 'CO2累積の上昇圧力' : state.metrics.inflation >= 3.2 ? 'インフレ過熱と金融コスト' : '将来リスクへの余白づくり'}</strong></p>
+      </div>
+      <div class="helper-step">
+        <h4>② 基本方針 &amp; ③ 整合的な行動</h4>
+        <p>直近の行動：${state.lastAction || 'まだ施策未実行'}<br/>${state.lastBiasNote || '関連する教養の視点（' + art.genre + '）を踏まえ、互いに打ち消し合わない打ち手を選ぶのが鉄則です。'}</p>
+      </div>`;
+    return;
+  }
+
+  if (mode === 'fact') {
+    box.innerHTML = `
+      <div class="helper-step">
+        <h4>📊 FACTFULNESS 点検</h4>
+        <ul>
+          <li><strong>直線本能：</strong>CO2(${Math.round(state.metrics.co2)}ppm)やインフレ(${state.metrics.inflation.toFixed(1)}%)が永遠に同じ傾きで進むと決めつけていませんか？</li>
+          <li><strong>ネガティブ本能：</strong>再エネ比率(${Math.round(state.metrics.renew)}%)や生産性(${state.metrics.prod.toFixed(1)})の改善も同時に見えていますか？</li>
+          <li><strong>犯人捜し本能：</strong>結果を単一の要因だけに帰属させず、複数の因果矢印を確認しましょう。</li>
+        </ul>
+      </div>`;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="helper-step">
+      <h4>1. 教養の視点（${art.genre}）</h4>
+      <p>今日のコラム「${art.title}」は、<strong>${art.systemTag}</strong>の仕組みと直結しています。</p>
+    </div>
+    <div class="helper-step">
+      <h4>2. 因果のステップ分解（重み・ラグ）</h4>
+      <ul>
+        <li>工場・発電活動 → CO2排出（<strong>重み88・即効＋累積</strong>）</li>
+        <li>政策金利 → 株価（<strong>重み74・即効</strong>）／ インフレ（<strong>重み78・遅延2T</strong>）</li>
+        <li>教育・知識KP → 株価必勝保証（<strong>重み0・非連動</strong>）</li>
+      </ul>
+    </div>
+    <div class="helper-step">
+      <h4>3. 変えられること／変えられないこと</h4>
+      <p><strong>変えられる：</strong>政策・投資配分・蓄電整備・調達先多角化。<br/><strong>すぐには変わらない：</strong>累積CO2ストック・金融政策ラグ・外部の市場心理。</p>
+    </div>
+    <div class="helper-step">
+      <h4>4. 現実との違い（透明性注記）</h4>
+      <p>${art.source}</p>
+    </div>
+  `;
+}
+
+async function runGeminiHelperAnalysis() {
+  if (!state.apiKey) {
+    renderLocalHelper('auto');
+    showToast('右上の⚙️からGemini APIキーを設定すると精密AI分析が使えます');
+    return;
+  }
+  const speech = document.getElementById('helperSpeech');
+  const box = document.getElementById('helperContent');
+  speech.textContent = 'Geminiで盤面・因果・戦略・FACTFULNESSを精密分析しています...';
+  document.getElementById('helperSourceBadge').textContent = 'Gemini API 接続中';
+
+  const userNote = document.getElementById('helperUserNote').value.trim();
+  const prompt = `あなたは「Daily Wisdom」のお助けキャラ（教養×戦略×事実認識の助っ人）です。日本語で簡潔かつ構造化して、以下の4点を分析してください。
+1. 現在の教養テーマとの接続
+2. 因果のステップ分解（重み・タイムラグ・トレードオフ）
+3. 『良い戦略、悪い戦略』視点の診断と矛盾チェック
+4. 『FACTFULNESS』視点の思い込み回避メモ
+
+【状態】Turn:${state.turn}, CO2:${state.metrics.co2.toFixed(1)}ppm, インフレ:${state.metrics.inflation.toFixed(1)}%, 金利:${state.metrics.rate.toFixed(2)}%, 再エネ:${state.metrics.renew.toFixed(0)}%, 信認:${state.metrics.trust.toFixed(0)}, 直近行動:${state.lastAction || 'なし'}, 学習中記事:${ARTICLES[state.articleIdx].title}
+【任意メモ】${userNote || 'なし（自動診断）'}`;
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '応答を取得できませんでした。';
+    document.getElementById('helperSourceBadge').textContent = 'Gemini 分析完了';
+    speech.textContent = '盤面データと最新行動を踏まえた分析結果です。';
+    box.innerHTML = `<div class="helper-step"><h4>✨ Gemini 精密分析</h4><p style="white-space:pre-wrap;">${escapeHtml(text)}</p></div>`;
+  } catch (e) {
+    document.getElementById('helperSourceBadge').textContent = 'フォールバック表示';
+    renderLocalHelper('auto');
+    showToast('API接続エラーのためローカル分析を表示しました');
+  }
+}
+
+async function generateAiColumn() {
+  if (!state.apiKey) {
+    openSettingsModal();
+    showToast('AI生成にはGemini APIキー設定が必要です');
+    return;
+  }
+  showToast('AIコラム生成機能はGemini APIキー接続で動作します');
+}
+
+/* =========================================================================
+   8. MODALS (Vocab, Causal Matrix, KPI Detail, Timeline, Settings)
+   ========================================================================= */
+function openModal(html) {
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+function closeModalOnBackdrop(e) {
+  if (e.target.id === 'modalBackdrop') closeModal();
+}
+
+function showVocabModal(word) {
+  const art = ARTICLES[state.articleIdx];
+  const info = art.vocab[word] || { ja: word, ex: '文脈から意味を確認してみましょう。' };
+  openModal(`
+    <h3 style="margin:0 0 6px;color:var(--accent);">${escapeHtml(word)}</h3>
+    <div style="font-size:15px;font-weight:700;margin-bottom:8px;">${info.ja}</div>
+    <p class="muted" style="line-height:1.6;">${info.ex}</p>
+    <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="closeModal()">閉じる</button>
+  `);
+}
+
+function openCausalModal() {
+  const rows = CAUSAL_MATRIX.map(c => `
+    <div class="causal-row">
+      <div><strong>${c.from}</strong> → ${c.to}<br/><span class="muted small">ラグ：${c.lag}</span></div>
+      <span class="badge ${c.weight >= 70 ? 'rose' : c.weight >= 30 ? 'amber' : 'dim'}">${c.dir} 重み${c.weight}</span>
+    </div>`).join('');
+  openModal(`
+    <h3 style="margin:0 0 6px;">因果関係マトリクス（重み 0〜100）</h3>
+    <p class="muted small" style="margin:0 0 10px;">重み0は非連動として除外し、70〜100の基幹因果をレバレッジ（急所）として扱います。</p>
+    ${rows}
+    <button class="btn btn-ghost btn-block" style="margin-top:10px;" onclick="closeModal()">閉じる</button>
+  `);
+}
+
+function openKpiModal(d, val, hist) {
+  const related = CAUSAL_MATRIX.filter(c => c.to.includes(d.name.slice(0,2)) || c.from.includes(d.name.slice(0,2)));
+  openModal(`
+    <h3 style="margin:0 0 4px;">${d.name}</h3>
+    <div style="font-size:26px;font-weight:800;margin:4px 0 8px;">${Number(val).toFixed(1)} ${d.unit}</div>
+    <div class="note-box"><strong>FACTFULNESSの視点：</strong><br/>${d.note}</div>
+    <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">記録推移：${hist.map(x => Number(x).toFixed(1)).join(' → ')}</div>
+    ${related.length ? `<div class="divider"></div><div class="small muted" style="margin-bottom:6px;">関連する因果（重み）</div>` + related.map(c => `<div class="causal-row"><span>${c.from} → ${c.to}</span><span class="badge">${c.weight}</span></div>`).join('') : ''}
+    <div class="row" style="margin-top:12px;">
+      <button class="btn btn-primary btn-block" onclick="closeModal();openHelperWithContext('auto');">🧠 助っ人で分析</button>
+      <button class="btn btn-ghost" onclick="closeModal()">閉じる</button>
+    </div>
+  `);
+}
+
+function openTimelineModal() {
+  const list = state.timeline.slice(0, 15).map(t => `
+    <div class="causal-row" style="align-items:flex-start;">
+      <span class="badge dim">T${t.turn}</span>
+      <div style="flex:1;font-size:12px;line-height:1.5;"><strong>${t.type}：</strong>${escapeHtml(t.text)}</div>
+    </div>`).join('');
+  openModal(`
+    <h3 style="margin:0 0 8px;">タイムライン（学びと世界の履歴）</h3>
+    ${list || '<p class="muted">履歴はまだありません。</p>'}
+    <button class="btn btn-ghost btn-block" style="margin-top:10px;" onclick="closeModal()">閉じる</button>
+  `);
+}
+
+function openSettingsModal() {
+  openModal(`
+    <h3 style="margin:0 0 8px;">設定・Gemini API連携</h3>
+    <label class="small muted">Gemini APIキー（任意・ブラウザ内のみ保存）</label>
+    <input id="setApiKey" type="password" class="input-field" style="margin:4px 0 10px;" value="${escapeHtml(state.apiKey)}" placeholder="AIza..." />
+    <label class="small muted">使用モデル</label>
+    <select id="setModel" class="input-field" style="margin:4px 0 12px;">
+      <option value="gemini-2.5-flash" ${state.model === 'gemini-2.5-flash' ? 'selected' : ''}>gemini-2.5-flash</option>
+      <option value="gemini-2.0-flash" ${state.model === 'gemini-2.0-flash' ? 'selected' : ''}>gemini-2.0-flash</option>
+    </select>
+    <div class="row">
+      <button class="btn btn-primary btn-block" onclick="saveSettings()">保存</button>
+      <button class="btn btn-ghost" onclick="resetApp()">初期化</button>
+    </div>
+    <p class="muted small" style="margin-top:10px;">APIキー未設定でも、ローカルの因果モデル・戦略診断・FACTFULNESS解説はすべて動作します。</p>
+  `);
+}
+
+function saveSettings() {
+  state.apiKey = document.getElementById('setApiKey').value.trim();
+  state.model = document.getElementById('setModel').value;
+  saveState();
+  closeModal();
+  showToast('設定を保存しました');
+}
+
+function resetApp() {
+  localStorage.removeItem('dw_v5_state');
+  state = structuredClone(DEFAULT_STATE);
+  closeModal();
+  init();
+  showToast('データを初期化しました');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+/* =========================================================================
+   9. INIT
+   ========================================================================= */
+function init() {
+  document.querySelectorAll('#levelSeg button').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.lv) === state.level);
+  });
+  renderArticle();
+  renderGenres();
+  renderApplyTab();
+  renderWorldTab();
+  renderKpiGrid('all');
+  updateHUD();
+}
+init();
+</script>
+</body>
+</html>
