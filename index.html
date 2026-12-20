@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob: 'self';media-src data: blob: 'self';connect-src https://generativelanguage.googleapis.com;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0ea5e9">
+<title>Daily Wisdom: World Atlas v14</title>
+<style>
+:root{
+  --sky1:#0ea5e9; --sky2:#bae6fd;
+  --cream:#fffdf7; --panel:#ffffff;
+  --ink:#1e293b; --muted:#64748b;
+  --gold:#f59e0b; --gold-d:#b45309;
+  --green:#10b981; --green-d:#047857;
+  --red:#ef4444; --red-d:#b91c1c;
+  --blue:#2563eb; --blue-d:#1d4ed8;
+  --purple:#8b5cf6; --purple-d:#6d28d9;
+  --pink:#ec4899; --pink-d:#be185d;
+  --shadow:0 6px 0 rgba(15,23,42,.12), 0 10px 24px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",-apple-system,sans-serif}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2));color:var(--ink)}
+body{display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top) + 12px)}
+
+svg.wm-ic{
+  display:inline-block !important;width:1.05em !important;height:1.05em !important;
+  vertical-align:-0.15em;stroke:currentColor;fill:none;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round;margin-right:2px;flex-shrink:0;
+}
+
+.hud{
+  display:grid;grid-template-columns:repeat(4,1fr) 40px;gap:4px;
+  padding:8px 7px 6px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  border-bottom:3px solid #cbd5e1;z-index:20;flex-shrink:0;
+}
+.hstat{
+  background:var(--cream);border:2px solid #cbd5e1;border-radius:10px;
+  padding:3px 2px;text-align:center;font-size:9px;font-weight:800;color:var(--muted);
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.05);
+}
+.hstat b{display:block;font-size:12px;color:var(--ink);letter-spacing:-.2px}
+.hstat.gold b{color:var(--gold-d)}
+.hstat.blue b{color:var(--blue-d)}
+.hstat.pink b{color:var(--pink-d)}
+.hstat.grn b{color:var(--green-d)}
+.hstat.danger{border-color:var(--red);background:#fef2f2}
+.hstat.danger b{color:var(--red-d)}
+.gear{
+  border:2px solid #cbd5e1;border-radius:10px;background:#f1f5f9;
+  font-size:16px;padding:0;display:grid;place-items:center;box-shadow:0 3px 0 #94a3b8;
+}
+.gear:active{transform:translateY(2px);box-shadow:0 1px 0 #94a3b8}
+
+.pg{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.pg.on{display:block}
+.wrap{max-width:600px;margin:0 auto;padding:12px 12px 24px}
+
+.card{
+  background:var(--panel);border:2.5px solid #cbd5e1;border-radius:20px;
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--blue-d);display:flex;align-items:center;gap:6px}
+.badge{
+  display:inline-block;font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:99px;
+  background:#fef3c7;color:#92400e;border:1.5px solid #fcd34d;margin-right:4px;margin-bottom:4px;
+}
+.badge.b{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.badge.g{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+.badge.r{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.badge.p{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
+
+button{font:inherit;cursor:pointer}
+.btn{
+  border:0;border-radius:14px;padding:11px 13px;font-weight:900;font-size:13.5px;
+  background:#f1f5f9;color:var(--ink);box-shadow:0 4px 0 #cbd5e1;
+  transition:transform .08s,box-shadow .08s;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #cbd5e1}
+.btn:disabled{opacity:.45;transform:none}
+.btn-pri{
+  width:100%;font-size:16px;padding:14px;color:#fff;
+  background:linear-gradient(180deg,#fbbf24,#f59e0b);
+  box-shadow:0 5px 0 var(--gold-d),0 8px 18px rgba(245,158,11,.35);
+}
+.btn-grn{background:linear-gradient(180deg,#34d399,#10b981);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+.btn-blu{background:linear-gradient(180deg,#60a5fa,#2563eb);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+.btn-red{background:linear-gradient(180deg,#f87171,#ef4444);color:#fff;box-shadow:0 4px 0 var(--red-d)}
+.btn-pur{background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fff;box-shadow:0 4px 0 var(--purple-d)}
+.btn-pnk{background:linear-gradient(180deg,#f472b6,#ec4899);color:#fff;box-shadow:0 4px 0 var(--pink-d)}
+.btn-amb{background:linear-gradient(180deg,#fbbf24,#d97706);color:#fff;box-shadow:0 4px 0 #92400e}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+
+.hero{
+  background:linear-gradient(135deg,#0284c7 0%,#38bdf8 55%,#34d399 100%);
+  border:3px solid #fff;border-radius:24px;padding:18px 16px;color:#fff;
+  box-shadow:0 8px 0 rgba(3,105,161,.28),0 14px 28px rgba(2,132,199,.25);
+  margin-bottom:12px;
+}
+.hero h1{margin:0;font-size:21px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.hero p{margin:4px 0 12px;font-size:12.5px;font-weight:700;opacity:.95}
+.lvpill{display:flex;gap:6px;margin-bottom:10px}
+.lvpill button{
+  flex:1;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.22);
+  color:#fff;border-radius:12px;padding:7px 4px;font-weight:900;font-size:12.5px;
+}
+.lvpill button.on{background:#fff;color:#0369a1;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+
+.passage p{font-size:16px;line-height:1.9;margin:0 0 14px;color:#0f172a}
+.vw{
+  background:#fef3c7;border-bottom:2.5px solid #f59e0b;border-radius:6px;
+  padding:0 3px;color:#92400e;font-weight:800;cursor:pointer;
+}
+.vpop{
+  display:none;background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;
+  padding:10px 12px;margin:8px 0;font-size:13.5px;font-weight:800;color:#1e3a8a;
+}
+.opt{
+  display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;
+  border-radius:13px;border:2px solid #cbd5e1;background:#f8fafc;
+  font-weight:800;font-size:13px;color:var(--ink);box-shadow:0 3px 0 #cbd5e1;line-height:1.45;
+}
+.opt.on{background:#fef3c7;border-color:#f59e0b;box-shadow:0 3px 0 #d97706}
+.rv{border-left:5px solid var(--green);background:#ecfdf5;border-radius:12px;padding:10px 12px;margin:8px 0}
+.rv.x{border-color:var(--red);background:#fef2f2}
+.rv.w{border-color:var(--gold);background:#fffbeb}
+.ban{border-radius:20px;padding:16px;text-align:center;margin-bottom:12px;font-weight:900;border:3px solid #fff;box-shadow:var(--shadow)}
+.ban b{display:block;font-size:26px;margin-bottom:2px}
+.ban.g{background:linear-gradient(135deg,#6ee7b7,#10b981);color:#064e3b}
+.ban.m{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#78350f}
+.ban.b{background:linear-gradient(135deg,#fca5a5,#ef4444);color:#7f1d1d}
+
+.ind-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ind-card{
+  background:var(--cream);border:2px solid #cbd5e1;border-radius:15px;padding:9px 10px;
+  cursor:pointer;transition:transform .08s,border-color .15s;
+}
+.ind-card:active{transform:scale(.98)}
+.ind-card.hi{border-color:var(--red);background:#fef2f2}
+.ind-card.ok{border-color:var(--green);background:#ecfdf5}
+.ind-top{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:900;color:var(--muted)}
+.ind-val{font-size:19px;font-weight:900;color:var(--ink);margin:2px 0;display:flex;align-items:baseline;gap:5px}
+.ind-val span{font-size:10px;font-weight:800}
+.ind-sub{font-size:9.5px;color:#475569;font-weight:700;line-height:1.3}
+.spark{width:100%;height:26px;display:block;margin-top:4px}
+.cat-tabs{display:flex;gap:5px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+.cat-tabs button{
+  white-space:nowrap;border:2px solid #cbd5e1;background:#fff;color:var(--muted);
+  border-radius:99px;padding:4px 10px;font-size:11px;font-weight:900;
+}
+.cat-tabs button.on{background:#0284c7;border-color:#0369a1;color:#fff}
+
+.caus-row{
+  display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;
+  background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:11px;padding:7px 9px;margin-bottom:6px;font-size:12px;
+}
+.w-bar{width:76px;height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:3px}
+.w-bar i{display:block;height:100%;border-radius:99px}
+.fw-box{background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;padding:10px 11px;margin:8px 0;font-size:12px;line-height:1.6;color:#1e293b}
+.fw-box .fw-title{font-weight:900;color:#1e40af;font-size:12.5px;margin-bottom:4px}
+.fw-box .fw-line{margin:2px 0}
+.warn-box{background:#fef2f2;border:2px solid #fca5a5;border-radius:14px;padding:10px;margin:8px 0;font-size:12px;color:#7f1d1d;line-height:1.55}
+.lens-box{background:#fefce8;border:2px solid #fde047;border-radius:14px;padding:10px;margin:8px 0;font-size:12px;color:#713f12;line-height:1.55}
+
+#p2.on{display:flex;flex-direction:column;overflow:hidden;position:relative}
+#mapw{
+  flex:1;min-height:0;width:100%;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#38bdf8 0%,#0284c7 65%,#0369a1 100%);
+}
+#mapw > svg{width:100%;height:100%;display:block}
+.float-top{
+  position:absolute;top:7px;left:7px;right:7px;display:flex;justify-content:space-between;
+  align-items:flex-start;pointer-events:none;z-index:5;gap:5px;
+}
+.pill{
+  background:rgba(255,255,255,.95);border:2px solid #cbd5e1;border-radius:13px;
+  padding:4px 8px;font-size:10px;font-weight:900;color:var(--ink);
+  box-shadow:0 4px 0 rgba(15,23,42,.14);pointer-events:auto;line-height:1.3;
+}
+.co2bar{width:68px;height:5px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:2px}
+.co2bar i{display:block;height:100%;background:var(--green)}
+
+.float-bot{
+  position:absolute;left:7px;right:7px;bottom:7px;z-index:6;
+  display:flex;flex-direction:column;gap:5px;pointer-events:none;
+}
+.selcard{
+  background:rgba(255,255,255,.96);border:2.5px solid #cbd5e1;border-radius:17px;
+  padding:7px 9px;box-shadow:0 6px 0 rgba(15,23,42,.15);pointer-events:auto;
+}
+.selhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px}
+.selhead b{font-size:13.5px;color:var(--ink);white-space:nowrap}
+.selhead span{font-size:9.5px;font-weight:800;color:var(--muted);text-align:right;line-height:1.25}
+.sel-geo{
+  font-size:9.5px;font-weight:800;color:#334155;background:#f1f5f9;border-radius:8px;
+  padding:4px 7px;margin-bottom:5px;line-height:1.35;border:1px solid #e2e8f0;
+}
+.ptabs{display:flex;gap:5px;margin-bottom:5px}
+.ptabs button{
+  flex:1;padding:4px 2px;font-size:10px;font-weight:900;border-radius:8px;
+  border:1.5px solid #cbd5e1;background:#f1f5f9;color:var(--muted);
+}
+.ptabs button.on{background:#0ea5e9;border-color:#0284c7;color:#fff}
+.selact{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.selact button{padding:7px 2px;font-size:10.5px;border-radius:10px;border:0;font-weight:900;color:#fff;line-height:1.18;white-space:pre-line}
+.dock{display:grid;grid-template-columns:repeat(5,1fr) 1.35fr;gap:5px;pointer-events:auto}
+.dock button{
+  border:2px solid #cbd5e1;border-radius:12px;background:#fff;padding:5px 2px;
+  font-size:9px;font-weight:900;color:var(--ink);box-shadow:0 3px 0 #94a3b8;line-height:1.15;
+}
+.dock button.mio{
+  background:linear-gradient(180deg,#f9a8d4,#ec4899);border-color:#db2777;color:#fff;
+  box-shadow:0 3px 0 #9d174d;
+}
+.dock button.turn{
+  background:linear-gradient(180deg,#fbbf24,#f59e0b);border-color:#d97706;color:#fff;
+  box-shadow:0 3px 0 #b45309;font-size:11px;
+}
+
+nav{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:#fff;border-top:3px solid #cbd5e1;
+  padding:4px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;flex-shrink:0;z-index:20;
+}
+nav button{
+  border:0;border-radius:14px;background:transparent;padding:7px 4px;
+  font-size:11px;font-weight:900;color:var(--muted);line-height:1.2;
+}
+nav button.on{background:#e0f2fe;color:#0369a1;box-shadow:inset 0 -3px 0 #38bdf8}
+
+.mdl{
+  position:fixed;inset:0;background:rgba(15,23,42,.56);backdrop-filter:blur(3px);
+  display:none;align-items:flex-end;z-index:105;
+}
+.mdl.on{display:flex}
+.sheet{
+  background:var(--cream);width:100%;max-width:600px;margin:0 auto;
+  border-radius:26px 26px 0 0;border-top:4px solid #cbd5e1;
+  padding:14px 14px calc(22px + env(safe-area-inset-bottom));
+  max-height:88vh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,.22);
+}
+.grab{width:46px;height:5px;background:#cbd5e1;border-radius:99px;margin:0 auto 10px}
+.mkrow{
+  display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;
+  background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:8px;
+}
+.mk-sub{font-size:10px;color:var(--muted);font-weight:700;margin-top:2px}
+.invgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inv{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:10px}
+.inv b{display:block;font-size:13px;margin:4px 0 2px}
+.inv small{font-size:11px;color:var(--muted);display:block;line-height:1.4}
+.tl{border-left:4px solid var(--blue);background:#fff;border-radius:0 12px 12px 0;padding:8px 10px;margin-bottom:8px}
+.tl.geo{border-left-color:var(--purple)}
+.tl .d{font-size:11px;font-weight:900;color:var(--blue)}
+.tl.geo .d{color:var(--purple-d)}
+.tl h3{margin:2px 0;font-size:14px}
+.tl p{margin:0;font-size:12.5px;color:#334155;line-height:1.6}
+
+.rb-tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.rb-tabs button{
+  white-space:nowrap;border:1.5px solid #cbd5e1;background:#fff;color:var(--muted);
+  border-radius:99px;padding:5px 10px;font-size:11px;font-weight:900;
+}
+.rb-tabs button.on{background:var(--blue);border-color:var(--blue-d);color:#fff}
+.rb-sec{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:11px 12px;margin-bottom:9px}
+.rb-sec.boss{background:#f8fafc;border-color:#94a3b8;border-left:5px solid #1e293b}
+.rb-sec h3{margin:0 0 6px;font-size:13.5px;color:var(--blue-d)}
+.rb-sec.boss h3{color:#0f172a}
+.rb-sec p{margin:0 0 6px;font-size:12px;line-height:1.65;color:#1e293b}
+.rb-sec ul{margin:0;padding-left:18px;font-size:12px;line-height:1.62;color:#334155}
+.rb-sec li{margin-bottom:5px}
+.rb-tbl{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}
+.rb-tbl th,.rb-tbl td{border:1px solid #e2e8f0;padding:5px 6px;text-align:left;vertical-align:top;line-height:1.4}
+.rb-tbl th{background:#f1f5f9;color:#1e293b;font-weight:900;white-space:nowrap}
+.rel-pos{color:#047857;font-weight:900}
+.rel-neg{color:#dc2626;font-weight:900}
+.rel-neu{color:#64748b;font-weight:800}
+
+#mio-full{
+  position:fixed;inset:0;z-index:90;display:none;flex-direction:column;
+  background:linear-gradient(180deg,#e0f2fe 0%,var(--cream) 100%);color:var(--ink);overflow:hidden;
+}
+#mio-full.on{display:flex}
+
+.vn-stage{
+  position:relative;flex:0 0 46%;min-height:220px;max-height:52vh;
+  width:100%;background:linear-gradient(180deg,#cbd5e1 0%,#e2e8f0 100%);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.vn-portrait{
+  width:100%;height:100%;object-fit:cover;object-position:center 20%;
+  display:block;
+}
+.vn-fade{
+  position:absolute;left:0;right:0;bottom:0;height:30px;
+  background:linear-gradient(180deg,rgba(255,253,247,0) 0%,rgba(255,253,247,1) 100%);
+  pointer-events:none;
+}
+.vn-topbar{
+  position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;
+  display:flex;justify-content:space-between;align-items:center;z-index:5;gap:6px;
+}
+.vn-chip{
+  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);color:var(--ink);
+  border:2px solid #cbd5e1;border-radius:12px;
+  padding:5px 10px;font-size:11px;font-weight:900;line-height:1.2;
+  box-shadow:0 3px 0 rgba(15,23,42,.12);
+}
+.vn-chip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(15,23,42,.12)}
+.vn-chip.gold{
+  background:linear-gradient(180deg,#fef3c7,#fde68a);border-color:#f59e0b;color:#92400e;
+}
+
+.vn-console{
+  flex:1;min-height:0;background:var(--cream);
+  display:flex;flex-direction:column;
+  border-top:3px solid #cbd5e1;
+  padding:12px 14px calc(16px + env(safe-area-inset-bottom));
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.vn-inner{max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.vn-name-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vn-name{
+  font-size:13.5px;font-weight:900;color:var(--pink-d);letter-spacing:.3px;
+  background:#fce7f3;border:1.5px solid #f9a8d4;border-radius:99px;padding:2px 10px;
+}
+.vn-step-pills{display:flex;gap:4px}
+.vn-step-pills span{
+  font-size:9.5px;font-weight:900;padding:3px 8px;border-radius:99px;
+  background:#f1f5f9;color:var(--muted);border:1.5px solid #cbd5e1;
+}
+.vn-step-pills span.cur{background:var(--blue);color:#fff;border-color:var(--blue-d)}
+.vn-step-pills span.done{background:var(--green);color:#fff;border-color:var(--green-d)}
+
+.vn-speech{
+  font-size:13.5px;line-height:1.68;color:var(--ink);font-weight:800;
+  margin:2px 0 2px;white-space:pre-line;
+  background:#fff;border:2px solid #fbcfe8;border-radius:14px;padding:10px 12px;
+  box-shadow:0 3px 0 rgba(236,72,153,.10);
+}
+.vn-submeta{
+  font-size:11px;color:#1e40af;background:#eff6ff;
+  border:1.5px solid #93c5fd;border-radius:12px;padding:7px 10px;line-height:1.5;
+  white-space:pre-line;font-weight:800;
+}
+.vn-cmds{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.vn-cmd{
+  width:100%;text-align:left;padding:11px 13px;border-radius:13px;
+  background:#ffffff;color:var(--ink);
+  border:2px solid #cbd5e1;box-shadow:0 3px 0 #cbd5e1;
+  font-size:12.5px;font-weight:800;line-height:1.48;
+  transition:background .1s,border-color .1s,transform .08s,box-shadow .08s;
+}
+.vn-cmd:hover,.vn-cmd:active{
+  background:#fef3c7;border-color:#f59e0b;transform:translateY(2px);box-shadow:0 1px 0 #d97706;
+}
+.vn-cmd.pri{
+  background:linear-gradient(180deg,#60a5fa,#2563eb);border-color:#1d4ed8;color:#fff;
+  box-shadow:0 4px 0 var(--blue-d);text-align:center;
+}
+.vn-cmd.pri:hover,.vn-cmd.pri:active{
+  background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#1d4ed8;color:#fff;
+  box-shadow:0 1px 0 var(--blue-d);
+}
+.vn-cmd.sec{
+  background:#f1f5f9;border-color:#cbd5e1;color:var(--ink);
+  box-shadow:0 3px 0 #cbd5e1;text-align:center;font-size:12px;padding:9px;
+}
+.vn-rev-card{
+  background:#ecfdf5;border:1.5px solid #6ee7b7;border-left:5px solid var(--green);
+  border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.55;color:var(--ink);
+}
+.vn-rev-card.w{background:#fffbeb;border-color:#fcd34d;border-left-color:var(--gold)}
+.vn-rev-card.x{background:#fef2f2;border-color:#fca5a5;border-left-color:var(--red)}
+.vn-rev-card b{color:#0f172a;display:block;margin-bottom:2px}
+.vn-score-ban{
+  border-radius:16px;padding:12px;text-align:center;font-weight:900;border:2.5px solid #fff;
+  background:linear-gradient(135deg,#6ee7b7,#10b981);color:#064e3b;box-shadow:var(--shadow);
+}
+.vn-score-ban.m{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#78350f}
+.vn-score-ban.b{background:linear-gradient(135deg,#fca5a5,#ef4444);color:#7f1d1d}
+.vn-score-ban big{display:block;font-size:21px;margin-bottom:2px}
+
+.stock-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.stock-thumb{
+  position:relative;width:50px;height:50px;border-radius:8px;overflow:hidden;
+  border:2px solid #cbd5e1;background:#334155;display:grid;place-items:center;
+}
+.stock-thumb img,.stock-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.stock-thumb .vtag{
+  position:absolute;bottom:2px;right:2px;background:rgba(15,23,42,.75);color:#fff;
+  font-size:9px;padding:0 4px;border-radius:4px;font-weight:900;
+}
+
+.kpi-box{
+  background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:10px 12px;margin-bottom:8px;
+}
+.kpi-hd{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:12.5px;color:#0f172a;margin-bottom:4px}
+.kpi-bar{width:100%;height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:4px 0}
+.kpi-bar i{display:block;height:100%;border-radius:99px}
+.kpi-note{font-size:11px;color:#475569;line-height:1.45}
+
+#gameover{
+  position:fixed;inset:0;z-index:120;display:none;flex-direction:column;
+  justify-content:center;align-items:center;padding:24px;text-align:center;color:#fff;
+}
+#gameover.on{display:flex;animation:shake .55s ease-in-out}
+#gameover.war{background:radial-gradient(circle at 50% 30%,#dc2626 0%,#7f1d1d 55%,#09090b 100%)}
+#gameover.rebel{background:radial-gradient(circle at 50% 30%,#ea580c 0%,#9a3412 50%,#1c1917 100%)}
+#gameover.climate{background:radial-gradient(circle at 50% 30%,#0f766e 0%,#134e4a 50%,#09090b 100%)}
+.go-icon{font-size:68px;margin-bottom:8px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6));animation:pulse 1.3s infinite}
+.go-title{font-size:28px;font-weight:900;letter-spacing:1px;text-shadow:0 4px 12px rgba(0,0,0,.7);margin:0 0 6px}
+.go-sub{font-size:13.5px;font-weight:800;max-width:350px;line-height:1.6;margin:0 0 18px;background:rgba(0,0,0,.45);padding:10px 14px;border-radius:14px}
+.go-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:340px;margin-bottom:18px;
+}
+.go-stats div{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.3);border-radius:12px;padding:8px;font-size:11px;font-weight:800}
+.go-stats b{display:block;font-size:17px;margin-top:2px}
+
+input[type="password"],input[type="text"]{width:100%;padding:11px;border-radius:12px;border:2px solid #cbd5e1;font-size:15px;background:#fff}
+.small{font-size:12px;color:var(--muted);line-height:1.55}
+#toast{
+  position:fixed;left:50%;top:66px;transform:translateX(-50%);
+  background:#0f172a;color:#fff;padding:9px 16px;border-radius:99px;
+  font-weight:900;font-size:12px;display:none;z-index:130;max-width:92%;
+  box-shadow:0 8px 20px rgba(0,0,0,.28);text-align:center;
+}
+
+@keyframes drift{0%{transform:translateX(-28px)}50%{transform:translateX(28px)}100%{transform:translateX(-28px)}}
+@keyframes smoke{0%{transform:translateY(0) scale(1);opacity:.75}100%{transform:translateY(-20px) scale(1.6);opacity:0}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-10px)}30%{transform:translateX(10px)}45%{transform:translateX(-7px)}60%{transform:translateX(7px)}75%{transform:translateX(-4px)}90%{transform:translateX(4px)}}
+.cloud{animation:drift 18s ease-in-out infinite}
+.smk{animation:smoke 3s ease-out infinite}
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="hstat gold" id="box-c">💰現金<b id="hc">$80</b></div>
+  <div class="hstat blue" id="box-t">🏛国庫<b id="ht">$50</b></div>
+  <div class="hstat pink" id="box-h">😊幸福<b id="hh">70%</b></div>
+  <div class="hstat grn" id="box-a">⚡行動<b id="ha">100</b></div>
+  <button class="gear" onclick="$('md').classList.add('on')" aria-label="設定">⚙️</button>
+</div>
+<div id="toast"></div>
+
+<div id="gameover">
+  <div class="go-icon" id="go-ic">🔥</div>
+  <div class="go-title" id="go-tt">GAME OVER</div>
+  <div class="go-sub" id="go-sub"></div>
+  <div class="go-stats">
+    <div>到達ターン<b id="go-tn">T1</b></div>
+    <div>最終総資産<b id="go-mn">$0</b></div>
+    <div>最終幸福度<b id="go-hp">0%</b></div>
+    <div>学習完了数<b id="go-dn">0回</b></div>
+  </div>
+  <button class="btn btn-pri" style="max-width:260px" onclick="resetW(true)">🔄 世界をリセットして再挑戦</button>
+</div>
+
+<div id="mio-full">
+  <div class="vn-stage" id="vn-stage">
+    <div class="vn-topbar">
+      <button class="vn-chip" onclick="closeMio()">✕ 戻る</button>
+      <div style="display:flex;gap:6px">
+        <button class="vn-chip gold" onclick="startMioStrategy(true)">🔄 再立案</button>
+        <button class="vn-chip" onclick="runMioAI()">✨ Gemini助言</button>
+      </div>
+    </div>
+    <div id="vn-visual" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center"></div>
+    <div class="vn-fade"></div>
+  </div>
+
+  <div class="vn-console">
+    <div class="vn-inner" id="vn-console-body"></div>
+  </div>
+</div>
+
+<main id="p1" class="pg on">
+  <div class="wrap">
+    <section id="home">
+      <div class="hero">
+        <h1>📖 Daily Wisdom</h1>
+        <p>英語で世界の教養を学び、行動力(⚡+5)と運用資金(現金)を獲得しよう</p>
+        <div class="lvpill" id="lvs"></div>
+        <button class="btn btn-pri" onclick="startRead()">今日のコラムを読む ▶</button>
+      </div>
+
+      <div class="card">
+        <h2>🎒 装備・学習ステータス（連続 <span id="hs2">0</span>日）</h2>
+        <div class="small" id="sync" style="margin-bottom:8px"></div>
+        <div class="small" id="pending-foreshadow" style="margin-bottom:8px;color:#0369a1;font-weight:800"></div>
+        <div class="row">
+          <button class="btn" onclick="openPop('bag')">🧰 どうぐ・財政</button>
+          <button class="btn btn-pnk" onclick="openMio()">🧭 美桜と戦略立案</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📊 最近の学習記録</h2>
+        <div class="small" id="rec"></div>
+        <div id="col-stock-panel" style="margin-top:12px;padding-top:10px;border-top:2px solid #e2e8f0">
+          <div class="small" style="font-weight:900;color:var(--ink);margin-bottom:6px">📚 コラムストック（各3件まで補充）</div>
+          <div class="row" style="gap:6px">
+            <button class="btn btn-blu" id="ref-a" style="font-size:11.5px;padding:9px 6px" onclick="refillLevel('a')">初級 <span id="cnt-a">0/3</span><br>補充</button>
+            <button class="btn btn-blu" id="ref-b" style="font-size:11.5px;padding:9px 6px" onclick="refillLevel('b')">中級 <span id="cnt-b">0/3</span><br>補充</button>
+            <button class="btn btn-blu" id="ref-c" style="font-size:11.5px;padding:9px 6px" onclick="refillLevel('c')">上級 <span id="cnt-c">0/3</span><br>補充</button>
+          </div>
+          <div class="small" id="ref-cd" style="margin-top:6px;color:var(--muted)"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rd" style="display:none">
+      <div class="card">
+        <span class="badge" id="rg"></span><span class="badge b" id="rl"></span><span class="badge g" id="rn"></span>
+        <span class="badge p" id="rtag"></span>
+        <h2 id="rt" style="font-size:19px;color:var(--ink);margin-top:8px"></h2>
+        <div class="passage" id="rb"></div>
+        <div class="vpop" id="vp"></div>
+        <div class="lens-box" id="rlink"></div>
+        <h2 style="margin-top:12px">📝 重要単語（本文の色付き語をタップ）</h2>
+        <div id="vl" class="small" style="font-size:13.5px;color:var(--ink)"></div>
+        <button class="btn btn-pri" style="margin-top:12px" onclick="toQuiz()">読み終えた → 問題へ ▶</button>
+        <button class="btn" style="width:100%;margin-top:8px" onclick="show('home')">ホームに戻る</button>
+      </div>
+    </section>
+
+    <section id="qz" style="display:none">
+      <div class="card">
+        <h2>✏️ 内容理解クイズ ＋ 応用ミッション</h2>
+        <div class="small" id="qt" style="margin-bottom:6px"></div>
+        <div id="qb"></div>
+        <button class="btn btn-pri" id="qg" style="margin-top:12px" onclick="grade()">答え合わせをする</button>
+        <button class="btn" style="width:100%;margin-top:8px" onclick="show('rd')">本文を読み返す</button>
+      </div>
+    </section>
+
+    <section id="rs" style="display:none">
+      <div class="ban" id="bn"></div>
+      <div class="card"><h2>答え合わせ・解説</h2><div id="rv"></div></div>
+      <div class="card">
+        <h2>🧭 日本語での背景・教養まとめ</h2>
+        <div class="small" id="rj" style="font-size:13.5px;color:var(--ink)"></div>
+        <h2 style="margin-top:12px">🌍 現実社会・世界ゲームとの関係（知識トリガー）</h2>
+        <div class="small" id="rw" style="font-size:13.5px;color:var(--ink)"></div>
+        <div class="small" id="rsrc" style="margin-top:8px"></div>
+      </div>
+      <button class="btn btn-pri" onclick="claim()">報酬を受け取る（行動力+5・現金・知識レンズ）</button>
+    </section>
+  </div>
+</main>
+
+<main id="p2" class="pg">
+  <div id="mapw">
+    <svg id="map" viewBox="0 0 390 540" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="float-top">
+      <div class="pill">
+        <span id="dt"></span> <b id="tn">T1/24</b> | <span id="nettag">収支:-$3</span><br>
+        <span id="fxtag">1$=¥150</span> | 技術:<span id="techtag">100/100</span>
+      </div>
+      <div class="pill" style="text-align:right">
+        🌍CO₂ <span id="wc">32</span>/100
+        <div class="co2bar"><i id="wb"></i></div>
+      </div>
+    </div>
+    <div class="float-bot">
+      <div class="selcard">
+        <div class="selhead"><b id="st">日本（自国）</b><span id="sd"></span></div>
+        <div class="sel-geo" id="sgeo" style="display:none"></div>
+        <div class="ptabs" id="ptabs" style="display:none">
+          <button id="pt1" class="on" onclick="polTab=1;render()">🏗 施設・開発</button>
+          <button id="pt2" onclick="polTab=2;render()">💹 金利・補助金</button>
+          <button id="pt3" onclick="polTab=3;render()">⚖️ 教育・税制</button>
+        </div>
+        <div class="selact" id="ac"></div>
+      </div>
+      <div class="dock">
+        <button onclick="openPop('mk')">📈<br>市場</button>
+        <button onclick="openPop('geo')">🌐<br>国際</button>
+        <button onclick="openPop('bag')">🧰<br>財政</button>
+        <button onclick="openPop('news')">📰<br>報道</button>
+        <button class="mio" onclick="openMio()">🧭<br>美桜</button>
+        <button class="turn" id="nt" onclick="endTurn()">次ターン ▶</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="p3" class="pg">
+  <div class="wrap">
+    <div class="card">
+      <h2>📊 現実重要指標データ（推移・比較・割合）</h2>
+      <div class="small" style="margin-bottom:8px">
+        単発の数字ではなく<strong>推移・比較・割合</strong>で構造を捉えましょう。各指標をタップすると「因果関係（重み・ラグ）」「美桜と戦略立案」「関連コラム」へ遷移できます。
+      </div>
+      <div class="cat-tabs" id="ind-cats">
+        <button class="on" onclick="indCat='all';renderInd()">すべて</button>
+        <button onclick="indCat='macro';renderInd()">マクロ・金融</button>
+        <button onclick="indCat='trade';renderInd()">貿易・市場</button>
+        <button onclick="indCat='env';renderInd()">環境・エネルギー</button>
+        <button onclick="indCat='soc';renderInd()">技術・社会</button>
+      </div>
+      <div class="ind-grid" id="ind-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧠 知識レンズ解放状況（12分野）</h2>
+      <div class="small" style="margin-bottom:8px">学習した分野は「因果の重み・背景要因・追加選択肢」がレンズとして開示されます。</div>
+      <div id="lens-badges"></div>
+    </div>
+
+    <div class="card">
+      <h2>⚠️ 戦略・思考チェック（直近の診断）</h2>
+      <div id="diag-summary" class="small"></div>
+    </div>
+  </div>
+</main>
+
+<nav>
+  <button id="n1" class="on" onclick="tab(1)">📖<br>学習</button>
+  <button id="n2" onclick="tab(2)">🌍<br>世界</button>
+  <button id="n3" onclick="tab(3)">📊<br>指標データ</button>
+</nav>
+
+<div id="md" class="mdl" onclick="if(event.target.id==='md')this.classList.remove('on')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 style="margin:0 0 10px;color:var(--blue-d)">⚙️ 設定 ＆ ルールブック</h2>
+
+    <button class="btn btn-blu" style="width:100%;margin-bottom:12px" onclick="openRulebook('boss')">📖 完全ルールブック（育成マネジメント・国際・技術競争・全仕様）</button>
+
+    <div style="margin-bottom:12px">
+      <div class="small" style="font-weight:900;color:var(--ink);margin-bottom:4px">🔑 Gemini APIキー（動的戦略立案・コラム生成・詳細分析）</div>
+      <input id="ki" type="password" autocomplete="off" placeholder="Gemini APIキーを入力">
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-blu" onclick="saveKey()">保存</button>
+        <button class="btn" onclick="delKey()">削除</button>
+        <button class="btn btn-red" onclick="resetW(false)">世界リセット</button>
+      </div>
+      <p class="small" id="kst" style="margin:6px 0 0"></p>
+    </div>
+
+    <div style="background:#fff;border:2px solid #fbcfe8;border-radius:14px;padding:10px;margin-bottom:10px">
+      <div class="small" style="font-weight:900;color:#9d174d;margin-bottom:4px">👩 キャラクター画像・動画ストック（ランダム表示）</div>
+      <div class="small" style="margin-bottom:6px">
+        画像・動画を1つずつ（または複数選択で）追加ストックできます。動画は美桜画面を開いた時のみ再生し、閉じるまでループします（推奨比率：<b>1:1 正方形</b> または <b>4:5 縦長</b>）。ストック0の時はグレー背景になります。
+      </div>
+      <div class="row" style="margin-bottom:6px">
+        <label class="btn btn-pnk" style="text-align:center;font-size:12px;padding:9px">
+          📷 画像・動画を追加
+          <input type="file" accept="image/*,video/*" multiple style="display:none" onchange="addMioMedia(this)">
+        </label>
+        <button class="btn btn-red" style="font-size:12px;padding:9px;flex:0.65" onclick="clearMioMedia()">🗑 一括クリア</button>
+      </div>
+      <div class="small" id="mio-img-st" style="font-weight:800;color:#0369a1"></div>
+      <div class="stock-thumbs" id="mio-thumbs"></div>
+    </div>
+
+    <div class="small" style="margin-top:8px;background:#f8fafc;padding:8px;border-radius:10px;border:1px solid #e2e8f0">
+      <strong>出典・簡略化ルールの注記：</strong><br>
+      ・本アプリの指標体系はIMF / 世界銀行 / OECD / IEA等のマクロ指標概念を参考にしています。<br>
+      ・ゲーム内の因果重み(0〜100)・ラグ・国際関係・技術競争は教育用の簡略化モデルです。
+    </div>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="$('md').classList.remove('on')">閉じる</button>
+  </div>
+</div>
+
+<div id="pm" class="mdl" onclick="if(event.target.id==='pm')this.classList.remove('on')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 id="pt" style="margin:0 0 10px;color:var(--blue-d)"></h2>
+    <div id="pb"></div>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="$('pm').classList.remove('on')">閉じる</button>
+  </div>
+</div>
+
+<script>
+const INITIAL_AP = 100;
+const QUIZ_REWARD_AP = 5;
+
+const $=id=>document.getElementById(id);
+const el=(t,c,x,p)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+
+const NS='http://www.w3.org/2000/svg';
+function createWindmillIcon(){
+  const s=document.createElementNS(NS,'svg');
+  s.setAttribute('viewBox','0 0 24 24');
+  s.setAttribute('width','12');
+  s.setAttribute('height','12');
+  s.classList.add('wm-ic');
+  const add=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);s.append(e)};
+  add('line',{x1:12,y1:10,x2:12,y2:21});
+  add('line',{x1:8,y1:21,x2:16,y2:21});
+  add('line',{x1:12,y1:10,x2:12,y2:2.5});
+  add('line',{x1:12,y1:10,x2:5.5,y2:14});
+  add('line',{x1:12,y1:10,x2:18.5,y2:14});
+  add('circle',{cx:12,cy:10,r:1.7,fill:'currentColor'});
+  return s;
+}
+function appendWithWindIcon(parent,text){
+  const parts=String(text).split('{WM}');
+  parts.forEach((pt,idx)=>{
+    if(pt)parent.append(document.createTextNode(pt));
+    if(idx<parts.length-1)parent.append(createWindmillIcon());
+  });
+}
+
+function makeFwBox(parent,title,lines){
+  const box=el('div','fw-box','',parent);
+  if(title){
+    const hd=el('div','fw-title','',box);
+    appendWithWindIcon(hd,title);
+  }
+  lines.forEach(ln=>{
+    const d=el('div','fw-line','',box);
+    appendWithWindIcon(d,ln);
+  });
+  return box;
+}
+
+const G={
+  sci:'科学・技術',his:'歴史',eco:'経済・金融',env:'環境・地球',
+  pol:'政治・国際',psy:'心理学',cul:'文化・芸術',geo:'地理',
+  med:'医学・人体',spc:'宇宙',soc:'社会・生活',bio:'自然・生物'
+};
+const LV={a:'初級',b:'中級',c:'上級'};
+const REG=[
+  {n:'日本',k:'自国',stance:'自由貿易・技術立国'},
+  {n:'中国',k:'工業大国',stance:'製造覇権・対欧米摩擦'},
+  {n:'欧州',k:'環境先進国',stance:'脱炭素規制(CBAM)・同盟重視'},
+  {n:'中東',k:'資源国',stance:'原油供給・価格主導・実利外交'},
+  {n:'インド',k:'新興国',stance:'急成長IT・多極中立・対中警戒'}
+];
+
+const INIT_REL=()=>[
+  [ 0, -1,  3,  1,  2],
+  [-1,  0, -2,  2, -3],
+  [ 3, -2,  0,  0,  2],
+  [ 1,  2,  0,  0,  1],
+  [ 2, -3,  2,  1,  0]
+];
+
+const GENRE_TAGS={
+  eco:['金利','インフレ','為替','市場期待'],
+  env:['CO₂','再エネ','ティッピングポイント','気候協定'],
+  pol:['関税','貿易収支','外部ショック','外交関係'],
+  sci:['生産性','研究投資','技術競争力'],
+  his:['産業構造','副作用管理','規制'],
+  psy:['市場センチメント','バイアス','幸福度'],
+  soc:['格差','教育','雇用','税制'],
+  geo:['資源','サプライチェーン','為替'],
+  med:['労働生産性','社会保障','幸福度'],
+  bio:['環境負荷','生態系','再エネ'],
+  cul:['ソフトパワー','幸福度','観光輸出'],
+  spc:['先端技術','衛星データ','研究投資']
+};
+
+const CAUSAL_MATRIX=[
+  {from:'rate',to:'inf',w:78,lag:2,kind:'flow',note:'利上げは需要を冷やし、2T遅れて物価上昇率を抑制（基幹因果）'},
+  {from:'rate',to:'fx',w:72,lag:0,kind:'flow',note:'内外金利差は即座に為替レートへ波及（即効性）'},
+  {from:'rate',to:'gdpGrowth',w:58,lag:2,kind:'flow',note:'借入コスト増は投資・消費を抑制し成長率を減速'},
+  {from:'rate',to:'debtRatio',w:64,lag:1,kind:'stock',note:'高金利は毎ターンの国債利払い費を増やし財政を圧迫'},
+  {from:'inf',to:'happy',w:82,lag:1,kind:'flow',note:'実質賃金低下と生活費圧迫を通じ幸福度を大きく毀損'},
+  {from:'inf',to:'sent',w:52,lag:0,kind:'flow',note:'物価高騰は消費者・投資家心理を悪化させる'},
+  {from:'fx',to:'tradeBal',w:65,lag:2,kind:'flow',note:'円安は輸出競争力を高める一方、輸入額も押し上げる（Jカーブ効果）'},
+  {from:'fx',to:'inf',w:55,lag:1,kind:'flow',note:'円安は輸入エネルギー・食料価格を通じインフレを加速'},
+  {from:'debtRatio',to:'rate',w:60,lag:2,kind:'stock',note:'債務膨張(160%超)は財政信認リスクから金利上昇圧力を生む'},
+  {from:'techGap',to:'tradeBal',w:84,lag:1,kind:'stock',note:'他国より技術力が劣ると輸出競争力を失い貿易赤字が定着（企業競争）'},
+  {from:'techGap',to:'gdpGrowth',w:76,lag:1,kind:'stock',note:'技術優位は高付加価値産業を生み成長率を押し上げる'},
+  {from:'fac',to:'gdpGrowth',w:75,lag:1,kind:'stock',note:'工場（資本ストック）増設は生産力とGDP成長率を押し上げる'},
+  {from:'fac',to:'co2Total',w:85,lag:0,kind:'flow',note:'工場稼働は即座にCO₂排出を増加させる（基幹因果）'},
+  {from:'wind',to:'renRatio',w:88,lag:1,kind:'stock',note:'再エネ設備の累積は電力構成の再エネ比率を引き上げる'},
+  {from:'wind',to:'co2Total',w:76,lag:1,kind:'flow',note:'再エネは化石燃料依存を下げCO₂排出を削減'},
+  {from:'co2Total',to:'wc',w:80,lag:3,kind:'stock',note:'累積CO₂は遅れて地球温暖化（ストック）を悪化させ閾値へ接近'},
+  {from:'wc',to:'happy',w:62,lag:1,kind:'stock',note:'異常気象・環境悪化は生活基盤と幸福度を毀損'},
+  {from:'resLv',to:'prod',w:84,lag:3,kind:'stock',note:'研究開発の蓄積は遅効的に全要素生産性と技術競争力を大きく向上'},
+  {from:'eduLv',to:'prod',w:74,lag:3,kind:'stock',note:'教育投資は長期ラグを経て生産性・技術競争力と格差是正に効く'},
+  {from:'eduLv',to:'gini',w:66,lag:3,kind:'stock',note:'教育機会の拡充は所得格差（ジニ係数）を緩和'},
+  {from:'gini',to:'happy',w:70,lag:1,kind:'stock',note:'格差拡大(0.38超)は社会の分断と不満を招き幸福度を低下'},
+  {from:'taxRate',to:'debtRatio',w:65,lag:1,kind:'flow',note:'増税は毎ターンの税収を増やし財政赤字・債務膨張を抑える'},
+  {from:'taxRate',to:'happy',w:62,lag:0,kind:'flow',note:'増税は可処分所得を減らし幸福度を下げ、減税は幸福度を高める'},
+  {from:'taxRate',to:'gdpGrowth',w:52,lag:1,kind:'flow',note:'減税は消費・投資を刺激し成長率を上げるがインフレ・赤字圧力も生む'},
+  {from:'tariff',to:'tradeBal',w:42,lag:1,kind:'flow',note:'関税は一時的に輸入を抑えるが報復・外交悪化リスクを伴う'},
+  {from:'tariff',to:'inf',w:50,lag:1,kind:'flow',note:'関税は輸入コスト増を通じ国内物価を押し上げる'},
+  {from:'cred',to:'rate',w:74,lag:0,kind:'stock',note:'信認低下(45未満)は国債リスクプレミアムを増やし金利上昇圧力を生む'},
+  {from:'cred',to:'vol',w:68,lag:0,kind:'stock',note:'政策のブレや財政規律喪失は市場の不確実性(ボラティリティ)を急拡大させる'},
+  {from:'cred',to:'happy',w:64,lag:0,kind:'stock',note:'低信認下では増税・利上げ等の改革に対する国民の反発(幸福度低下)が増幅される'},
+  {from:'debtRatio',to:'cred',w:70,lag:0,kind:'stock',note:'高債務(160%超)下での補助金・減税は財政規律喪失(トラス・ショック)として信認を毀損'}
+];
+
+const IND_META=[
+  {id:'gdpGrowth',cat:'macro',name:'GDP成長率',unit:'%',g:'eco',desc:'経済全体の生産拡大ペース。0.5%未満の停滞は幸福度低下、過熱はインフレ。',fmt:v=>v.toFixed(1),hi:v=>v<0.5,ok:v=>v>=2.0},
+  {id:'inf',cat:'macro',name:'インフレ率',unit:'%',g:'eco',desc:'物価上昇率。適正は1.5〜2.6%。3.2%超で幸福減・行政コスト増、0.5%未満はデフレ不況。',fmt:v=>v.toFixed(1),hi:v=>v>=3.5||v<0.5,ok:v=>v>=1.5&&v<=2.6},
+  {id:'rate',cat:'macro',name:'政策金利',unit:'%',g:'eco',desc:'中央銀行の基準金利。インフレ抑制と為替誘導の要だが、高いと国債利払い費が激増。',fmt:v=>v.toFixed(2)},
+  {id:'debtRatio',cat:'macro',name:'債務対GDP比',unit:'%',g:'pol',desc:'公的債務÷GDP（ストック）。160%超で金利上昇リスク、220%以上でデフォルト崩壊。',fmt:v=>Math.round(v),hi:v=>v>=160,ok:v=>v<=110},
+  {id:'cred',cat:'macro',name:'信認指数',unit:'/100',g:'pol',desc:'市場・国民からの政策信頼度。2T以内の政策反転や高債務下での拡張策で急落。45未満で金利・為替・反発が悪化。',fmt:v=>Math.round(v),hi:v=>v<45,ok:v=>v>=75},
+  {id:'fx',cat:'trade',name:'為替レート(¥/$)',unit:'円',g:'eco',desc:'1ドルの円価格。円安(156超)は輸出追い風だが輸入インフレ加速。',fmt:v=>Math.round(v),hi:v=>v>=165},
+  {id:'tradeBal',cat:'trade',name:'貿易収支',unit:'$',g:'pol',desc:'輸出−輸入。技術競争力で他国に負けると輸出が細り赤字化。',fmt:v=>(v>=0?'+':'')+Math.round(v),hi:v=>v<-5,ok:v=>v>=5},
+  {id:'vol',cat:'trade',name:'市場ボラティリティ',unit:'',g:'eco',desc:'市場の変動激しさ。地政学摩擦や物価高で上昇。',fmt:v=>Math.round(v),hi:v=>v>=40},
+  {id:'sent',cat:'trade',name:'市場期待指数',unit:'',g:'psy',desc:'投資家・企業のセンチメント。50以上が強気、低下すると投資停滞。',fmt:v=>Math.round(v),hi:v=>v<=38,ok:v=>v>=60},
+  {id:'co2Total',cat:'env',name:'CO₂総量',unit:'Mt',g:'env',desc:'毎ターンの国内排出量（フロー）。欧州CBAMや世界CO₂に影響。',fmt:v=>Math.round(v),hi:v=>v>=24},
+  {id:'co2Cap',cat:'env',name:'CO₂(1人あたり)',unit:'t',g:'env',desc:'人口あたりの排出負荷。国際比較の基準。',fmt:v=>v.toFixed(1)},
+  {id:'renRatio',cat:'env',name:'再エネ比率',unit:'%',g:'env',desc:'電力に占める風力・太陽光等の割合。高いほどCO₂抑制。',fmt:v=>Math.round(v),ok:v=>v>=55},
+  {id:'wc',cat:'env',name:'世界CO₂累積',unit:'/100',g:'env',desc:'地球全体の累積ストック。70超で気候ショック、95以上で気候崩壊ゲームオーバー。',fmt:v=>Math.round(v),hi:v=>v>=65},
+  {id:'techGap',cat:'soc',name:'技術競争力(対世界差)',unit:'pt',g:'sci',desc:'自国技術力 − 世界平均技術力。マイナスだと企業競争に敗れ輸出・成長・雇用が悪化。',fmt:v=>(v>=0?'+':'')+Math.round(v),hi:v=>v<=-8,ok:v=>v>=8},
+  {id:'prod',cat:'soc',name:'生産性指数',unit:'',g:'sci',desc:'労働・資本1単位あたりの産出。高いほどGDP成長↑＆施設維持費圧縮。',fmt:v=>Math.round(v),ok:v=>v>=115},
+  {id:'gini',cat:'soc',name:'格差(ジニ係数)',unit:'',g:'soc',desc:'0〜1で所得格差を示す。0.38超で社会不満が蓄積し幸福度低下。',fmt:v=>v.toFixed(2),hi:v=>v>=0.38,ok:v=>v<=0.32},
+  {id:'eduLv',cat:'soc',name:'教育・人的資本',unit:'Lv',g:'soc',desc:'放置すると他国の技術進歩に置いていかれる。3T遅効で生産性・技術力↑＆格差↓。',fmt:v=>v.toFixed(1)},
+  {id:'happy',cat:'soc',name:'国民幸福度',unit:'%',g:'psy',desc:'物価・成長・税率・格差・環境の総合結果。20%以下で大規模反乱により崩壊。',fmt:v=>Math.round(v),hi:v=>v<=38,ok:v=>v>=72}
+];
+
+const SEED=[];
+
+const STOCK_INFO={
+  AUT:{n:'自動車',hint:'工場↑・円安・技術優位で上昇 / 保有で成長補助'},
+  SOL:{n:'再エネ',hint:'再エネ↑・CO₂高で上昇 / 保有でCO₂削減補助'},
+  BNK:{n:'銀行',hint:'金利↑で上昇・債務危機で下落 / 高配当'},
+  TEC:{n:'テック',hint:'研究・教育・技術優位で上昇 / 保有で生産性補助'}
+};
+
+const DEF=()=>({
+  cash:80,k:{sci:0,his:0,eco:0,env:0,pol:0,psy:0,cul:0,geo:0,med:0,spc:0,soc:0,bio:0},
+  done:0,streak:0,last:'',turn:1,tre:50,gdp:100,co2:20,happy:70,
+  wind:2,fac:1,wc:32,ap:INITIAL_AP,over:'',overType:'',lv:'b',
+  resLv:1, eduLv:1, fx:150, inf:2.2, rate:1.5, taxRate:12, tariff:5,
+  gdpGrowth:1.4, debtRatio:115, tradeBal:2, vol:18, sent:54,
+  co2Total:20, co2Cap:4.2, renRatio:32, prod:100, gini:0.35, techGap:0, cred:70,
+  polHist:{rateDir:'',rateTurn:-9,taxDir:'',taxTurn:-9}, injTurn:0, termDone:false,
+  seen:[],arts:[],fail:0,hist:[],
+  pendingTags:[],lagQueue:[],series:{},stratLog:[],
+  st:{AUT:{n:'自動車',p:50,q:0},SOL:{n:'再エネ',p:40,q:0},BNK:{n:'銀行',p:60,q:0},TEC:{n:'テック',p:80,q:0}},
+  relM:INIT_REL(),
+  ai:[
+    {money:140,gdp:95,co2:32,res:1,wind:1,fac:4,tech:102,techProg:40,lastAct:'製造業への補助金拡大と輸出攻勢を継続'},
+    {money:125,gdp:75,co2:14,res:3,wind:4,fac:1,tech:106,techProg:55,lastAct:'炭素国境調整措置(CBAM)の厳格化を検討中'},
+    {money:160,gdp:80,co2:20,res:1,wind:1,fac:3,tech:96,techProg:25,lastAct:'原油生産枠の調整で資源価格を主導'},
+    {money:95,gdp:60,co2:16,res:2,wind:2,fac:2,tech:98,techProg:45,lastAct:'IT人材育成と多極的な貿易協定を推進'}
+  ],
+  geoLog:[],log:[],news:[],sel:0
+});
+
+let S,cur=null,pick=[],shufQs=[],popK='news',polTab=1,indCat='all',rbCat='boss';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const num=(v,d,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;
+const gdate=t=>{const d=new Date(2027,t-1,1);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'};
+const mnt=n=>(n<0?'-$':'$')+Math.floor(Math.abs(n)).toLocaleString('en-US');
+const lvl=g=>1+Math.floor((S.k[g]||0)/3);
+const hasLens=g=>(S.k[g]||0)>=0.5;
+const key=()=>{try{return(localStorage.getItem('dw_key')||'').trim()}catch(e){return''}};
+
+function myTech(st=S){
+  return Math.round(st.prod*0.65 + st.eduLv*14 + st.resLv*12 + 9);
+}
+function worldAvgTech(st=S){
+  return Math.round(st.ai.reduce((s,a)=>s+(a.tech||100),0)/st.ai.length);
+}
+function relLabel(v){
+  if(v>=4)return '同盟・緊密(+'+v+')';
+  if(v>=1)return '友好(+'+v+')';
+  if(v===0)return '中立(0)';
+  if(v>=-2)return '摩擦('+v+')';
+  return '対立・敵対('+v+')';
+}
+function setRel(a,b,delta){
+  if(a===b)return;
+  const nv=Math.max(-9,Math.min(9,(S.relM[a][b]||0)+delta));
+  S.relM[a][b]=nv;S.relM[b][a]=nv;
+}
+
+function stockValue(st=S){
+  return Object.values(st.st).reduce((sum,x)=>sum+x.p*x.q,0);
+}
+function calcDividend(st=S){
+  let div=0;
+  div+=st.st.AUT.q * Math.max(1, Math.round(st.st.AUT.p*(0.04 + Math.max(0,st.gdpGrowth)*0.01)));
+  div+=st.st.SOL.q * Math.max(1, Math.round(st.st.SOL.p*(0.04 + st.renRatio*0.0006)));
+  div+=st.st.BNK.q * Math.max(1, Math.round(st.st.BNK.p*(0.05 + st.rate*0.012)));
+  div+=st.st.TEC.q * Math.max(1, Math.round(st.st.TEC.p*(0.03 + Math.max(0,st.prod-95)*0.0012)));
+  return div;
+}
+
+function calcFiscal(st=S){
+  const taxRev=Math.round(st.gdp*(st.taxRate/100)*(1+Math.max(-0.35,st.gdpGrowth/22)));
+  const tradeRev=Math.round(Math.max(-5,Math.min(7,st.tradeBal*0.28)));
+  const totalRev=Math.max(1,taxRev+tradeRev);
+
+  const baseExp=Math.round(8.5 + st.turn*0.38 + Math.max(0,st.inf-2.0)*1.6);
+  const debtInt=Math.round((st.debtRatio/100)*Math.max(0.4,st.rate)*2.4);
+  const maintExp=Math.round((st.fac*1.7 + st.wind*1.1)*(100/Math.max(60,st.prod)));
+  const totalExp=baseExp+debtInt+maintExp;
+
+  return {taxRev,tradeRev,totalRev,baseExp,debtInt,maintExp,totalExp,net:totalRev-totalExp};
+}
+
+function pushSeries(){
+  if(!S.series)S.series={};
+  IND_META.forEach(m=>{
+    if(!Array.isArray(S.series[m.id]))S.series[m.id]=[];
+    const v=Number.isFinite(S[m.id])?S[m.id]:0;
+    S.series[m.id].push(+v.toFixed(2));
+    if(S.series[m.id].length>14)S.series[m.id].shift();
+  });
+}
+
+function load(){
+  let r;try{r=JSON.parse(localStorage.getItem('dw11'))}catch(e){}
+  const d=DEF();if(!r||typeof r!=='object')return d;
+  for(const k of ['cash','done','streak','turn','tre','gdp','co2','happy','wind','fac','wc','ap','fail','resLv','eduLv','fx','inf','rate','taxRate','tariff','gdpGrowth','debtRatio','tradeBal','vol','sent','co2Total','co2Cap','renRatio','prod','gini','techGap','cred','injTurn']){
+    d[k]=num(r[k],d[k],-1e6,1e9);
+  }
+  for(const g in G)d.k[g]=num(r.k&&r.k[g],0,0,1e5);
+  for(const s in d.st){const x=r.st&&r.st[s];if(x){d.st[s].p=num(x.p,d.st[s].p,5,1e6);d.st[s].q=num(x.q,0,0,1e6)}}
+  if(Array.isArray(r.relM)&&r.relM.length===5)d.relM=r.relM;
+  d.ai.forEach((a,i)=>{const x=r.ai&&r.ai[i];if(x){
+    a.money=num(x.money,a.money,-1e5,1e7);a.gdp=num(x.gdp,a.gdp,0,1e6);a.co2=num(x.co2,a.co2,0,1e6);
+    a.res=num(x.res,a.res,0,10);a.wind=num(x.wind,a.wind,0,20);a.fac=num(x.fac,a.fac,0,20);
+    a.tech=num(x.tech,a.tech,60,400);
+    a.techProg=num(x.techProg,a.techProg,0,100);
+    if(typeof x.lastAct==='string')a.lastAct=x.lastAct.slice(0,120);
+  }});
+  d.last=/^\d{4}-\d\d-\d\d$/.test(r.last)?r.last:'';
+  d.over=typeof r.over==='string'?r.over.slice(0,140):'';
+  d.overType=typeof r.overType==='string'?r.overType:'';
+  d.lv=LV[r.lv]?r.lv:'b';d.sel=num(r.sel,0,0,4);
+  d.seen=Array.isArray(r.seen)?r.seen.filter(x=>typeof x==='string').slice(-200):[];
+  d.arts=(Array.isArray(r.arts)?r.arts:[]).map(valid).filter(Boolean).slice(-30);
+  d.log=Array.isArray(r.log)?r.log.filter(x=>typeof x==='string').slice(0,25):[];
+  d.geoLog=Array.isArray(r.geoLog)?r.geoLog.slice(0,30):[];
+  d.news=Array.isArray(r.news)?r.news.filter(x=>x&&typeof x.t==='string'&&typeof x.b==='string').slice(0,40):[];
+  d.hist=Array.isArray(r.hist)?r.hist.slice(0,20):[];
+  d.pendingTags=Array.isArray(r.pendingTags)?r.pendingTags.slice(-10):[];
+  d.lagQueue=Array.isArray(r.lagQueue)?r.lagQueue.slice(0,40):[];
+  d.series=r.series&&typeof r.series==='object'?r.series:{};
+  d.stratLog=Array.isArray(r.stratLog)?r.stratLog.slice(0,12):[];
+  if(r.polHist&&typeof r.polHist==='object')d.polHist={
+    rateDir:r.polHist.rateDir||'',rateTurn:num(r.polHist.rateTurn,-9,-99,1e6),
+    taxDir:r.polHist.taxDir||'',taxTurn:num(r.polHist.taxTurn,-9,-99,1e6)
+  };
+  d.termDone=!!r.termDone;
+  return d;
+}
+function save(){try{localStorage.setItem('dw11',JSON.stringify(S))}catch(e){}render()}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
+const log=m=>{S.log.unshift('T'+S.turn+' '+m);S.log=S.log.slice(0,25)};
+const news=(t,b,isGeo)=>{S.news.unshift({n:S.turn,t,b,geo:!!isGeo});S.news=S.news.slice(0,40)};
+function tab(n){[1,2,3].forEach(i=>{$('p'+i).classList.toggle('on',i===n);$('n'+i).classList.toggle('on',i===n)});if(n===2)drawMap();if(n===3)renderInd()}
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ===== 画像・動画ストック管理 ===== */
+let mioMediaCache=[];
+let lastMediaIdx=-1;
+let activeVideoEl=null;
+let activeObjUrls=[];
+let thumbObjUrls=[];
+
+function revokeActiveUrls(){
+  activeObjUrls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});
+  activeObjUrls=[];
+}
+function stopActiveVideo(){
+  if(activeVideoEl){
+    try{activeVideoEl.pause();activeVideoEl.removeAttribute('src');activeVideoEl.load()}catch(e){}
+    activeVideoEl=null;
+  }
+  revokeActiveUrls();
+}
+
+function openMediaDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('dw_media_db_v2',1);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains('media'))db.createObjectStore('media',{keyPath:'id',autoIncrement:true});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+async function loadMioMediaFromDB(){
+  try{
+    const db=await openMediaDB();
+    const tx=db.transaction('media','readonly');
+    const store=tx.objectStore('media');
+    mioMediaCache=await new Promise((res,rej)=>{
+      const r=store.getAll();
+      r.onsuccess=()=>res(r.result||[]);
+      r.onerror=()=>rej(r.error);
+    });
+  }catch(e){
+    mioMediaCache=[];
+  }
+  updateMioImgStatus();
+}
+
+function updateMioImgStatus(){
+  const st=$('mio-img-st');
+  const th=$('mio-thumbs');
+  const imgCnt=mioMediaCache.filter(x=>x.kind==='image').length;
+  const vidCnt=mioMediaCache.filter(x=>x.kind==='video').length;
+  if(st)st.textContent=mioMediaCache.length
+    ? `✅ ストック済み：計${mioMediaCache.length}件（画像${imgCnt} / 動画${vidCnt}）`
+    : 'ストック 0件（美桜画面の上部はグレー背景になります）';
+  if(th){
+    thumbObjUrls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});
+    thumbObjUrls=[];
+    th.replaceChildren();
+    mioMediaCache.forEach(item=>{
+      const wrap=el('div','stock-thumb','',th);
+      if(item.kind==='video'){
+        const url=URL.createObjectURL(item.blob);
+        thumbObjUrls.push(url);
+        const v=el('video','','',wrap);
+        v.src=url;v.muted=true;v.playsInline=true;v.preload='metadata';
+        el('span','vtag','動画',wrap);
+      }else{
+        const im=el('img','','',wrap);
+        if(item.blob){
+          const url=URL.createObjectURL(item.blob);
+          thumbObjUrls.push(url);
+          im.src=url;
+        }else if(item.data){
+          im.src=item.data;
+        }
+      }
+    });
+  }
+}
+
+function compressImageToBlob(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const maxSide=1200;
+        const sc=Math.max(img.width,img.height)>maxSide ? maxSide/Math.max(img.width,img.height) : 1;
+        const cv=document.createElement('canvas');
+        cv.width=Math.round(img.width*sc);
+        cv.height=Math.round(img.height*sc);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        cv.toBlob(b=>b?resolve(b):reject(new Error('blob fail')),'image/jpeg',0.86);
+      };
+      img.onerror=reject;
+      img.src=e.target.result;
+    };
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function addMioMedia(input){
+  const files=Array.from(input.files||[]);
+  if(!files.length)return;
+  try{
+    const db=await openMediaDB();
+    let added=0;
+    for(const f of files){
+      const isVid=(f.type||'').startsWith('video/');
+      const blob=isVid ? f : await compressImageToBlob(f);
+      await new Promise((res,rej)=>{
+        const tx=db.transaction('media','readwrite');
+        tx.objectStore('media').add({kind:isVid?'video':'image',mime:f.type||'application/octet-stream',blob,at:Date.now()});
+        tx.oncomplete=res;
+        tx.onerror=()=>rej(tx.error);
+      });
+      added++;
+    }
+    input.value='';
+    await loadMioMediaFromDB();
+    toast(added+'件の画像・動画をストックに追加しました！');
+  }catch(e){
+    toast('保存に失敗しました（ファイル形式・空き容量を確認してください）');
+  }
+}
+
+async function clearMioMedia(){
+  if(!mioMediaCache.length){toast('ストックは0件です');return}
+  if(!confirm('ストックしている画像・動画（'+mioMediaCache.length+'件）をすべてクリアしますか？'))return;
+  try{
+    stopActiveVideo();
+    const db=await openMediaDB();
+    await new Promise((res,rej)=>{
+      const tx=db.transaction('media','readwrite');
+      tx.objectStore('media').clear();
+      tx.oncomplete=res;
+      tx.onerror=()=>rej(tx.error);
+    });
+    mioMediaCache=[];
+    lastMediaIdx=-1;
+    updateMioImgStatus();
+    toast('ストックをすべてクリアしました');
+  }catch(e){
+    toast('クリアに失敗しました');
+  }
+}
+
+function resCost(st=S){return Math.round(25 + Math.max(0, Math.floor(st.resLv - 3)) * 5)}
+function eduCost(st=S){return Math.round(20 + Math.max(0, Math.floor(st.eduLv - 2.5)) * 4)}
+
+function injectCashToTre(amount){
+  if(S.over)return;
+  if(S.injTurn===S.turn){toast('国庫への資金注入は1ターン1回までです');return}
+  const cap=30;
+  const req=amount==='max'?cap:Math.min(cap,amount);
+  const amt=Math.min(Math.floor(S.cash),req);
+  if(amt<=0){toast('注入できる現金がありません');return}
+  S.cash-=amt;
+  S.tre+=amt;
+  S.injTurn=S.turn;
+  const debtCut=+(amt*0.08).toFixed(1);
+  S.debtRatio=Math.max(35,+(S.debtRatio-debtCut).toFixed(1));
+  log('💱現金→国庫へ'+mnt(amt)+'注入（1T1回上限$30・債務比-'+debtCut+'%）');
+  toast('国庫へ '+mnt(amt)+' 注入しました！（債務比-'+debtCut+'%）');
+  save();
+}
+
+function openRulebook(cat){
+  rbCat=cat||'boss';
+  popK='rulebook';
+  $('pt').textContent='📖 完全ルールブック（育成マネジメント＆全仕様）';
+  const b=$('pb');b.replaceChildren();
+  const sec=el('div','rb-sec boss','',b);
+  el('h3','','基本ルール',sec);
+  el('p','','コラムは手動補充（各3件まで・10秒クールダウン）でGemini (gemini-3.5-flash-lite) から英語本文を取得します。',sec);
+  $('pm').classList.add('on');
+}
+
+function calcTermKPI(){
+  const s1=Math.min(20, Math.max(0, Math.round((S.gdp-85)*0.16 + Math.max(0,S.gdpGrowth)*2.8 + Math.max(0,S.prod-95)*0.22)));
+  const s2=Math.min(20, Math.max(0, Math.round(10 + S.techGap*0.75)));
+  const s3=Math.min(20, Math.max(0, Math.round((200 - Math.min(200,S.debtRatio))*0.10 + S.cred*0.12)));
+  const s4=Math.min(20, Math.max(0, Math.round((85 - Math.min(85,S.wc))*0.18 + S.renRatio*0.16)));
+  const s5=Math.min(20, Math.max(0, Math.round(S.happy*0.18 + Math.max(0,(0.45-S.gini)*75))));
+  const total=s1+s2+s3+s4+s5;
+  const rank=total>=85?'S':total>=72?'A':total>=58?'B':total>=44?'C':'D';
+  return {total,rank,items:[]};
+}
+
+function openTermReport(){
+  popK='term';
+  const kpi=calcTermKPI();
+  $('pt').textContent='🏆 中期国家計画（24ターン）経営評価レポート';
+  const b=$('pb');b.replaceChildren();
+  const ban=el('div','ban '+(kpi.total>=72?'g':kpi.total>=58?'m':'b'),'',b);
+  el('b','',`総合ランク：${kpi.rank}（${kpi.total} / 100点）`,ban);
+  $('pm').classList.add('on');
+}
+
+/* ===== 英語本文チェック付きバリデータ ===== */
+function isEnglishPassage(title, body){
+  const jpMatches = (String(title||'').match(/[\u3040-\u30ff\u4e00-\u9fff]/g)||[]).length
+                  + (String(body||'').match(/[\u3040-\u30ff\u4e00-\u9fff]/g)||[]).length;
+  const enWords = (String(body||'').match(/[A-Za-z]{2,}/g)||[]).length;
+  return enWords >= 40 && jpMatches <= 5;
+}
+
+function valid(a){
+  if(!a||typeof a!=='object')return null;
+  const s=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'';
+  const g=G[a.g]?a.g:'sci',l=LV[a.l]?a.l:'b',t=s(a.t,150),b=s(a.b,4500),j=s(a.j,1000);
+  if(!t||!b||!j)return null;
+  if(!isEnglishPassage(t,b))return null;
+  const v={};if(a.v&&typeof a.v==='object')Object.entries(a.v).slice(0,12).forEach(([k,x])=>{if(/^[A-Za-z'-]+$/.test(k))v[k]=s(String(x),120)});
+  const qs=(Array.isArray(a.qs)?a.qs:[]).slice(0,4).map(x=>{
+    if(!x||typeof x!=='object')return null;
+    const o=(Array.isArray(x.o)?x.o:[]).map(y=>s(y,140)).filter(Boolean).slice(0,4),q=s(x.q,200);
+    if(!q||o.length<2)return null;
+    return{q,o,a:Number.isInteger(x.a)&&x.a>=0&&x.a<o.length?x.a:0,e:s(x.e,400)};
+  }).filter(Boolean);
+  if(!qs.length)return null;
+  return{id:s(a.id,60)||'x'+Date.now(),g,l,t,b,v,qs,j,w:s(a.w,500),src:(Array.isArray(a.src)?a.src:[]).slice(0,3)};
+}
+function choose(){
+  let pool=SEED.concat(S.arts).filter(a=>!S.seen.includes(a.id));
+  if(!pool.length){S.seen=[];pool=SEED.concat(S.arts)}
+  const low=Object.keys(G).sort((a,b)=>(S.k[a]||0)-(S.k[b]||0));
+  pool.sort((a,b)=>low.indexOf(a.g)-low.indexOf(b.g));
+  return pool[0];
+}
+function show(id){['home','rd','qz','rs'].forEach(x=>$(x).style.display=x===id?'block':'none');$('p1').scrollTop=0}
+function addText(p,text){
+  const ks=Object.keys(cur.v);if(!ks.length){p.append(text);return}
+  const re=new RegExp('\\b('+ks.join('|')+')\\b','gi');let i=0,m;
+  while((m=re.exec(text))){
+    if(m.index>i)p.append(text.slice(i,m.index));
+    const k=ks.find(x=>x.toLowerCase()===m[0].toLowerCase());
+    const sp=el('span','vw',m[0],p);
+    sp.onclick=()=>{const q=$('vp');q.textContent='📖 '+k+'：'+cur.v[k];q.style.display='block'};
+    i=re.lastIndex;
+  }
+  p.append(text.slice(i));
+}
+function startRead(forcedGenre){
+  if(!SEED.length && !S.arts.length){
+    toast('コラムストックが0件です。下の「補充」ボタンからGeminiで取得してください');
+    return;
+  }
+  if(forcedGenre){
+    const pool=SEED.concat(S.arts).filter(a=>a.g===forcedGenre);
+    cur=pool.length?pool[0]:choose();
+  }else cur=choose();
+  pick=[];
+  shufQs=cur.qs.map(q=>{
+    const items=shuffle(q.o.map((txt,idx)=>({txt,ok:idx===q.a})));
+    return{q:q.q,o:items.map(x=>x.txt),a:items.findIndex(x=>x.ok),e:q.e};
+  });
+  const tags=(GENRE_TAGS[cur.g]||[]).join('・');
+  $('rg').textContent=G[cur.g];$('rl').textContent=LV[cur.l];$('rn').textContent=cur.b.split(/\s+/).length+'語';
+  $('rtag').textContent='連動: '+tags;
+  $('rt').textContent=cur.t;const b=$('rb');b.replaceChildren();
+  cur.b.split(/\n+/).forEach(t=>addText(el('p','',null,b),t));
+  $('vp').style.display='none';const vl=$('vl');vl.replaceChildren();
+  Object.entries(cur.v).forEach(([k,x])=>el('div','',k+'：'+x,vl));
+  $('rlink').textContent='🔍 知識トリガー：このコラムを読み終えると「'+tags+'」に関連する伏線イベントが数ターン内に発生しやすくなり、現実重要指標データで背景要因レンズが開示されます。';
+  show('rd');tab(1);
+}
+function toQuiz(){
+  $('qt').textContent='全'+shufQs.length+'問（選択肢は毎回ランダムです）';
+  const b=$('qb');b.replaceChildren();
+  shufQs.forEach((q,i)=>{
+    el('div','',(i+1)+'. '+q.q,b).style.cssText='font-weight:900;margin:12px 0 4px;font-size:14.5px';
+    const bs=[];q.o.forEach((t,j)=>{
+      const x=el('button','opt',t,b);bs.push(x);
+      x.onclick=()=>{pick[i]=j;bs.forEach((y,k)=>y.classList.toggle('on',k===j));$('qg').disabled=shufQs.some((_,n)=>pick[n]==null)};
+    });
+  });
+  $('qg').disabled=true;show('qz');
+}
+function grade(){
+  const n=shufQs.length;let c=0;const rv=$('rv');rv.replaceChildren();
+  shufQs.forEach((q,i)=>{
+    const ok=pick[i]===q.a;if(ok)c++;
+    const d=el('div','rv'+(ok?'':' x'),'',rv);
+    el('div','',(ok?'⭕ 正解':'❌ 不正解')+'　'+(i+1)+'. '+q.q,d).style.fontWeight='900';
+    if(!ok)el('div','small','あなたの答え：'+q.o[pick[i]],d);
+    el('div','small','正解：'+q.o[q.a]+'　💡 '+q.e,d).style.color='#0f172a';
+  });
+  cur.c=c;const bn=$('bn');bn.className='ban '+(c===n?'g':c>0?'m':'b');bn.replaceChildren();
+  el('b','',c===n?'🎉 全問正解！':c>0?'👍 '+c+' / '+n+' 正解':'💪 0 / '+n+' 正解',bn);
+  el('span','',c===n?'行動力+5・現金・知識レンズを獲得できます！':'解説を読んで報酬を受け取ろう（行動力+5）',bn);
+  $('rj').textContent=cur.j;$('rw').textContent=cur.w||'';
+  $('rsrc').textContent=cur.src&&cur.src.length?'出典: '+cur.src.join(' / '):'出典：Gemini生成（教育用簡略化モデル）';
+  show('rs');
+}
+function claim(){
+  const n=shufQs.length,c=cur.c,pay=18+Math.round(18*c/n);
+  S.cash+=pay;
+  S.tre+=4+Math.round(4*c/n);
+  S.ap+=QUIZ_REWARD_AP;
+  S.happy=Math.min(100,S.happy+2);
+  S.k[cur.g]=(S.k[cur.g]||0)+0.6+(c/n)*0.6;
+  S.pendingTags.push({g:cur.g,due:S.turn+1+Math.floor(Math.random()*2),t:cur.t});
+  S.pendingTags=S.pendingTags.slice(-8);
+  S.seen.push(cur.id);S.done++;
+  S.hist.unshift({d:ymd(new Date()),t:cur.t,g:G[cur.g],s:c+'/'+n});S.hist=S.hist.slice(0,20);
+  const t=ymd(new Date()),y=ymd(new Date(Date.now()-864e5));
+  if(S.last!==t){S.streak=S.last===y?S.streak+1:1;S.last=t}
+  log('学習完了：行動力+'+QUIZ_REWARD_AP+'・現金'+mnt(pay)+'・知識レンズ('+G[cur.g]+')');
+  toast('行動力 +'+QUIZ_REWARD_AP+' / 現金 '+mnt(pay)+' / 知識レンズ解放');
+  cur=null;show('home');save();
+}
+
+/* ===== Gemini 10秒クールダウン＆手動コラム補充（タイムアウト・英語強制・エラー可視化） ===== */
+const GEMINI_CD_MS = 10000;
+let geminiCoolUntil = 0;
+let geminiCdTimer = null;
+function geminiCdLeftSec(){return Math.max(0, Math.ceil((geminiCoolUntil - Date.now()) / 1000))}
+function startGeminiCooldown(){
+  geminiCoolUntil = Date.now() + GEMINI_CD_MS;
+  updateGeminiCooldownUI();
+  if(geminiCdTimer)clearInterval(geminiCdTimer);
+  geminiCdTimer = setInterval(()=>{
+    updateGeminiCooldownUI();
+    if(Date.now() >= geminiCoolUntil){clearInterval(geminiCdTimer);geminiCdTimer=null}
+  }, 250);
+}
+function stockCountByLv(lv){
+  return S.arts.filter(a=>a.l===lv && !S.seen.includes(a.id)).length;
+}
+function updateGeminiCooldownUI(){
+  const left = geminiCdLeftSec();
+  const locked = left > 0 || busy;
+  ['a','b','c'].forEach(lv=>{
+    const cnt = Math.min(3, stockCountByLv(lv));
+    const sp = $('cnt-'+lv);
+    if(sp)sp.textContent = cnt+'/3';
+    const bt = $('ref-'+lv);
+    if(bt)bt.disabled = locked || cnt >= 3;
+  });
+  const cd = $('ref-cd');
+  if(cd){
+    if(left > 0)cd.textContent = '⏳ Geminiクールダウン中：あと '+left+'秒';
+    else if(busy)cd.textContent = '⏳ Geminiと連動中…';
+    else cd.textContent = '';
+  }
+  document.querySelectorAll('#mio-full .vn-chip').forEach(ch=>{
+    if(ch.textContent.includes('Gemini') || ch.textContent.includes('再立案')){
+      ch.disabled = locked;
+    }
+  });
+}
+
+async function fetchGeminiWithTimeout(url, bodyObj, apiKey, timeoutMs=22000){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), timeoutMs);
+  try{
+    const r = await fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
+      body:JSON.stringify(bodyObj),
+      signal:ctrl.signal
+    });
+    if(!r.ok){
+      const errTxt = await r.text().catch(()=>'');
+      const err = new Error('HTTP '+r.status+' '+errTxt.slice(0,120));
+      err.status = r.status;
+      throw err;
+    }
+    return await r.json();
+  }finally{
+    clearTimeout(timer);
+  }
+}
+
+let busy=false;
+async function refillLevel(targetLv){
+  const lv = LV[targetLv] ? targetLv : S.lv;
+  const k = key();
+  if(!k){$('sync').textContent='⚙️設定でAPIキーを登録すると、Geminiコラム補充・完全新規戦略立案・詳細助言が使えます。';toast('APIキーを設定してください');return}
+  if(geminiCdLeftSec()>0){toast('連打防止中：あと'+geminiCdLeftSec()+'秒お待ちください');return}
+  if(busy)return;
+  const curCnt = stockCountByLv(lv);
+  if(curCnt >= 3){toast(LV[lv]+'コラムはすでに3/3です');updateGeminiCooldownUI();return}
+  busy=true;startGeminiCooldown();
+  const need = 3 - curCnt;
+  $('sync').textContent = LV[lv]+'コラムをGeminiで補充中（'+curCnt+'/3 → 3/3）…';
+  const genres = Object.keys(G).sort((a,b)=>(S.k[a]||0)-(S.k[b]||0));
+  const spec = {a:'CEFR A2-B1 elementary English, 130-180 words',b:'CEFR B1-B2 intermediate English, 190-250 words',c:'CEFR B2-C1 advanced English, 250-320 words'}[lv];
+  let added = 0;
+  let lastErr = '';
+  try{
+    for(let i=0;i<need;i++){
+      const g = genres[(i + S.arts.length) % genres.length];
+      $('sync').textContent = LV[lv]+'コラムをGeminiで補充中（'+(curCnt+added)+'/3）…';
+      const p = 'You are an English reading columnist. Write an ORIGINAL English educational article about '+G[g]+' ('+spec+'). STRICT LANGUAGE RULE: "t" (title) and "b" (passage, paragraphs separated by blank line) MUST be 100% in natural English (NO Japanese characters in t or b). "v" values, "qs" questions/options/explanations, "j", and "w" MUST be in Japanese. Return ONLY JSON: {"t":"English title","b":"English passage","v":{"word":"日本語意味"},"qs":[{"q":"日本語クイズ","o":["a","b","c"],"a":0,"e":"日本語解説"}],"j":"日本語背景解説(150字)","w":"現実社会やゲームとの関係を1〜2文"} with 2-3 questions and 4-6 vocab words.';
+      const d = await fetchGeminiWithTimeout(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+        {contents:[{parts:[{text:p}]}],generationConfig:{temperature:0.8}},
+        k,
+        22000
+      );
+      const c = d?.candidates?.[0];
+      const tx = (c?.content?.parts||[]).map(x=>x.text||'').join('').replace(/```json|```/gi,'').trim();
+      const m = tx.match(/\{[\s\S]*\}/);
+      const parsed = JSON.parse(m ? m[0] : tx);
+      const a = valid({...parsed,id:'g'+Date.now()+'_'+i,g,l:lv,src:['Gemini 3.5 Flash-Lite']});
+      if(!a){
+        lastErr = '日本語本文またはJSON形式不備のためスキップ';
+        continue;
+      }
+      S.arts.push(a);
+      added++;
+      save();
+    }
+    const nowCnt = Math.min(3, stockCountByLv(lv));
+    if(added>0){
+      $('sync').textContent = LV[lv]+'コラムを'+added+'件補充しました（'+nowCnt+'/3）！';
+      toast(LV[lv]+'コラムを'+added+'件補充しました');
+    }else{
+      $('sync').textContent = 'Gemini補充に失敗しました（'+(lastErr||'応答不正・レート制限')+'）';
+      toast(lastErr || 'Gemini補充に失敗しました');
+    }
+  }catch(e){
+    const msg = e && e.name==='AbortError' ? 'タイムアウト(22秒)' : (e && e.status ? 'HTTP '+e.status : '通信・キーエラー');
+    $('sync').textContent = 'Gemini補充に失敗しました（'+msg+'・'+(added>0?added+'件追加済':'0件')+'）';
+    toast('Geminiエラー: '+msg);
+  }finally{
+    busy=false;
+    updateGeminiCooldownUI();
+  }
+}
+async function refill(){
+  const k=key();if(!k){$('sync').textContent='⚙️設定でAPIキーを登録すると、Geminiコラム補充・完全新規戦略立案・詳細助言が使えます。';updateGeminiCooldownUI();return}
+  updateGeminiCooldownUI();
+}
+function saveKey(){const v=$('ki').value.trim();if(!v)return;localStorage.setItem('dw_key',v);$('ki').value='';render();refill();toast('APIキーを保存しました')}
+function delKey(){localStorage.removeItem('dw_key');render();refill();toast('APIキーを削除しました')}
+function resetW(skipConfirm){
+  if(skipConfirm||confirm('世界シミュレーションをリセットしますか？（学習記録・知識・APIキー・ストックメディアは残ります）')){
+    const d=DEF();
+    for(const k in d)if(!['k','done','streak','last','lv','seen','arts','hist','fail'].includes(k))S[k]=d[k];
+    S.techGap=myTech()-worldAvgTech();
+    pushSeries();
+    $('md').classList.remove('on');$('gameover').classList.remove('on');save();toast('世界をリセットしました');
+  }
+}
+
+function enqueueLag(from,to,delta,lag,note){
+  S.lagQueue.push({due:S.turn+lag,from,to,delta,note});
+}
+
+function act(type,i){
+  if(S.over)return;
+  if(S.ap<1){toast('行動力(⚡)不足：英語クイズを解いて⚡+5を獲得しよう');return}
+  if(type==='txu'&&S.taxRate>=30){toast('税率は上限(30%)に達しています');return}
+  if(type==='txd'&&S.taxRate<=2){toast('税率は下限(2%)に達しています');return}
+  const cost={wnd:25,fac:30,res:resCost(),ru:0,rd:0,sb:15,trd:0,clm:10,trf:0,txu:0,txd:0,edu:eduCost()}[type]||0;
+  if(S.tre<cost){toast('国庫不足（必要:'+mnt(cost)+'）');return}
+  S.tre-=cost;S.ap--;const a=i?S.ai[i-1]:null,nm=REG[i].n;
+  if(type==='wnd'){S.wind++;S.co2Total=Math.max(2,S.co2Total-3);S.renRatio=Math.min(95,S.renRatio+6);S.wc=Math.max(0,S.wc-1);S.happy=Math.min(100,S.happy+2);enqueueLag('wind','co2Total',-2,1,'再エネ稼働によるCO₂削減効果');log('{WM}再エネ建設');toast('再エネ施設を建設')}
+  if(type==='fac'){S.fac++;S.gdp+=12;S.gdpGrowth=Math.min(8,+(S.gdpGrowth+0.6).toFixed(1));S.co2Total+=5;S.wc+=2;enqueueLag('fac','prod',4,2,'工場稼働に伴う習熟効果');log('🏭工場建設');toast('工場を建設')}
+  if(type==='res'){const prodGain=12;S.resLv=+(S.resLv+1).toFixed(1);S.gdp+=4;enqueueLag('resLv','prod',prodGain,3,'研究開発の遅効性生産性向上');log('🔬研究投資');toast('研究進展')}
+  if(type==='edu'){S.eduLv=+(S.eduLv+0.5).toFixed(1);enqueueLag('eduLv','gini',-0.03,3,'教育による格差緩和');enqueueLag('eduLv','prod',8,3,'人的資本蓄積');log('🎓教育投資');toast('教育投資')}
+  if(type==='ru'){S.rate=Math.min(10,+(S.rate+0.5).toFixed(1));S.fx=Math.max(110,S.fx-5);S.vol=Math.min(85,S.vol+4);S.happy=Math.max(0,S.happy-2);enqueueLag('rate','inf',-0.9,2,'利上げによる物価抑制');log('🏦利上げ');toast('利上げ')}
+  if(type==='rd'){S.rate=Math.max(0,+(S.rate-0.5).toFixed(1));S.fx=Math.min(190,S.fx+5);S.gdpGrowth=+(S.gdpGrowth+0.3).toFixed(1);S.sent=Math.min(95,S.sent+4);enqueueLag('rate','inf',0.8,2,'利下げによるインフレ圧力');log('🏦利下げ');toast('利下げ')}
+  if(type==='sb'){S.happy=Math.min(100,S.happy+9);S.debtRatio=Math.min(260,S.debtRatio+5);S.inf=Math.min(15,+(S.inf+0.3).toFixed(1));log('💸補助金支給');toast('補助金支給')}
+  if(type==='txu'){S.taxRate=Math.min(30,S.taxRate+2);S.debtRatio=Math.max(40,S.debtRatio-3);S.happy=Math.max(0,S.happy-6);enqueueLag('taxRate','gdpGrowth',-0.35,1,'増税による抑制');log('🧾増税');toast('増税')}
+  if(type==='txd'){S.taxRate=Math.max(2,S.taxRate-2);S.happy=Math.min(100,S.happy+5);S.debtRatio=Math.min(260,S.debtRatio+4);S.sent=Math.min(95,S.sent+3);enqueueLag('taxRate','gdpGrowth',0.4,1,'減税による刺激');log('🏷減税');toast('減税')}
+  if(type==='trd'){setRel(0,i,1);a.money+=6;S.tre+=8;S.tradeBal+=4;S.gdp+=3;log(nm+'と貿易協定');toast(nm+'と貿易協定')}
+  if(type==='clm'){setRel(0,i,1);a.money=Math.max(10,a.money-6);S.wc=Math.max(0,S.wc-2);log(nm+'と気候協定');toast(nm+'と気候協定')}
+  if(type==='trf'){setRel(0,i,-2);a.money=Math.max(10,a.money-14);S.tre+=6;S.tariff=Math.min(40,S.tariff+3);enqueueLag('tariff','inf',0.5,1,'関税転嫁');log(nm+'に関税');toast(nm+'に関税')}
+  S.techGap=myTech()-worldAvgTech();
+  save();
+}
+
+function trade(s,side){
+  if(S.over)return;const x=S.st[s];
+  if(side>0){if(S.cash<x.p){toast('現金不足');return}S.cash-=x.p;x.q++}
+  else{if(x.q<1)return;x.q--;S.cash+=x.p}
+  save();
+}
+
+function endTurn(){
+  if(S.over)return;S.turn++;
+  S.lagQueue=S.lagQueue.filter(item=>{
+    if(item.due<=S.turn){if(typeof S[item.to]==='number')S[item.to]=+(S[item.to]+item.delta).toFixed(3);return false}
+    return true;
+  });
+  const fis=calcFiscal();
+  S.tre+=fis.net;
+  S.techGap=myTech()-worldAvgTech();
+  pushSeries();
+  save();
+}
+
+function sparkSVG(arr,isHi){
+  const s=document.createElementNS(NS,'svg');
+  s.setAttribute('viewBox','0 0 100 24');s.classList.add('spark');
+  const pl=document.createElementNS(NS,'polyline');
+  pl.setAttribute('points','0,12 100,12');pl.setAttribute('fill','none');
+  pl.setAttribute('stroke',isHi?'#ef4444':'#0284c7');pl.setAttribute('stroke-width','2.4');
+  s.append(pl);return s;
+}
+function renderInd(){
+  const grid=$('ind-grid');if(!grid)return;grid.replaceChildren();
+  IND_META.filter(m=>indCat==='all'||m.cat===indCat).forEach(m=>{
+    const v=Number.isFinite(S[m.id])?S[m.id]:0;
+    const c=el('div','ind-card','',grid);
+    el('div','ind-top',m.name,c);
+    el('div','ind-val',m.fmt(v)+m.unit,c);
+    c.append(sparkSVG(S.series[m.id]||[v],false));
+  });
+}
+
+let stratState=null, lastGeminiQuestion='';
+function getLocalStratFlow(){
+  return {focus:'現状分析',summary:'T'+S.turn,steps:[
+    {level:'Step 1',q:'現状の課題を整理しよう',opts:[{t:'財政・技術・環境を均衡させる',score:3,tag:'均衡',why:'バランス重視'}]},
+    {level:'Step 2',q:'基本方針を選ぼう',opts:[{t:'タイムラグを考慮して先手で打つ',score:3,tag:'先手',why:'ラグ対応'}]},
+    {level:'Step 3',q:'実行策を選ぼう',opts:[{t:'教育・研究と再エネを継続する',score:3,tag:'継続',why:'長期投資'}]}
+  ],essence:'データを見て先手で動こう。'};
+}
+function renderMioVisual(){
+  stopActiveVideo();
+  const box=$('vn-visual');box.replaceChildren();
+  if(!mioMediaCache.length)return;
+  const item=mioMediaCache[Math.floor(Math.random()*mioMediaCache.length)];
+  const url=item.blob ? URL.createObjectURL(item.blob) : item.data;
+  if(item.blob)activeObjUrls.push(url);
+  if(item.kind==='video'){
+    const v=el('video','vn-portrait','',box);
+    v.src=url;v.loop=true;v.playsInline=true;v.muted=true;v.autoplay=true;
+    activeVideoEl=v;v.play().catch(()=>{});
+  }else{
+    const img=el('img','vn-portrait','',box);img.src=url;
+  }
+}
+function openMio(){$('mio-full').classList.add('on');renderMioVisual();startMioStrategy(false)}
+function closeMio(){stopActiveVideo();$('mio-full').classList.remove('on')}
+
+async function startMioStrategy(isReplan){
+  const b=$('vn-console-body');b.replaceChildren();
+  const k=key();
+  if(isReplan)renderMioVisual();
+  if(k){
+    if(geminiCdLeftSec()>0){toast('連打防止中：あと'+geminiCdLeftSec()+'秒お待ちください');return}
+    startGeminiCooldown();
+    const nr=el('div','vn-name-row','',b);
+    el('div','vn-name','今田 美桜 ✨',nr);
+    el('div','vn-speech','Gemini (gemini-3.5-flash-lite) で戦略を立案中…',b);
+    try{
+      const prompt='Return ONLY JSON: {"focus":"財政健全化","summary":"現状分析","steps":[{"level":"Step 1","q":"どの課題から手をつける？","opts":[{"t":"財政と技術の両立","score":3,"tag":"最適","why":"持続性が高い"}]},{"level":"Step 2","q":"方針は？","opts":[{"t":"段階的調整","score":3,"tag":"最適","why":"信認維持"}]},{"level":"Step 3","q":"次の一手は？","opts":[{"t":"教育・研究投資","score":3,"tag":"最適","why":"競争力向上"}]}],"essence":"一貫性が鍵。"}';
+      const d=await fetchGeminiWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.7}},k,20000);
+      const tx=(d?.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('').replace(/```json|```/gi,'').trim();
+      const parsed=JSON.parse(tx);
+      stratState={data:parsed,idx:0,picks:[],isAI:true,lens:parsed.focus||'診断'};
+      renderMioStratStep();return;
+    }catch(e){toast('Gemini生成に失敗したためローカル案を表示します')}
+  }
+  const loc=getLocalStratFlow();
+  stratState={data:loc,idx:0,picks:[],isAI:false,lens:loc.focus};
+  renderMioStratStep();
+}
+function renderMioStratStep(){
+  const b=$('vn-console-body');b.replaceChildren();
+  const {data,idx,picks,isAI,lens}=stratState;
+  const nr=el('div','vn-name-row','',b);
+  el('div','vn-name','今田 美桜'+(isAI?' ✨':''),nr);
+  if(idx<data.steps.length){
+    const st=data.steps[idx];
+    el('div','vn-speech',st.q,b);
+    const cmds=el('div','vn-cmds','',b);
+    st.opts.forEach(opt=>{const btn=el('button','vn-cmd',opt.t,cmds);btn.onclick=()=>{picks.push(opt);stratState.idx++;renderMioStratStep()}});
+  }else{
+    el('div','vn-speech','戦略立案完了！'+data.essence,b);
+    const cmds=el('div','vn-cmds','',b);
+    const bt=el('button','vn-cmd sec','🌍 世界マップに戻る',cmds);bt.onclick=closeMio;
+  }
+}
+async function runMioAI(){
+  const k=key();if(!k){toast('APIキーを設定してください');return}
+  if(geminiCdLeftSec()>0){toast('連打防止中：あと'+geminiCdLeftSec()+'秒お待ちください');return}
+  startGeminiCooldown();
+  const b=$('vn-console-body');b.replaceChildren();
+  el('div','vn-speech','Gemini (gemini-3.5-flash-lite) に助言を依頼中…',b);
+  try{
+    const d=await fetchGeminiWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{contents:[{parts:[{text:'Give a short Japanese strategy tip for a country simulation in 150 chars.'}]}]},k,20000);
+    const tx=(d?.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('').trim();
+    b.replaceChildren();
+    el('div','vn-speech',tx||'助言を取得しました。',b);
+  }catch(e){toast('Gemini助言に失敗しました');startMioStrategy(false)}
+}
+
+function openPop(k){popK=k;fillPop();$('pm').classList.add('on')}
+function fillPop(){
+  const b=$('pb');b.replaceChildren();
+  $('pt').textContent='情報';
+  el('div','small','Turn '+S.turn,b);
+}
+function showGameOver(){$('gameover').classList.toggle('on',!!S.over)}
+
+function render(){
+  S.techGap=myTech()-worldAvgTech();
+  const fis=calcFiscal();
+  $('hc').textContent=mnt(S.cash);$('ht').textContent=mnt(S.tre);
+  $('hh').textContent=S.happy+'%';$('ha').textContent=S.ap;$('hs2').textContent=S.streak;
+  $('tn').textContent=S.turn<=24?('T'+S.turn+'/24'):('T'+S.turn+'(延長)');$('dt').textContent=gdate(S.turn);
+  $('nettag').textContent='収支:'+(fis.net>=0?'+':'')+mnt(fis.net);
+  $('fxtag').textContent='1$=¥'+S.fx;
+  $('techtag').textContent=myTech()+'/'+worldAvgTech();
+  $('wc').textContent=Math.round(S.wc);$('wb').style.width=Math.min(100,S.wc)+'%';
+  $('kst').textContent=key()?'✅ APIキー登録済み（Gemini連携ON）':'未登録';
+  updateMioImgStatus();
+
+  const lvs=$('lvs');lvs.replaceChildren();
+  for(const k in LV){const b=el('button',S.lv===k?'on':'',LV[k],lvs);b.onclick=()=>{S.lv=k;save();refill()}}
+  const rec=$('rec');rec.replaceChildren();
+  if(!S.hist.length)rec.textContent='まだ学習記録がありません。下の補充ボタンからGeminiでコラムを取得しよう！';
+  else S.hist.slice(0,5).forEach(h=>el('div','','・'+h.d+' ['+h.g+'] '+h.t+'（'+h.s+'）',rec));
+
+  const i=S.sel,r=REG[i];
+  $('st').textContent=r.n+'（'+r.k+'）';
+  $('ptabs').style.display=i===0?'flex':'none';
+  const ac=$('ac');ac.replaceChildren();
+  const mk=(t,cls,ty)=>{const b=el('button',cls,'',ac);appendWithWindIcon(b,t);b.onclick=()=>act(ty,i)};
+  if(!i){mk('{WM}再エネ\n-25','btn-grn','wnd');mk('🏭 工場\n-30','btn-red','fac');mk('🔬 研究\n-'+resCost(),'btn-blu','res')}
+  else{mk('📦 貿易\n+8','btn-blu','trd');mk('🌱 気候\n-10','btn-grn','clm');mk('💢 関税\n+6','btn-red','trf')}
+  showGameOver();
+  if($('p2').classList.contains('on'))drawMap();
+  if($('p3').classList.contains('on'))renderInd();
+  updateGeminiCooldownUI();
+}
+
+const sv=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e};
+const tx=(p,x,y,t,z,f,w,an)=>{const e=sv('text',{x,y,'font-size':z,fill:f,'font-weight':w,'text-anchor':an||'middle'},p);e.textContent=t;return e};
+const SLOTS=[{cx:195,cy:334,rx:116,ry:50,seed:1.2},{cx:290,cy:94,rx:86,ry:44,seed:2.5},{cx:98,cy:94,rx:86,ry:44,seed:4.1},{cx:96,cy:204,rx:82,ry:42,seed:5.4},{cx:294,cy:204,rx:82,ry:42,seed:0.7}];
+function drawMap(){
+  const m=$('map');m.replaceChildren();
+  REG.forEach((r,i)=>{
+    const sl=SLOTS[i];
+    sv('ellipse',{cx:sl.cx,cy:sl.cy,rx:sl.rx,ry:sl.ry,fill:'#86efac',stroke:'#15803d','stroke-width':3},m);
+    tx(m,sl.cx,sl.cy+5,r.n,13,'#0f172a',900);
+  });
+}
+
+S=load();
+S.techGap=myTech()-worldAvgTech();
+if(!S.series||!S.series.inf||!S.series.inf.length)pushSeries();
+loadMioMediaFromDB();
+render();refill();show('home');
+</script>
+</body>
+</html>
