@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';worker-src 'self';style-src 'self' 'unsafe-inline';img-src data: blob: 'self';media-src data: blob: 'self';connect-src https://generativelanguage.googleapis.com https://api.dictionaryapi.dev;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0ea5e9">
+<link rel="icon" type="image/png" sizes="64x64" href="./icon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<title>Daily Wisdom: World Atlas v20</title>
+<link rel="stylesheet" href="./style.css">
+
+</head>
+<body>
+
+<div class="hud">
+  <div class="hstat gold" id="box-c">💰現金<b id="hc">$80</b></div>
+  <div class="hstat blue" id="box-t">🏛国庫<b id="ht">$50</b></div>
+  <div class="hstat pink" id="box-h">😊幸福<b id="hh">70%</b></div>
+  <div class="hstat grn" id="box-a">⚡行動<b id="ha">5</b></div>
+  <button class="gear" onclick="$('md').classList.add('on')" aria-label="設定">⚙️</button>
+</div>
+<div id="toast"></div>
+
+<!-- ===== ドラマチック終了画面 ===== -->
+<div id="gameover">
+  <div class="go-icon" id="go-ic">🔥</div>
+  <div class="go-title" id="go-tt">GAME OVER</div>
+  <div class="go-sub" id="go-sub"></div>
+  <div class="go-stats">
+    <div>到達ターン<b id="go-tn">T1</b></div>
+    <div>最終総資産<b id="go-mn">$0</b></div>
+    <div>最終幸福度<b id="go-hp">0%</b></div>
+    <div>学習完了数<b id="go-dn">0回</b></div>
+  </div>
+  <div id="go-reveal" class="go-reveal"></div>
+  <button class="btn btn-pri" style="max-width:260px;flex-shrink:0" onclick="resetW(true)">🔄 世界をリセットして再挑戦</button>
+</div>
+
+<!-- ===== お助けキャラ（バキ）ノベルゲーム風 戦略立案画面 ===== -->
+<div id="mio-full">
+  <div class="vn-stage" id="vn-stage">
+    <div class="vn-topbar">
+      <button class="vn-chip" onclick="closeMio()">✕ 戻る</button>
+      <div class="vn-top-acts">
+        <button class="vn-chip" onclick="openBakiRebuttal()">🧐 反論</button>
+        <button class="vn-chip" id="btn-mio-ask" data-base-label="❓ 質問" onclick="openBakiAsk()">❓ 質問</button>
+        <button class="vn-chip gold" data-base-label="🔄 再立案" onclick="startMioStrategy(true)">🔄 再立案</button>
+        <button class="vn-chip" data-base-label="✨ Gemini助言" onclick="runMioAI()">✨ Gemini助言</button>
+      </div>
+    </div>
+    <div id="vn-visual" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center"></div>
+    <div class="vn-fade"></div>
+  </div>
+
+  <div class="vn-console">
+    <div class="vn-inner" id="vn-console-body"></div>
+  </div>
+</div>
+
+<!-- ===== タブ1：学習 ===== -->
+<main id="p1" class="pg on">
+  <div class="wrap">
+    <section id="home">
+      <div class="hero">
+        <h1>📖 Daily Wisdom</h1>
+        <p>英語で世界の教養を学び、行動力(⚡+5)と運用資金(現金)を獲得しよう</p>
+        <div class="lvpill" id="lvs"></div>
+        <button class="btn btn-pri" onclick="startRead()">今日のコラムを読む ▶</button>
+      </div>
+
+      <div class="card">
+        <h2>🎒 装備・学習ステータス（連続 <span id="hs2">0</span>日）</h2>
+        <div class="small" id="sync" style="margin-bottom:8px"></div>
+        <div class="small" id="pending-foreshadow" style="margin-bottom:8px;color:#0369a1;font-weight:800"></div>
+        <div class="row">
+          <button class="btn" onclick="openPop('bag')">🧰 どうぐ・財政</button>
+          <button class="btn btn-pnk" onclick="openMio()">🧭 バキと戦略立案</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📊 最近の学習記録</h2>
+        <div class="small" id="rec"></div>
+        <div id="col-stock-panel" style="margin-top:12px;padding-top:10px;border-top:2px solid #e2e8f0">
+          <div class="small" style="font-weight:900;color:var(--ink);margin-bottom:6px">📚 コラムストック（各1件まで補充）</div>
+          <div class="row" style="gap:6px">
+            <button class="btn btn-blu" id="ref-a" style="font-size:11.5px;padding:9px 6px" onclick="refillLevel('a')">初級 <span id="cnt-a">0/1</span><br>補充</button>
+            <button class="btn btn-blu" id="ref-b" style="font-size:11.5px;padding:9px 6px" onclick="refillLevel('b')">中級 <span id="cnt-b">0/1</span><br>補充</button>
+            <button class="btn btn-blu" id="ref-c" style="font-size:11.5px;padding:9px 6px" onclick="refillLevel('c')">上級 <span id="cnt-c">0/1</span><br>補充</button>
+          </div>
+          <div class="small" id="ref-cd" style="margin-top:6px;color:var(--muted)"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rd" style="display:none">
+      <div class="card">
+        <span class="badge" id="rg"></span><span class="badge b" id="rl"></span><span class="badge g" id="rn"></span>
+        <span class="badge p" id="rtag"></span>
+        <h2 id="rt" style="font-size:19px;color:var(--ink);margin-top:8px"></h2>
+        <div class="tts-bar" id="tts-bar">
+          <div class="tts-top">
+            <span class="tts-title">🎧 リスニング再生 <small id="tts-pos"></small></span>
+            <div class="tts-spds" id="tts-spds">
+              <button type="button" data-rate="0.75">0.75x</button>
+              <button type="button" data-rate="0.9">0.9x</button>
+              <button type="button" data-rate="1" class="on">1.0x</button>
+              <button type="button" data-rate="1.15">1.15x</button>
+            </div>
+          </div>
+          <div class="tts-ctrls">
+            <button type="button" class="btn btn-blu tts-main" id="tts-play-btn" onclick="ttsTogglePlay()">▶ 再生</button>
+            <button type="button" class="btn tts-ic" onclick="ttsStep(-1)" title="前の文">⏮</button>
+            <button type="button" class="btn tts-ic" id="tts-rep-btn" onclick="ttsToggleRepeat()" title="1文リピート">🔁</button>
+            <button type="button" class="btn tts-ic" onclick="ttsStep(1)" title="次の文">⏭</button>
+            <button type="button" class="btn tts-ic" onclick="ttsStop(true)" title="停止">⏹</button>
+          </div>
+          <div class="tts-voice-row">
+            <select id="tts-voice" class="tts-sel" aria-label="英語音声選択" onchange="ttsChangeVoice(this.value)"></select>
+          </div>
+          <div class="tts-note" id="tts-note">※iPhoneは「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞英語」で拡張/プレミアム音声を入れるとリンキングや弱形がより自然になります。</div>
+        </div>
+        <div class="small" style="margin:-4px 0 8px;color:#0369a1;font-weight:800">💡 本文のどの英単語をタップしても英英辞典の吹き出しが表示されます</div>
+        <div class="passage" id="rb"></div>
+        <div class="vpop" id="vp"></div>
+        <div class="lens-box" id="rlink"></div>
+        <h2 style="margin-top:12px">📝 重要単語（色付き語・その他すべての英単語をタップ可能）</h2>
+        <div id="vl" class="small" style="font-size:13.5px;color:var(--ink)"></div>
+        <button class="btn btn-pri" style="margin-top:12px" onclick="toQuiz()">読み終えた → 問題へ ▶</button>
+        <button class="btn" style="width:100%;margin-top:8px" onclick="show('home')">ホームに戻る</button>
+      </div>
+    </section>
+
+    <section id="qz" style="display:none">
+      <div class="card">
+        <h2>✏️ 内容理解クイズ ＋ 応用ミッション</h2>
+        <div class="small" id="qt" style="margin-bottom:6px"></div>
+        <div id="qb"></div>
+        <button class="btn btn-pri" id="qg" style="margin-top:12px" onclick="grade()">答え合わせをする</button>
+        <button class="btn" style="width:100%;margin-top:8px" onclick="show('rd')">本文を読み返す</button>
+      </div>
+    </section>
+
+    <section id="rs" style="display:none">
+      <div class="ban" id="bn"></div>
+      <div class="card"><h2>答え合わせ・解説</h2><div id="rv"></div></div>
+      <div class="card">
+        <h2>📄 英文全文 ＆ 和訳（日本語）</h2>
+        <div id="rfull"></div>
+      </div>
+      <div class="card">
+        <h2>🧭 日本語での背景・教養まとめ</h2>
+        <div class="small" id="rj" style="font-size:13.5px;color:var(--ink)"></div>
+        <h2 style="margin-top:12px">🌍 現実社会・世界ゲームとの関係（知識トリガー）</h2>
+        <div class="small" id="rw" style="font-size:13.5px;color:var(--ink)"></div>
+        <div class="small" id="rsrc" style="margin-top:8px"></div>
+      </div>
+      <button class="btn btn-pri" id="claim-btn" onclick="claim()">報酬を受け取る（行動力+5・現金・知識レンズ）</button>
+    </section>
+  </div>
+</main>
+
+<!-- ===== タブ2：世界シミュレーション（全画面マップ） ===== -->
+<main id="p2" class="pg">
+  <div id="mapw">
+    <svg id="map" viewBox="0 0 390 540" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="float-top">
+      <div class="pill">
+        <span id="dt"></span> <b id="tn">T1/24</b> | <span id="nettag">収支:-$3</span><br>
+        <span id="fxtag">1$=¥150</span> | 技術:<span id="techtag">100/100</span>
+      </div>
+      <div class="pill" style="text-align:right">
+        🌍CO₂ <span id="wc">32</span>/100
+        <div class="co2bar"><i id="wb"></i></div>
+      </div>
+    </div>
+    <div class="float-bot">
+      <div class="selcard">
+        <div class="selhead"><b id="st">日本（自国）</b><span id="sd"></span></div>
+        <div class="sel-geo" id="sgeo" style="display:none"></div>
+        <div class="ptabs" id="ptabs" style="display:none">
+          <button id="pt1" class="on" onclick="polTab=1;render()">🏗 施設・開発</button>
+          <button id="pt2" onclick="polTab=2;render()">💹 金利・補助金</button>
+          <button id="pt3" onclick="polTab=3;render()">⚖️ 教育・税制</button>
+        </div>
+        <div class="selact" id="ac"></div>
+      </div>
+      <div class="dock">
+        <button onclick="openPop('mk')">📈<br>市場</button>
+        <button onclick="openPop('geo')">🌐<br>国際</button>
+        <button onclick="openPop('bag')">🧰<br>財政</button>
+        <button onclick="openPop('news')">📰<br>報道</button>
+        <button class="mio" onclick="openMio()">🧭<br>バキ</button>
+        <button class="turn" id="nt" onclick="endTurn()">次ターン ▶</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== タブ3：現実重要指標データ ===== -->
+<main id="p3" class="pg">
+  <div class="wrap">
+    <div class="card">
+      <h2>📊 現実重要指標データ（推移・比較・割合）</h2>
+      <div class="small" style="margin-bottom:8px">
+        単発の数字ではなく<strong>推移・比較・割合</strong>で構造を捉えましょう。各指標をタップすると「因果関係（重み・ラグ）」「バキと戦略立案」「関連コラム」へ遷移できます。
+      </div>
+      <div class="small" style="font-weight:900;color:#1e40af;margin-bottom:5px">⚖️ 4つの構造バランス（複合メーター）</div>
+      <div class="struct-grid" id="struct-grid"></div>
+      <div class="cat-tabs" id="ind-cats">
+        <button class="on" onclick="indCat='all';renderInd()">すべて</button>
+        <button onclick="indCat='macro';renderInd()">マクロ・金融</button>
+        <button onclick="indCat='trade';renderInd()">貿易・市場</button>
+        <button onclick="indCat='env';renderInd()">環境・エネルギー</button>
+        <button onclick="indCat='soc';renderInd()">技術・社会</button>
+      </div>
+      <div class="ind-grid" id="ind-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧠 知識レンズ解放状況（12分野）</h2>
+      <div class="small" style="margin-bottom:8px">学習した分野は「因果の重み・背景要因・追加選択肢」がレンズとして開示されます。</div>
+      <div id="lens-badges"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧠 あなたの思考の癖レポート（反論モード蓄積）</h2>
+      <div id="habit-report" class="small"></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 仮説照合ログ（書いた根拠 vs 3T後の現実）</h2>
+      <div id="hypo-list" class="small"></div>
+    </div>
+
+    <div class="card">
+      <h2>⚠️ 戦略・思考チェック（直近の診断）</h2>
+      <div id="diag-summary" class="small"></div>
+    </div>
+  </div>
+</main>
+
+<nav>
+  <button id="n1" class="on" onclick="tab(1)">📖<br>学習</button>
+  <button id="n2" onclick="tab(2)">🌍<br>世界</button>
+  <button id="n3" onclick="tab(3)">📊<br>指標データ</button>
+</nav>
+
+<!-- ===== 設定＆ルールブックモーダル ===== -->
+<div id="md" class="mdl" onclick="if(event.target.id==='md')this.classList.remove('on')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 style="margin:0 0 10px;color:var(--blue-d)">⚙️ 設定 ＆ ルールブック</h2>
+
+    <button class="btn btn-blu" style="width:100%;margin-bottom:8px" onclick="openRulebook('basics')">📖 完全ルールブック（超入門・用語の本質＆全仕様）</button>
+    <button class="btn btn-amb" style="width:100%;margin-bottom:12px" onclick="openMemos()">📝 メモ帳（自由メモ・検索）</button>
+
+    <div class="model-box" style="margin-bottom:12px">
+      <div class="small" style="font-weight:900;color:var(--ink);margin-bottom:4px">📶 通信モード（オンライン / オフライン切替）</div>
+      <div class="small" style="margin-bottom:6px">オフライン時はGemini通信を遮断しローカル動作＋行動力(⚡AP)が無限になります。オンラインに戻すと前回のAP回数を引き継ぎます（初回5）。APIキーは保持されます。</div>
+      <div class="tier-tog">
+        <button id="net-mode-on" type="button" onclick="setOfflineMode(false)">🌐 オンライン</button>
+        <button id="net-mode-off" type="button" onclick="setOfflineMode(true)">✈️ オフライン（AP∞）</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <div class="small" style="font-weight:900;color:var(--ink);margin-bottom:4px">🔑 Gemini APIキー（動的戦略立案・コラム生成・詳細分析）</div>
+      <input id="ki" type="password" autocomplete="off" placeholder="Gemini APIキーを入力">
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-blu" onclick="saveKey()">保存</button>
+        <button class="btn" onclick="delKey()">削除</button>
+        <button class="btn btn-red" onclick="resetW(false)">世界リセット</button>
+      </div>
+      <p class="small" id="kst" style="margin:6px 0 0"></p>
+    </div>
+
+    <div class="model-box">
+      <div class="small" style="font-weight:900;color:var(--ink);margin-bottom:4px">🤖 Geminiモデル設定（高負荷 / 低負荷の使い分け）</div>
+      <div class="small" style="margin-bottom:6px">用途に応じてモデルを分け、無料枠のRPM節約と精度を両立できます。高負荷モデルで制限(429)・混雑(503)・非対応(404/403)やタイムアウトが出た場合は自動で低負荷モデルへ切替わります。</div>
+      <button class="btn btn-blu" id="btn-fetch-models" style="width:100%;font-size:12px;padding:8px 10px;margin-bottom:6px" onclick="fetchAvailableModels()">🔎 このAPIキーで使えるモデル一覧を取得</button>
+      <div class="small" id="model-cat-st" style="color:#0369a1;font-weight:800"></div>
+
+      <label class="model-lbl" for="sel-m-high">🧠 高負荷モデル（戦略立案・4枠反論監査・終了時詳細分析）</label>
+      <select id="sel-m-high" class="model-sel" onchange="onModelSelectChange('high',this.value)"></select>
+      <input id="inp-m-high" class="model-inp" type="text" autocomplete="off" placeholder="例: gemini-3.5-flash-lite（直接入力も可）" onchange="saveModelCfg({high:this.value})">
+
+      <label class="model-lbl" for="sel-m-low">⚡ 低負荷モデル（逆質問・短文助言・全文和訳・フォールバック先）</label>
+      <select id="sel-m-low" class="model-sel" onchange="onModelSelectChange('low',this.value)"></select>
+      <input id="inp-m-low" class="model-inp" type="text" autocomplete="off" placeholder="例: gemini-3.5-flash-lite（直接入力も可）" onchange="saveModelCfg({low:this.value})">
+
+      <div class="model-lbl">📖 英語コラム補充（本文・和訳・英語Q&amp;A生成）のモデル枠</div>
+      <div class="tier-tog">
+        <button id="eng-tier-low" type="button" onclick="saveModelCfg({engTier:'low'})">⚡ 低負荷モデル</button>
+        <button id="eng-tier-high" type="button" onclick="saveModelCfg({engTier:'high'})">🧠 高負荷モデル</button>
+      </div>
+    </div>
+
+    <div style="background:#fff;border:2px solid #fbcfe8;border-radius:14px;padding:10px;margin-bottom:10px">
+      <div class="small" style="font-weight:900;color:#9d174d;margin-bottom:4px">👩 キャラクター画像・動画ストック（ランダム表示）</div>
+      <div class="small" style="margin-bottom:6px">
+        画像・動画を1つずつ（または複数選択で）追加ストックできます。動画はバキ画面を開いた時のみ再生し、閉じるまでループします（推奨比率：<b>1:1 正方形</b> または <b>4:5 縦長</b>）。ストック0の時はグレー背景になります。
+      </div>
+      <div class="row" style="margin-bottom:6px">
+        <label class="btn btn-pnk" style="text-align:center;font-size:12px;padding:9px">
+          📷 画像・動画を追加
+          <input type="file" accept="image/*,video/*" multiple style="display:none" onchange="addMioMedia(this)">
+        </label>
+        <button class="btn btn-red" style="font-size:12px;padding:9px;flex:0.65" onclick="clearMioMedia()">🗑 一括クリア</button>
+      </div>
+      <div class="small" id="mio-img-st" style="font-weight:800;color:#0369a1"></div>
+      <div class="stock-thumbs" id="mio-thumbs"></div>
+    </div>
+
+    <button class="btn btn-pur" style="width:100%;margin-top:4px;margin-bottom:8px" onclick="openBulkSnapshot()">📋 一括情報（Gemini相談用・コピー可）</button>
+
+    <div class="small" style="margin-top:8px;background:#f8fafc;padding:8px;border-radius:10px;border:1px solid #e2e8f0">
+      <strong>出典・簡略化ルールの注記：</strong><br>
+      ・本アプリの指標体系はIMF / 世界銀行 / OECD / IEA等のマクロ指標概念を参考にしています。<br>
+      ・ゲーム内の因果重み(0〜100)・ラグ・国際関係・技術競争は教育用の簡略化モデルです。
+    </div>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="$('md').classList.remove('on')">閉じる</button>
+  </div>
+</div>
+
+<!-- ===== 汎用ポップアップモーダル ===== -->
+<div id="pm" class="mdl" onclick="if(event.target.id==='pm'){this.classList.remove('on');this.classList.remove('memo-full')}">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 id="pt" style="margin:0 0 10px;color:var(--blue-d)"></h2>
+    <div id="pb"></div>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="$('pm').classList.remove('on');$('pm').classList.remove('memo-full')">閉じる</button>
+  </div>
+</div>
+
+<!-- ===== 英英辞典吹き出しポップオーバー ===== -->
+<div id="dict-pop" class="dict-pop" role="dialog" aria-live="polite"></div>
+
+<script src="./app.js"></script>
+<script src="./rulebook.js"></script>
+<script src="./ai-baki.js"></script>
+
+</body>
+</html>
